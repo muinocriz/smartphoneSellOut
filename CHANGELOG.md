@@ -6,6 +6,16 @@
 
 ## 2026-11-28
 
+- [35d6787](https://github.com/muinocriz/smartphoneSellOut/commit/35d6787) / [ce60379](https://github.com/muinocriz/smartphoneSellOut/commit/ce60379) / [a0969fe](https://github.com/muinocriz/smartphoneSellOut/commit/a0969fe) / [875d1aa](https://github.com/muinocriz/smartphoneSellOut/commit/875d1aa)：销量增量追踪模块与热销机型与榜单研究模块生成 PNG 统一使用 OFL 字体，禁止专有系统字体回退；字体封装为带版本短哈希的 WOFF2 并随仓库提交，构建直接复用。首屏预热等宽字体，中文字体按需加载，Cache Storage 复用已加载资源；加载失败或缺字阻止导出。
+
+- [32f39e8](https://github.com/muinocriz/smartphoneSellOut/commit/32f39e8)：热销机型与榜单研究模块的跨市场研究新增六大集团联合必要下界，长尾分析新增近期在榜率、窗口周均区间和散点图在榜率外环及可选区间须线。
+
+- [a8094fa](https://github.com/muinocriz/smartphoneSellOut/commit/a8094fa) / [e89b08a](https://github.com/muinocriz/smartphoneSellOut/commit/e89b08a) / [8be42f2](https://github.com/muinocriz/smartphoneSellOut/commit/8be42f2) / [93e080a](https://github.com/muinocriz/smartphoneSellOut/commit/93e080a)：热销机型与榜单研究模块支持榜单标题与机型列合图 OCR、纯文本顺序匹配和人工核对；长表自动标定扩展至两个苹果系列及三款单机。
+
+- [df8d25f](https://github.com/muinocriz/smartphoneSellOut/commit/df8d25f) / [3e8dff5](https://github.com/muinocriz/smartphoneSellOut/commit/3e8dff5) / [e320f71](https://github.com/muinocriz/smartphoneSellOut/commit/e320f71)：全站导航显示部署提交、提供站点切换链接及主题切换过渡，新增自适应 SVG favicon。
+
+- [4c5cc7c](https://github.com/muinocriz/smartphoneSellOut/commit/4c5cc7c) / [40d7d4e](https://github.com/muinocriz/smartphoneSellOut/commit/40d7d4e) / [7f52627](https://github.com/muinocriz/smartphoneSellOut/commit/7f52627)：修复 Access 过期重定向、优化编辑与追踪热路径，统一 CSV 语法与销量长表校验。
+
 - 新增 `studio-copy.json`，集中维护销量增量追踪模块导出附注、热销机型与榜单研究模块基础图卡底部附注及 DeepSeek 提示词；风格按钮随模板数组动态生成，基础图卡附注不再拼接榜单来源。DeepSeek 系统提示词新增最多保留一位小数、四舍五入及去尾零的数值规则。专题附注和统计逻辑不变。
 
 - 销量增量追踪模块新增线上「从数据库更新」按钮，原地读取最新正式销量长表，保护临时修改并尽量保留当前筛选和机型选择。

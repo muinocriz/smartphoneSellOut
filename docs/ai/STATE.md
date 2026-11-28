@@ -1,13 +1,13 @@
 # 开发状态 · 2026-11-28
 
-业务核对基线为 master 的 `866b48a624a5c98bbe93bf2bf00b28d08c328770`。下表区分已提交的实现与人工验收。后续接手先比较基线到当前 HEAD 涉及本任务的路径；完整历史见 [CHANGELOG](../../CHANGELOG.md)。
+业务核对基线为 master 的 `1626fbfea43aee01fed0c67749abc92328a11b1a`。下表区分已提交的实现与人工验收。后续接手先比较基线到当前 HEAD 涉及本任务的路径；完整历史见 [CHANGELOG](../../CHANGELOG.md)。
 
 | 范围 | 已提交状态或已知问题 | 对应提交 / 核对点 |
 | --- | --- | --- |
-| 销量增量追踪模块与热销机型与榜单研究模块 · 开源出图字体 | 统一使用固定版本 Noto Sans SC、Noto Serif SC、IBM Plex Mono（精简为 400–700 字重），已校验并封装为带短哈希的 WOFF2 与 OFL 许可、字形清单一起随仓库提交（`image-fonts/`），构建直接复用并写入 `_headers` 不可变缓存；前端首屏预热小体积 IBM Plex Mono（约 160 KB），中文字体保持导出按需加载 + Cache Storage 本地持久化缓存（命中缓存时零流量预热），导出加载失败或字符不支持时阻止下载。待用户验收构建发布、桌面/手机 PNG、专题直出、图卡及 ZIP、衬线/等宽配置、二次访问缓存复用与异常字符。 | `35d6787`、`ce60379`、`a0969fe`；字体入库随本次改动，`ImageFonts.prepare` / `prepareImageFonts` |
+| 销量增量追踪模块与热销机型与榜单研究模块 · 开源出图字体 | 统一使用固定版本 Noto Sans SC、Noto Serif SC、IBM Plex Mono（精简为 400–700 字重），已校验并封装为带短哈希的 WOFF2 与 OFL 许可、字形清单一起随仓库提交（`image-fonts/`），构建直接复用并写入 `_headers` 不可变缓存；前端首屏预热小体积 IBM Plex Mono（约 160 KB），中文字体保持导出按需加载 + Cache Storage 本地持久化缓存（命中缓存时零流量预热），导出加载失败或字符不支持时阻止下载。待用户验收构建发布、桌面/手机 PNG、专题直出、图卡及 ZIP、衬线/等宽配置、二次访问缓存复用与异常字符。 | `35d6787`、`ce60379`、`a0969fe`；`875d1aa`，`ImageFonts.prepare` / `prepareImageFonts` |
 | 共用 CSV 读写 | 三个模块、Worker 与 Node 共享 CSV 语法。待用户核对本地导入、独立草稿恢复、发布包和同源数据的快照散列。 | `CsvUtils`，`40d7d4e` |
 | 共用 ISO 自然周 | 编辑器、销量微博解析、Worker 和研究计算复用 ISO 周起点。待用户核对跨年、有效及无效的第 53 周和宽表缺省年份。 | `IsoSalesWeek.isoWeekMonday`，`b84fee5` |
-| 共用销量长表结构与校验 | 页面、Worker 和 GitHub 同步复用列规范、类型与记录校验。待用户核对不同入口的列名、数值和重复记录兼容。 | `SalesLongData` 随本次改动 |
+| 共用销量长表结构与校验 | 页面、Worker 和 GitHub 同步复用列规范、类型与记录校验。待用户核对不同入口的列名、数值和重复记录兼容。 | `SalesLongData`，`7f52627` |
 | 销量数据处理模块 · D1 录入 | 管理员入口复用现有编辑器，扩展销量表和机型表可以核对整表变更后保存。正式库需应用发布记录迁移，待用户验收保存、冲突保护和公开页面刷新。 | `reviewDatabase` / `editEditorSheet`，`85fe686` |
 | 销量数据处理模块 · D1 市场份额录入 | 管理员可以编辑周度份额并确认发布，复用全市场研究的份额校验。待应用 0003 迁移并由用户验收。 | `renderMarketGrid` / `validateMarketShares`，`a282400` |
 | 销量数据处理模块 · GitHub 扩展销量表导入 | 后台按机型、周次和销量类型核对 master 上的长表，应用到草稿后确认发布。待用户验收特殊值覆盖与仅在库记录保留。 | `readGitHubSales` / `buildSyncPlan`，`c2b12e0` |
@@ -30,7 +30,7 @@
 | 热销机型与榜单研究模块 · 出图台功能精简 | 移除自动发布文案、栏目模板、社媒标题与轮播脚本，清理生成/切换/复制/下载、发布快照及 ZIP 中相关字段。旧本地方案迁移保留图片设置，待用户验收基础图卡和专题出图。 | `b64a115`，`capturePublication` / `StudioPreferences.read` |
 | 全站页面与发布文档 | 旧版销量追踪模块和市场份额模块的独立页面已下线。首页跳转销量增量追踪模块，仍有效的旧 hash 链接兼容；销量数据处理模块移除旧版销量追踪模块会话导入，保留项目及本地宽表同步。data.csv、市场份额数据层和公共组件均保留。待用户验收首页、三个模块导航、导入及部署。域名侧实际配置需独立核实。 | 拆页 `921b74f`；下线 `6c8b49f`、`a51938e`，`index.html` / `site-shell.js` / `sales-data-editor.html` |
 | 销量增量追踪模块与销量数据处理模块 · 数据来源 | 移除双向会话草稿交换及入口；保留项目、本地 CSV、独立临时编辑和草稿恢复。已导入历史快照可继续恢复。待用户验收。 | `start` / `applySource` / `persistDraft`，`dae5de3` |
-| 销量增量追踪模块 · 数据库更新 | 线上增加「从数据库更新」，原地读取最新正式长表，确认后不恢复旧数据库草稿；尽量保留机型和筛选，读取失败不清除旧草稿。本地静态环境隐藏入口。待用户验收。 | `refreshDatabase` / `start` / `loadSource`，随本次改动 |
+| 销量增量追踪模块 · 数据库更新 | 线上增加「从数据库更新」，原地读取最新正式长表，确认后不恢复旧数据库草稿；尽量保留机型和筛选，读取失败不清除旧草稿。本地静态环境隐藏入口。待用户验收。 | `refreshDatabase` / `start` / `loadSource`，`ca5210b` |
 | 热销机型与榜单研究模块 · 出图台字号 | 图例、轴刻度／周次、堆叠区块数值默认 8，字重 400。待用户验收新老代际结构及价格带图卡。 | `53ca9e8`、`eb0c50b`，`PosterTypography.size` |
 | 发布 · GitHub Pages | Pages 与 Cloudflare Workers 分别运行部署，共用静态构建产物。Pages 构建与部署分工，按重试次数区分产物。 | `94114fc`、`37b0a71`，`.github/workflows/pages.yml` |
 | 发布 · GitHub Pages 实时读取 D1 | 构建注入公开 Worker origin，四表运行时读取，管理入口仍限同源；待 Worker 和 Pages 部署及用户验收。 | `readProject` / `projectSupportsAdmin`，`5b4988e` |
@@ -42,10 +42,10 @@
 | 热销机型与榜单研究模块 · 同档代际对比 | 主数据自动配对要求新旧两代在当前分析范围内均有可用序列；待用户验收。 | `tierPairPreset`，`bb2ee4e` |
 | 热销机型与榜单研究模块 · 代际替代分析 | 前代下拉框按当前范围和比较对象筛选，至少一周双边销量有效且合计为正才提供该配对。待用户验收配对机型和系列口径。 | `fillGenerationChoices` / `comparableGeneration`，`2fce529` |
 | 热销机型与榜单研究模块 · 加权首发价趋势 | 新增线性与对数纵轴设置，默认线性。网页图表、专题 PNG 和出图台共用选定刻度，待用户验收。 | `positionAxis` / `ResearchCharts.lineAxis`，`e4e372a` |
-| 热销机型与榜单研究模块 · 长表自动标定 | 适用两个苹果系列和三款单机。W46 长表缺 iPhone Duo 当周累计，自动标定应跳过。 | `8be42f2` 系列接入；`syncTrackingCalibrations` 单机扩展随本次改动 |
-| 热销机型与榜单研究模块 · 榜单机型 OCR | 真实榜单的 OCR 返回逐行纯文本。已支持行数相等时按顺序生成草稿。页面保留当次原始返回。标题主行与机型列合并为一次 OCR，待用户验收。 | `a8094fa` 接入；`8261f2a` 诊断；`029a651` 纯文本；`29a7969` 标题识别；合图随本次改动 |
-| 热销机型与榜单研究模块 · 微博文案 | 手动生成、编辑和复制草稿。风格模板由 `studio-copy.json` 数组动态生成，按 ID 保存本地覆盖，默认第一项；系统提示词新增最多一位小数的四舍五入及去尾零规则。深度分析可从同口径图表数据直接计算变化。周度 TOP30 约覆盖六成销量仅作模型解读约束。必要口径写在观察句中，正文不加免责声明或图例解释。修复 Worker 不支持的重定向模式导致的 502，区分上游重定向、HTTP 错误和响应读取失败。待部署后由用户验收。 | `36e43c0` 接入；`a20ca65` 修复 502；`311db31` 约束正文；`866b48a` 风格切换；动态模板及数值规则随本次改动 |
+| 热销机型与榜单研究模块 · 长表自动标定 | 适用两个苹果系列和三款单机。此前 W46 缺 iPhone Duo 当周累计；`1626fbf` 已补入该记录。是否满足相邻精确累计、唯一上榜等标定条件仍待用户验收。 | `8be42f2` 系列接入；`syncTrackingCalibrations` 单机扩展 `93e080a` |
+| 热销机型与榜单研究模块 · 榜单机型 OCR | 真实榜单的 OCR 返回逐行纯文本。已支持行数相等时按顺序生成草稿。页面保留当次原始返回。标题主行与机型列合并为一次 OCR，待用户验收。 | `a8094fa` 接入；`8261f2a` 诊断；`029a651` 纯文本；`29a7969` 标题识别；合图 `e89b08a` |
+| 热销机型与榜单研究模块 · 微博文案 | 手动生成、编辑和复制草稿。风格模板由 `studio-copy.json` 数组动态生成，按 ID 保存本地覆盖，默认第一项；系统提示词新增最多一位小数的四舍五入及去尾零规则。深度分析可从同口径图表数据直接计算变化。周度 TOP30 约覆盖六成销量仅作模型解读约束。必要口径写在观察句中，正文不加免责声明或图例解释。修复 Worker 不支持的重定向模式导致的 502，区分上游重定向、HTTP 错误和响应读取失败。待部署后由用户验收。 | `36e43c0` 接入；`a20ca65` 修复 502；`311db31` 约束正文；`866b48a` 风格切换；动态模板及数值规则 `af23d73` |
 | 跨模块稳定性与性能优化 | 修复热销机型与榜单研究模块 OCR 与销量数据处理模块后台请求在 Access 会话过期时跟随重定向触发 CORS 异常的问题；Worker `verifyAdmin` 增加 Access JWKS 内存缓存；优化销量数据处理模块 `masterPatch` 合并校验、`refreshDerived` 查找与 `captureChange`/`persistDraft` 重复序列化；优化销量增量追踪模块 `seriesRows` 重复全表扫描；修复 `export-db-snapshot.mjs` 目标目录非空时 `rename` 失败。待用户验收。 | `requestRankingOCR` / `databaseRequest` / `verifyAdmin` / `refreshDerived` / `persistDraft` / `groupRecordsByKey` / `exportSnapshot`，`4c5cc7c` |
-| 热销机型与榜单研究模块 · 多品牌联合下界与长尾在榜率 | `coverage` 与 `dual` 统一在 `marketModelRecords` 启用六大集团联合必要下界（保留苹果单锚点与触发锚点列）；`tail` 新增近期在榜率、含门槛上界的窗口周均区间、按 `windowMeanUpper` 排序的层内销量优先规则，散点图新增在榜率外环弧与可开关区间须线（网页预览、出图台海报及导出清单同步）。待用户验收。 | `marketModelRecords` / `renderCoverageMarket` / `tailSettings` / `drawTailScatter` / `researchManifest`，随本次改动 |
+| 热销机型与榜单研究模块 · 多品牌联合下界与长尾在榜率 | `coverage` 与 `dual` 统一在 `marketModelRecords` 启用六大集团联合必要下界（保留苹果单锚点与触发锚点列）；`tail` 新增近期在榜率、含门槛上界的窗口周均区间、按 `windowMeanUpper` 排序的层内销量优先规则，散点图新增在榜率外环弧与可开关区间须线（网页预览、出图台海报及导出清单同步）。待用户验收。 | `marketModelRecords` / `renderCoverageMarket` / `tailSettings` / `drawTailScatter` / `researchManifest`，`32f39e8` |
 
-本次文档同步核对了提交和相关源码，人工验收由维护者执行。记录新的问题时写明触发条件、影响、证据 SHA 与处置状态；修复后替换原行。证据基线可用于复查，只有经历史确认才标作引入提交。
+本次文档同步核对了提交及相关字体构建源码，未执行测试或构建，人工验收由维护者执行。记录新的问题时写明触发条件、影响、证据 SHA 与处置状态；修复后替换原行。证据基线可用于复查，只有经历史确认才标作引入提交。

@@ -35,6 +35,10 @@ Pages 站点位于 `/smartphoneSellOut/`。Actions 从 Cloudflare 主站的 `/ap
 
 Cloudflare 发布数据后，GitHub Pages 重新读取或刷新页面即可获得最新正式数据，无需重新部署。若需刷新静态快照及派生产物，可手动运行 **Deploy GitHub Pages**。代码推送也会触发镜像更新。工作流默认读取 README 的 Cloudflare 主站，可用仓库变量 `SALES_D1_ORIGIN` 调整来源。抓取或构建失败时，GitHub Pages 继续提供上次已部署的镜像。
 
+## 出图字体资源
+
+两种部署共用仓库已提交的 `image-fonts/` WOFF2、OFL 许可及字形清单。正常构建直接复用，不需要在 Pages 工作流中安装字体压缩依赖或重新下载上游字体。仅在资源缺失或需要重新生成时安装开发依赖并执行 `npm run fonts`。构建将资源复制到 `dist/image-fonts/`，并生成 WOFF2 的不可变缓存头；实际缓存响应以部署平台为准。发布后由维护者核对两站的字体资源可访问性、PNG 导出及缓存复用。详见 [架构](ai/ARCHITECTURE.md)。
+
 ## 管理员身份验证
 
 在 Zero Trust 中使用针对主站 `/admin` 和 `/admin/*` 的单独 Access 应用，并通过邮箱 Allow 策略限定管理员。Worker 的生产变量 `CF_ACCESS_TEAM_DOMAIN` 和 `CF_ACCESS_AUD` 分别对应团队域名和该应用的 Audience。

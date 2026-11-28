@@ -3,7 +3,6 @@ import { createHash } from 'node:crypto';
 import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
-import { compress } from 'wawoff2';
 
 const revision = '5026800714d07231937d92eb4cceabf06e05d74e';
 const directory = fileURLToPath(new URL('../image-fonts/', import.meta.url));
@@ -116,6 +115,7 @@ export async function prepareImageFonts(){
     await pruneStaleFiles();
     return directory;
   }
+  const { compress } = await import('wawoff2');
   const coverage={};
   // Sequential acquisition & WOFF2 compression bounds build memory and verifies upstream bytes.
   for(const face of faces){

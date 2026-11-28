@@ -73,13 +73,16 @@
       await Promise.all(faces.filter(e=>includeSerif||e.family!=='SalesImageSerif').map(loadEntry));
     }catch(err){throw Error('开源出图字体未加载成功，无法导出图片。请确认网络和站点字体资源后刷新重试（'+err.message+'）');}
   }
-  async function warmFromCache(){
+  async function warmPreview(){
     try{
-      const cache=await openCache();
-      if(!cache||!(await cache.keys()).length)return false;
       await init();
-      const hits=await Promise.all(faces.filter(e=>e.family!=='SalesImageSerif').map(loadEntryFromCache));
-      return hits.every(Boolean);
+      const monoEntries=faces.filter(e=>e.family==='SalesImageMono');
+      const sansEntries=faces.filter(e=>e.family==='SalesImageSans');
+      await Promise.all([
+        ...monoEntries.map(loadEntry),
+        ...sansEntries.map(e=>loadEntryFromCache(e).catch(()=>false))
+      ]);
+      return monoEntries.every(e=>e.face?.status==='loaded');
     }catch{return false;}
   }
   function covered(family,cp){
@@ -135,7 +138,7 @@
       return value;
     }finally{for(const name of methods)proto[name]=originals[name];}
   }
-  // Only warm from local Cache Storage on page load; first-time visitors fetch fonts on export.
-  const ready=warmFromCache();
+  // Warm lightweight mono font for previews immediately; keep large CJK fonts cache-only until export.
+  const ready=warmPreview();
   root.ImageFonts=Object.freeze({sans,mono,serif,ready,prepare,guard});
 })(window);

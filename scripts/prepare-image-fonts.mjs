@@ -1,24 +1,25 @@
-// Fixed, unmodified Google Fonts upstream assets; the original OFL notices travel with them.
+// Fixed, unmodified Google Fonts upstream TTFs verified by blob SHA-1 and packaged as WOFF2; the original OFL notices travel with them.
 import { createHash } from 'node:crypto';
-import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
+import { compress } from 'wawoff2';
 
 const revision = '5026800714d07231937d92eb4cceabf06e05d74e';
 const directory = fileURLToPath(new URL('../image-fonts/', import.meta.url));
 const source = 'https://raw.githubusercontent.com/google/fonts/' + revision + '/ofl/';
 const mono = [
-  [100,'Thin','44475c9d3e39e6f7e211ff7ce8a6fa711ab307ea'],
-  [200,'ExtraLight','26877b8175e03ac26581afb2bf0eb4f7b9190594'],
-  [300,'Light','61d43577842179cdffeb38b6c1928786981db0da'],
   [400,'Regular','0c9770d5183ba60dc4350d3e011b782a320761ae'],
   [500,'Medium','33c546f68b6007a45a3f10e845523abb2db25399'],
   [600,'SemiBold','8f8998a139d8f61d3b96bdd3b512fca501a1f6b9'],
   [700,'Bold','17b406d221e7f27179344707bd543fb8470728ac']
-].map(([weight,style,sha])=>({family:'SalesImageMono',weight:String(weight),folder:'ibmplexmono',upstream:'IBMPlexMono-'+style+'.ttf',file:'IBMPlexMono-'+style+'.ttf',sha}));
+].map(([weight,style,sha])=>({
+  family:'SalesImageMono',weight:String(weight),folder:'ibmplexmono',
+  upstream:'IBMPlexMono-'+style+'.ttf',file:'IBMPlexMono-'+style+'.'+sha.slice(0,8)+'.woff2',sha
+}));
 const faces = [
-  {family:'SalesImageSans',weight:'100 900',folder:'notosanssc',upstream:'NotoSansSC[wght].ttf',file:'NotoSansSC.ttf',sha:'fb0637bafbcd804fe32152370a1225990745b4bc'},
-  {family:'SalesImageSerif',weight:'200 900',folder:'notoserifsc',upstream:'NotoSerifSC[wght].ttf',file:'NotoSerifSC.ttf',sha:'eab063faf229160a52d3760f5555150e4eb9e5bf'},
+  {family:'SalesImageSans',weight:'100 900',folder:'notosanssc',upstream:'NotoSansSC[wght].ttf',file:'NotoSansSC.fb0637ba.woff2',sha:'fb0637bafbcd804fe32152370a1225990745b4bc'},
+  {family:'SalesImageSerif',weight:'200 900',folder:'notoserifsc',upstream:'NotoSerifSC[wght].ttf',file:'NotoSerifSC.eab063fa.woff2',sha:'eab063faf229160a52d3760f5555150e4eb9e5bf'},
   ...mono
 ];
 const licenses = [
@@ -29,15 +30,19 @@ const licenses = [
 function blobSHA(bytes){
   return createHash('sha1').update('blob '+bytes.length+'\0').update(bytes).digest('hex');
 }
-async function acquire(entry){
-  const path=join(directory,entry.file);
-  let bytes=await readFile(path).catch(error=>{if(error.code!=='ENOENT')throw error;return null;});
-  if(bytes&&blobSHA(bytes)===entry.sha)return bytes;
+async function downloadVerified(entry){
   const url=source+entry.folder+'/'+encodeURIComponent(entry.upstream);
   const response=await fetch(url,{signal:AbortSignal.timeout(120000)});
   if(!response.ok)throw Error('Font download failed: '+entry.file+' HTTP '+response.status);
-  bytes=Buffer.from(await response.arrayBuffer());
+  const bytes=Buffer.from(await response.arrayBuffer());
   if(blobSHA(bytes)!==entry.sha)throw Error('Font checksum mismatch: '+entry.file);
+  return bytes;
+}
+async function acquireLicense(entry){
+  const path=join(directory,entry.file);
+  let bytes=await readFile(path).catch(error=>{if(error.code!=='ENOENT')throw error;return null;});
+  if(bytes&&blobSHA(bytes)===entry.sha)return bytes;
+  bytes=await downloadVerified(entry);
   await writeFile(path,bytes);
   return bytes;
 }
@@ -85,22 +90,50 @@ function ranges(set){
   }
   return out;
 }
+async function hasPreparedCache(){
+  try{
+    const raw=await readFile(join(directory,'manifest.json'),'utf8');
+    const existing=JSON.parse(raw);
+    const expectedFaces=faces.map(({family,weight,file,sha})=>({family,weight,file,sha}));
+    const expectedLicenses=licenses.map(({file})=>file);
+    if(existing.revision!==revision)return false;
+    if(JSON.stringify(existing.faces)!==JSON.stringify(expectedFaces))return false;
+    if(JSON.stringify(existing.licenses)!==JSON.stringify(expectedLicenses))return false;
+    if(!existing.coverage||!['SalesImageSans','SalesImageSerif','SalesImageMono'].every(f=>Array.isArray(existing.coverage[f])&&existing.coverage[f].length>0))return false;
+    for(const face of faces)await access(join(directory,face.file));
+    for(const license of licenses)await acquireLicense(license);
+    return true;
+  }catch{return false;}
+}
+async function pruneStaleFiles(){
+  const keep=new Set(['manifest.json',...faces.map(f=>f.file),...licenses.map(l=>l.file)]);
+  const entries=await readdir(directory);
+  await Promise.all(entries.filter(name=>!keep.has(name)).map(name=>rm(join(directory,name),{recursive:true,force:true})));
+}
 export async function prepareImageFonts(){
   await mkdir(directory,{recursive:true});
-  const coverage={};
-  // Sequential font acquisition bounds build memory and preserves the upstream bytes.
-  for(const face of faces){
-    const set=glyphs(await acquire(face)),prior=coverage[face.family];
-    coverage[face.family]=prior?new Set([...prior].filter(c=>set.has(c))):set;
+  if(await hasPreparedCache()){
+    await pruneStaleFiles();
+    return directory;
   }
-  for(const license of licenses)await acquire(license);
+  const coverage={};
+  // Sequential acquisition & WOFF2 compression bounds build memory and verifies upstream bytes.
+  for(const face of faces){
+    const ttf=await downloadVerified(face);
+    const set=glyphs(ttf),prior=coverage[face.family];
+    coverage[face.family]=prior?new Set([...prior].filter(c=>set.has(c))):set;
+    const woff2=await compress(ttf);
+    await writeFile(join(directory,face.file),woff2);
+  }
+  for(const license of licenses)await acquireLicense(license);
   const manifest={
     revision,
-    faces:faces.map(({family,weight,file})=>({family,weight,file})),
+    faces:faces.map(({family,weight,file,sha})=>({family,weight,file,sha})),
     coverage:Object.fromEntries(Object.entries(coverage).map(([family,set])=>[family,ranges(set)])),
     licenses:licenses.map(({file})=>file)
   };
   await writeFile(join(directory,'manifest.json'),JSON.stringify(manifest)+'\n');
+  await pruneStaleFiles();
   return directory;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

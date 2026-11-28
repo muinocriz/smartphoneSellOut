@@ -9,6 +9,7 @@
     "generate:panel": "node scripts/generate-sales-panel.mjs"
   },
   "devDependencies": {
+    "wawoff2": "^2.0.1",
     "wrangler": "^4.0.0"
   }
 }

@@ -4,7 +4,19 @@
   const sans='SalesImageSans',mono='SalesImageMono,SalesImageSans',serif='SalesImageSerif,SalesImageSans';
   const approved=new Set(['SalesImageSans','SalesImageMono','SalesImageSerif']);
   const base=new URL('image-fonts/',document.currentScript.src);
+  const cacheName='sales-image-fonts-v1';
   let setup,manifest,faces=[];
+  async function openCache(){
+    try{return root.caches?await root.caches.open(cacheName):null;}catch{return null;}
+  }
+  function pruneCache(entries){
+    const keep=new Set(entries.map(e=>e.url));
+    openCache().then(async cache=>{
+      if(!cache)return;
+      const keys=await cache.keys();
+      await Promise.all(keys.filter(req=>!keep.has(req.url)).map(req=>cache.delete(req)));
+    }).catch(()=>{});
+  }
   function init(){
     if(!setup)setup=(async()=>{
       if(!document.fonts||!root.FontFace)throw Error('当前浏览器不支持出图字体加载');
@@ -13,20 +25,62 @@
       const data=await res.json();
       if(!Array.isArray(data.faces)||!data.coverage||[...approved].some(f=>!Array.isArray(data.coverage[f])))throw Error('出图字体清单无效');
       const entries=data.faces.map(entry=>{
-        if(!approved.has(entry.family)||!/^[A-Za-z0-9.-]+\.ttf$/.test(entry.file))throw Error('出图字体清单无效');
-        const face=new FontFace(entry.family,'url("'+new URL(entry.file,base).href+'")',{weight:entry.weight,style:'normal'});
-        return {family:entry.family,face};
+        if(!approved.has(entry.family)||!/^[A-Za-z0-9.-]+\.(?:woff2|ttf)$/.test(entry.file))throw Error('出图字体清单无效');
+        return {family:entry.family,weight:entry.weight,url:new URL(entry.file,base).href,face:null,loading:null};
       });
       if([...approved].some(f=>!entries.some(e=>e.family===f)))throw Error('出图字体清单不完整');
-      entries.forEach(e=>document.fonts.add(e.face));faces=entries;manifest=data;
+      faces=entries;manifest=data;
+      pruneCache(entries);
     })().catch(err=>{setup=null;throw err;});
     return setup;
+  }
+  async function activateFace(entry,source){
+    const face=new FontFace(entry.family,source,{weight:entry.weight,style:'normal'});
+    await face.load();
+    document.fonts.add(face);
+    entry.face=face;
+  }
+  async function loadEntryFromCache(entry){
+    if(entry.face?.status==='loaded')return true;
+    const cache=await openCache();
+    if(!cache)return false;
+    const cached=await cache.match(entry.url);
+    if(!cached)return false;
+    await activateFace(entry,await cached.arrayBuffer());
+    return true;
+  }
+  function loadEntry(entry){
+    if(entry.face?.status==='loaded')return Promise.resolve();
+    if(!entry.loading)entry.loading=(async()=>{
+      const cache=await openCache();
+      if(cache){
+        let res=await cache.match(entry.url);
+        if(!res){
+          res=await fetch(entry.url);
+          if(!res.ok)throw Error('字体文件加载失败（HTTP '+res.status+'）');
+          await cache.put(entry.url,res.clone()).catch(()=>{});
+        }
+        await activateFace(entry,await res.arrayBuffer());
+      }else{
+        await activateFace(entry,'url("'+entry.url+'")');
+      }
+    })().catch(err=>{entry.loading=null;throw err;});
+    return entry.loading;
   }
   async function prepare({serif:includeSerif=false}={}){
     try{
       await init();
-      await Promise.all(faces.filter(e=>includeSerif||e.family!=='SalesImageSerif').map(e=>e.face.load()));
+      await Promise.all(faces.filter(e=>includeSerif||e.family!=='SalesImageSerif').map(loadEntry));
     }catch(err){throw Error('开源出图字体未加载成功，无法导出图片。请确认网络和站点字体资源后刷新重试（'+err.message+'）');}
+  }
+  async function warmFromCache(){
+    try{
+      const cache=await openCache();
+      if(!cache||!(await cache.keys()).length)return false;
+      await init();
+      const hits=await Promise.all(faces.filter(e=>e.family!=='SalesImageSerif').map(loadEntryFromCache));
+      return hits.every(Boolean);
+    }catch{return false;}
   }
   function covered(family,cp){
     const ranges=manifest?.coverage[family]||[];
@@ -44,7 +98,7 @@
   function assertLoaded(families){
     for(const family of families){
       const selected=faces.filter(e=>e.family===family);
-      if(!selected.length||selected.some(e=>e.face.status!=='loaded'))throw Error('开源出图字体未加载：'+family);
+      if(!selected.length||selected.some(e=>e.face?.status!=='loaded'))throw Error('开源出图字体未加载：'+family);
     }
   }
   function assertText(text,families){
@@ -81,7 +135,7 @@
       return value;
     }finally{for(const name of methods)proto[name]=originals[name];}
   }
-  // Warm the default families for previews; export retries the strict preparation.
-  const ready=prepare().then(()=>true,()=>false);
+  // Only warm from local Cache Storage on page load; first-time visitors fetch fonts on export.
+  const ready=warmFromCache();
   root.ImageFonts=Object.freeze({sans,mono,serif,ready,prepare,guard});
 })(window);

@@ -28,6 +28,7 @@ const assetSource = file => join(snapshot && SNAPSHOT_FILES.has(file) ? snapshot
 await rm(dist, {recursive:true, force:true});
 await mkdir(join(dist, 'studio'), {recursive:true});
 await cp(await prepareImageFonts(),join(dist,'image-fonts'),{recursive:true});
+await writeFile(join(dist,'_headers'),'/image-fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n');
 const siteShell = await readFile(join(root, 'site-shell.js'), 'utf8');
 const configuredOrigin = process.env.SALES_PAGES_API_ORIGIN;
 const pagesOrigin = configuredOrigin ? new URL(configuredOrigin) : null;

@@ -31,6 +31,13 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
+          cache: 'npm'
+      - run: npm ci
+      - name: Cache prepared image fonts
+        uses: actions/cache@v4
+        with:
+          path: image-fonts
+          key: image-fonts-${{ hashFiles('scripts/prepare-image-fonts.mjs') }}
       - name: Synchronize changed GitHub CSVs to D1
         if: github.ref == 'refs/heads/master'
         env:

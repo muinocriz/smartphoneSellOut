@@ -333,7 +333,7 @@
   function onProductFilterChange(){syncPriceFilterInputs();updateProductInfo(currentScope());trackerOptions();syncResearchEditors();renderTracker();renderResearch();}
   for(const n of Object.values(productControls))n.onchange=onProductFilterChange;
   $('productFilterReset').onclick=()=>{for(const n of Object.values(productControls))n.value='';onProductFilterChange();};
-  const researchControlIds=['trackerCoverage','trackerCoverageBase','trackerDataMode','trackerImputeRule','trackerMaxGap','trackerMissingBoard','trackerTrailing','trackerMode','trackerTrendView','researchTailAge','researchTailCount','researchTailWindow','researchTailRecent','researchTailStatus','researchTailWhisker','lifecycleHorizon','lifecycleView','lifecycleCurveMetric','lifecycleShowP0','lifecycleSW4','lifecycleSW8','lifecycleAW4','lifecycleAW8','lifecycleBW4','lifecycleBW8','lifecycleCW4','lifecycleCW8','dualView','dualBase','dualCompare','coverageView','coverageSkuEnabled','coverageMissingSku','coverageTrendEnabled','coverageTrendTolerance','brandView','brandMetric','brandCon','researchGroupField','researchGroupMode','researchGenerationLevel','trackerAxis','researchTailView','researchNewWeeks','priceCuts','priceView','priceMetric','priceBrandLevel','positionView','positionAxis','positionBrandLevel','positionHigh','chipDimension','chipView','chipMetric','chipLimit','ageView','ageMetric','ageBrandLevel','crossRow','crossColumn','crossMetric','crossRange','crossLimit','crossPriceCuts',...filterIds];
+  const researchControlIds=['trackerCoverage','trackerCoverageBase','trackerDataMode','trackerImputeRule','trackerMaxGap','trackerMissingBoard','trackerTrailing','trackerMode','trackerTrendView','researchTailAge','researchTailCount','researchTailWindow','researchTailRecent','researchTailStatus','researchTailWhisker','lifecycleHorizon','lifecycleView','lifecycleCurveMetric','lifecycleShowP0','lifecycleRatioEnabled','lifecycleRatioMinWeek','lifecycleRatioMaxWidth','lifecycleSW4','lifecycleSW8','lifecycleAW4','lifecycleAW8','lifecycleBW4','lifecycleBW8','lifecycleCW4','lifecycleCW8','dualView','dualBase','dualCompare','coverageView','coverageSkuEnabled','coverageMissingSku','coverageTrendEnabled','coverageTrendTolerance','brandView','brandMetric','brandCon','researchGroupField','researchGroupMode','researchGenerationLevel','trackerAxis','researchTailView','researchNewWeeks','priceCuts','priceView','priceMetric','priceBrandLevel','positionView','positionAxis','positionBrandLevel','positionHigh','chipDimension','chipView','chipMetric','chipLimit','ageView','ageMetric','ageBrandLevel','crossRow','crossColumn','crossMetric','crossRange','crossLimit','crossPriceCuts',...filterIds];
   const safeEntries=value=>Array.isArray(value)?value.filter(v=>Array.isArray(v)&&v.length===2&&typeof v[0]==='string'):[];
   let catalog=[],activeScopeId='',restoringScope=false,activeExpanded=false,trackingLoading=false;
   const expandedTopics=new Set(['model','generation','structure','tier','lifecycle','price','position','chip','age','cross','brand']);
@@ -744,6 +744,10 @@
     '<div><label class="lbl" for="lifecycleView">展示视图</label><select id="lifecycleView" class="field ui-field"><option value="quadrant">W4 × W8 分级象限图</option><option value="curve">W1–W8 完整销售周曲线</option><option value="table">生命周期指标表</option></select></div>'+
     '<div id="lifecycleCurveWrap"><label class="lbl" for="lifecycleCurveMetric">曲线纵轴</label><select id="lifecycleCurveMetric" class="field ui-field"><option value="index">标准化指数（W1 = 100%）</option><option value="sales_linear">周销量（万台 · 线性）</option><option value="sales_log">周销量（万台 · 对数）</option></select></div>'+
     '<div id="lifecycleP0Wrap" style="display:flex;align-items:end"><label class="lbl"><input type="checkbox" id="lifecycleShowP0"> 曲线叠加 P0 参考点</label></div></div>'+
+    '<div id="lifecycleRatioWrap" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin-top:8px;padding:8px 10px;border:1px dashed var(--border,#cbd5e1);border-radius:8px">'+
+    '<div style="display:flex;align-items:center"><label class="lbl" style="margin:0"><input type="checkbox" id="lifecycleRatioEnabled"> 允许系列内约束比例估算（试行，仅扩展样本）</label></div>'+
+    '<div id="lifecycleRatioMinWrap"><label class="lbl" for="lifecycleRatioMinWeek">最早允许估算周</label><select id="lifecycleRatioMinWeek" class="field ui-field"><option value="3">W3 起（禁估 P0/W1/W2，推荐）</option><option value="4">W4 起（严禁至 W3）</option></select></div>'+
+    '<div id="lifecycleRatioMaxWrap"><label class="lbl" for="lifecycleRatioMaxWidth">最大允许区间宽（pp）</label><input id="lifecycleRatioMaxWidth" type="number" class="field ui-field" min="5" max="100" step="5" value="25"></div></div>'+
     '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:10px 0 6px"><span class="mini" id="lifecyclePickerInfo">合法可选机型</span><span style="display:flex;gap:8px"><button type="button" class="secondary" id="lifecycleSelectAll">全选合法机型</button><button type="button" class="secondary" id="lifecycleClearAll">清空</button></span></div>'+
     '<div id="lifecycleModelList" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:6px;margin-bottom:8px"></div>'+
     '<details style="margin:6px 0"><summary class="mini" style="cursor:pointer">查看未准入机型诊断（不可选）<span id="lifecycleExcludedCount"></span></summary><div id="lifecycleExcludedList" class="mini" style="display:grid;gap:4px;margin-top:6px"></div></details>'+
@@ -1782,7 +1786,10 @@
     const view=['quadrant','curve','table'].includes($('lifecycleView')?.value)?$('lifecycleView').value:'quadrant';
     const curveMetric=['index','sales_linear','sales_log'].includes($('lifecycleCurveMetric')?.value)?$('lifecycleCurveMetric').value:'index';
     const showP0=!!$('lifecycleShowP0')?.checked;
-    return {horizon,view,curveMetric,showP0,thresholds:lifecycleThresholds(),methodologyVersion:Product.LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:Product.LIFECYCLE_THRESHOLD_VERSION};
+    const ratioEnabled=!!$('lifecycleRatioEnabled')?.checked;
+    const ratioMinWeek=Number($('lifecycleRatioMinWeek')?.value)===4?4:3;
+    const ratioMaxPp=Math.max(5,Math.min(100,Number($('lifecycleRatioMaxWidth')?.value)||25));
+    return {horizon,view,curveMetric,showP0,ratioEstimation:{enabled:ratioEnabled,minWeek:ratioMinWeek,maxIntervalPp:ratioMaxPp},thresholds:lifecycleThresholds(),methodologyVersion:Product.LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:Product.LIFECYCLE_THRESHOLD_VERSION};
   }
   function lifecycleColorMap(eligible){
     const seriesPal={Apple:'#1e3a8a','华为系':'#991b1b','小米系':'#9a3412','OPPO系':'#065f46','vivo系':'#3730a3','荣耀':'#155e75','其他':'#334155'};
@@ -1802,8 +1809,11 @@
     const cfg=lifecycleSettings(),horizon=cfg.horizon;
     visible($('lifecycleCurveWrap'),cfg.view==='curve');
     visible($('lifecycleP0Wrap'),cfg.view==='curve');
-    const result=Product.evaluateLifecycle(scope,masterCatalog,{horizon,thresholds:cfg.thresholds,filters:filters()});
-    const bucket=(scope.expanded?'expanded':'original')+':W'+horizon;
+    visible($('lifecycleRatioWrap'),!!scope.expanded);
+    visible($('lifecycleRatioMinWrap'),!!scope.expanded&&cfg.ratioEstimation.enabled);
+    visible($('lifecycleRatioMaxWrap'),!!scope.expanded&&cfg.ratioEstimation.enabled);
+    const result=Product.evaluateLifecycle(scope,masterCatalog,{horizon,thresholds:cfg.thresholds,filters:filters(),ratioEstimation:cfg.ratioEstimation});
+    const bucket=(scope.expanded?'expanded':'original')+':W'+horizon+(result.ratioEstimation.enabled?':est'+result.ratioEstimation.minWeek:'');
     let picked=lifecycleSelectedByBucket.get(bucket);
     const eligibleKeys=new Set(result.eligible.map(x=>x.key));
     if(!picked){picked=new Set(eligibleKeys);lifecycleSelectedByBucket.set(bucket,picked);}
@@ -1812,13 +1822,13 @@
     }
     const colorByKey=lifecycleColorMap(result.eligible);
     const list=$('lifecycleModelList');list.replaceChildren();
-    $('lifecyclePickerInfo').textContent='合法可选机型（'+picked.size+' / '+result.eligible.length+'）· 仅当 W1–W'+horizon+' 全部完整周有效时可选';
+    $('lifecyclePickerInfo').textContent='合法可选机型（'+picked.size+' / '+result.eligible.length+'）· '+(result.ratioEstimation.enabled?'含约束比例估算（W'+result.ratioEstimation.minWeek+' 起，区间宽 ≤ '+result.ratioEstimation.maxIntervalPp+'pp）':'仅当 W1–W'+horizon+' 全部完整周有效时可选');
     result.eligible.forEach(item=>{
       const color=colorByKey.get(item.key);
       const lbl=document.createElement('label');
-      lbl.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border:1px solid var(--border,#cbd5e1);border-radius:8px;cursor:pointer;font-size:12px';
-      const badge=(item.isSeries?'系列 · ':'')+(horizon===8?(item.grade+'级'):(item.retentionW4.toFixed(0)+'%'));
-      const dotStyle=item.isSeries?'width:9px;height:9px;border-radius:50%;background:'+color+';box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 3.5px '+color+';flex:none':'width:8px;height:8px;border-radius:50%;background:'+color+';flex:none';
+      lbl.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border:1px '+(item.hasEstimated?'dashed':'solid')+' var(--border,#cbd5e1);border-radius:8px;cursor:pointer;font-size:12px';
+      const badge=(item.isSeries?'系列 · ':item.hasEstimated?'估 · ':'')+(horizon===8?(item.grade+'级'):(item.retentionW4.toFixed(0)+'%'));
+      const dotStyle=item.isSeries?'width:9px;height:9px;border-radius:50%;background:'+color+';box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 3.5px '+color+';flex:none':item.hasEstimated?'width:8px;height:8px;border-radius:50%;background:transparent;border:2px solid '+color+';flex:none':'width:8px;height:8px;border-radius:50%;background:'+color+';flex:none';
       lbl.innerHTML='<span style="display:flex;align-items:center;gap:6px;min-width:0"><input type="checkbox"'+(picked.has(item.key)?' checked':'')+'><span style="'+dotStyle+'"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(item.isSeries?';font-weight:600':'')+'">'+e(item.name)+'</span></span><span class="mini" style="flex:none">'+e(badge)+'</span>';
       lbl.querySelector('input').onchange=ev=>{if(ev.target.checked)picked.add(item.key);else picked.delete(item.key);renderResearch();};
       list.append(lbl);
@@ -1847,10 +1857,13 @@
       :['机型 / 系列','开售日','W1 (万台)','W4 (万台)','已完周数','W1–W4 累计 (万台)','W4/W1 (%)','峰值周','P0 参考'];
     const rows=chosen.map(item=>{
       const p0Text=item.p0Days?(item.p0&&Number.isFinite(item.p0.value)?item.p0Days+'天 / '+numberText(item.p0.value,2)+'万':item.p0Days+'天 / 无观测'):'无 P0';
+      const r4Text=numberText(item.retentionW4,1)+(item.hasEstimated?' ['+numberText(item.r4Lo,1)+'–'+numberText(item.r4Hi,1)+']':'');
+      const estTag=item.hasEstimated?'（估 '+item.estimatedWeeks.join(',')+'）':'';
       if(horizon===8){
-        return [item.name,item.saleDate,numberText(item.w1,2),numberText(item.w4,2),numberText(item.w8,2),numberText(item.sumW1ToW8,2),numberText(item.retentionW4,1),numberText(item.retentionW8,1),numberText(item.lateRetention,1),numberText(item.smoothedRetention,1),item.grade+'级 · '+(item.trend||'—'),'W'+item.peakWeek+' ('+numberText(item.peakValue,2)+'万)',p0Text];
+        const r8Text=numberText(item.retentionW8,1)+(item.hasEstimated&&item.r8Lo!=null?' ['+numberText(item.r8Lo,1)+'–'+numberText(item.r8Hi,1)+']':'');
+        return [item.name+estTag,item.saleDate,numberText(item.w1,2),numberText(item.w4,2),numberText(item.w8,2),numberText(item.sumW1ToW8,2),r4Text,r8Text,numberText(item.lateRetention,1),numberText(item.smoothedRetention,1),item.grade+'级 · '+(item.trend||'—')+(item.hasEstimated?' (含估算)':''),'W'+item.peakWeek+' ('+numberText(item.peakValue,2)+'万)',p0Text];
       }
-      return [item.name,item.saleDate,numberText(item.w1,2),numberText(item.w4,2),item.completedWeeks+'周',numberText(item.sumW1ToW4,2),numberText(item.retentionW4,1),'W'+item.peakWeek+' ('+numberText(item.peakValue,2)+'万)',p0Text];
+      return [item.name+estTag,item.saleDate,numberText(item.w1,2),numberText(item.w4,2),item.completedWeeks+'周',numberText(item.sumW1ToW4,2),r4Text,'W'+item.peakWeek+' ('+numberText(item.peakValue,2)+'万)',p0Text];
     });
     researchTable(headers,rows);
     const allCalendarPeriods=[...new Set(chosen.flatMap(x=>x.weekly.map(pt=>pt.period)))].sort();
@@ -1867,10 +1880,10 @@
           kind:'lifecycleQuadrant',axis:'lifecycle',unit:'%',
           periods:chosen.map(x=>x.name),calendarPeriods:allCalendarPeriods,
           thresholds:cfg.thresholds,
-          lifecyclePoints:chosen.map(x=>({key:x.key,name:x.name,isSeries:!!x.isSeries,color:colorByKey.get(x.key),saleDate:x.saleDate,w1:x.w1,w4:x.w4,w8:x.w8,sum8:x.sumW1ToW8,r4:x.retentionW4,r8:x.retentionW8,late:x.lateRetention,smooth:x.smoothedRetention,grade:x.grade,trend:x.trend,peakWeek:x.peakWeek,p0Days:x.p0Days})),
+          lifecyclePoints:chosen.map(x=>({key:x.key,name:x.name,isSeries:!!x.isSeries,hasEstimated:!!x.hasEstimated,color:colorByKey.get(x.key),saleDate:x.saleDate,w1:x.w1,w4:x.w4,w8:x.w8,sum8:x.sumW1ToW8,r4:x.retentionW4,r8:x.retentionW8,r4Lo:x.r4Lo,r4Hi:x.r4Hi,r8Lo:x.r8Lo,r8Hi:x.r8Hi,late:x.lateRetention,smooth:x.smoothedRetention,grade:x.grade,trend:x.trend,peakWeek:x.peakWeek,p0Days:x.p0Days})),
           lines:[
-            {name:'W4/W1 (%)',color:'#2563eb',values:chosen.map(x=>x.retentionW4),imputed:chosen.map(()=>false)},
-            {name:'W8/W1 (%)',color:'#059669',values:chosen.map(x=>x.retentionW8),imputed:chosen.map(()=>false)}
+            {name:'W4/W1 (%)',color:'#2563eb',values:chosen.map(x=>x.retentionW4),imputed:chosen.map(x=>!!x.hasEstimated)},
+            {name:'W8/W1 (%)',color:'#059669',values:chosen.map(x=>x.retentionW8),imputed:chosen.map(x=>!!x.hasEstimated)}
           ]
         };
         ResearchCharts.renderComposition($('researchChart'),researchPublicationChart,researchViews.lifecycle);
@@ -1878,7 +1891,7 @@
         researchPublicationChart={
           kind:'bars',axis:'lifecycle',unit:'%',baseline:100,
           periods:chosen.map(x=>x.name),calendarPeriods:allCalendarPeriods,
-          lines:[{name:'W4/W1 初期保持率 (%)',color:'#2563eb',barColors:chosen.map(x=>colorByKey.get(x.key)),barHatched:chosen.map(x=>!!x.isSeries),values:chosen.map(x=>x.retentionW4),imputed:chosen.map(()=>false)}]
+          lines:[{name:'W4/W1 初期保持率 (%)',color:'#2563eb',barColors:chosen.map(x=>colorByKey.get(x.key)),barHatched:chosen.map(x=>!!x.isSeries),barEstimated:chosen.map(x=>!!x.hasEstimated),barBounds:chosen.map(x=>x.hasEstimated?[x.r4Lo,x.r4Hi]:null),values:chosen.map(x=>x.retentionW4),imputed:chosen.map(x=>!!x.hasEstimated)}]
         };
         ResearchCharts.renderComposition($('researchChart'),researchPublicationChart,researchViews.lifecycle);
       }
@@ -1894,7 +1907,7 @@
         lines:chosen.map(x=>{
           const byK=new Map(x.weekly.map(pt=>[pt.index,pt]));
           return {
-            name:x.name+(x.isSeries?' [系列]':'')+(horizon===8?' ('+x.grade+')':''),
+            name:x.name+(x.isSeries?' [系列]':x.hasEstimated?' (估)':'')+(horizon===8?' ('+x.grade+')':''),
             color:colorByKey.get(x.key),
             marker:x.isSeries?'diamond':'circle',
             values:xKeys.map(k=>{
@@ -1902,7 +1915,7 @@
               const v=byK.get(k)?.value??null;
               return v==null?null:(isIndex?100*v/x.w1:v);
             }),
-            imputed:xKeys.map(k=>k===0),
+            imputed:xKeys.map(k=>k===0||!!byK.get(k)?.estimated),
             sourcePeriods:xKeys.map(k=>k===0?(x.p0?.period||''):(byK.get(k)?.period||''))
           };
         })
@@ -2061,7 +2074,7 @@
   $('researchAddPair').onclick=()=>{const s=currentScope();if(s){activePairs(s).push({name:'',old:'',next:''});renderPairEditor(s);renderResearch();}};
   $('researchPairFocus').onchange=()=>{const s=currentScope();if(s){pairFocusStates.set(scopeKey(s.id),Number($('researchPairFocus').value));renderResearch();}};
   $('researchTopMode').onchange=renderResearch;$('researchTopK').onchange=renderResearch;
-  for(const id of ['lifecycleHorizon','lifecycleView','lifecycleCurveMetric','lifecycleShowP0','lifecycleSW4','lifecycleSW8','lifecycleAW4','lifecycleAW8','lifecycleBW4','lifecycleBW8','lifecycleCW4','lifecycleCW8'])$(id).onchange=renderResearch;
+  for(const id of ['lifecycleHorizon','lifecycleView','lifecycleCurveMetric','lifecycleShowP0','lifecycleRatioEnabled','lifecycleRatioMinWeek','lifecycleRatioMaxWidth','lifecycleSW4','lifecycleSW8','lifecycleAW4','lifecycleAW8','lifecycleBW4','lifecycleBW8','lifecycleCW4','lifecycleCW8'])$(id).onchange=renderResearch;
   $('lifecycleResetThresholds').onclick=()=>{const defs={lifecycleSW4:60,lifecycleSW8:40,lifecycleAW4:45,lifecycleAW8:30,lifecycleBW4:30,lifecycleBW8:20,lifecycleCW4:15,lifecycleCW8:10};for(const [id,val] of Object.entries(defs))$(id).value=String(val);renderResearch();};
   for(const id of ['researchTailAge','researchTailCount','researchTailWindow','researchTailRecent','researchTailStatus','researchTailWhisker'])$(id).onchange=renderResearch;$('researchTailView').onchange=renderResearch;$('researchNewWeeks').onchange=renderResearch;
   $('researchExport').onclick=()=>exportCSVBlob(researchExportRows,'sales-research-'+researchView+'.csv');

@@ -213,14 +213,19 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
  const horizon=Number(options.horizon)===4?4:8;
  const thresholds=Array.isArray(options.thresholds)&&options.thresholds.length?options.thresholds:LIFECYCLE_DEFAULT_THRESHOLDS;
  const filters=options.filters||{};
+ const ratioOpt=options.ratioEstimation||{};
+ const ratioEnabled=!!(scope?.expanded&&ratioOpt.enabled);
+ const ratioMinWeek=Number(ratioOpt.minWeek)===4?4:3;
+ const ratioMaxPp=Number.isFinite(Number(ratioOpt.maxIntervalPp))&&Number(ratioOpt.maxIntervalPp)>0?Number(ratioOpt.maxIntervalPp):25;
  const weeks=scope?.weeks||[];
- const empty={eligible:[],excluded:[],horizon,thresholds,methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope?.expanded,range:''};
+ const empty={eligible:[],excluded:[],horizon,thresholds,ratioEstimation:{enabled:ratioEnabled,minWeek:ratioMinWeek,maxIntervalPp:ratioMaxPp},methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope?.expanded,range:''};
  if(!weeks.length)return empty;
  const col=root.SalesSeries.col,lastWeekEnd=root.SalesSeries.parseDate(weeks.at(-1).end);
  const coverageKey=ids=>ids.length===1?ids[0]:'coverage:'+JSON.stringify([...ids].sort());
  const sourceRank=src=>src==='input_weekly'?0:src==='tracked_delta'?1:2;
  const candidates=new Map();
  const detailsByWeek=new Map();
+ const ratioEstimates=new Map(); // key -> Map(ageIndex -> {index,period,value,lo,hi,source,rank,estimated})
  if(scope.expanded){
   for(const m of (scope.allModels||scope.models||[])){
    candidates.set(m.key,{key:m.key,name:m.name,master:masterCatalog?.get(m.key)||m.master||null,member_ids:m.member_ids||null});
@@ -243,6 +248,55 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
     if(!candidates.has(k)){
      const m=masterCatalog?.get(k)||null;
      candidates.set(k,{key:k,name:m?.model_name||r[col.model],master:m,member_ids:m?[m.model_id]:null});
+    }
+   }
+  }
+  // Optional constrained ratio estimation: uses exact combined-series total + TOP30 cutoff + latest observed share.
+  if(ratioEnabled&&masterCatalog){
+   for(const ser of (scope.allModels||scope.models||[])){
+    if(!Array.isArray(ser.member_ids)||ser.member_ids.length<2||!ser.master?.sale_start_date)continue;
+    const members=ser.member_ids.map(id=>masterCatalog.get(id)).filter(Boolean);
+    if(members.length!==ser.member_ids.length)continue;
+    const lastShare=new Map();
+    const byAge=[];
+    for(const w of weeks){
+     const age=lifecycle(ser.master,w);if(!age)continue;
+     const total=w.salesMap?.get(ser.key)?.value_wan;
+     const cutoff=Number.isFinite(w.cutoff)?w.cutoff:null;
+     const obs=new Map();
+     for(const m of members){
+      const e=w.salesMap?.get(m.model_id)||detailsByWeek.get(w.period)?.get(m.model_id)||null;
+      const r=w.map?.get(m.model_id);
+      let val=null;
+      if(e&&Number.isFinite(e.value_wan)&&e.value_wan>=0)val=e.value_wan;
+      else if(r&&String(r[col.estimated_wan]).trim()!==''&&Number.isFinite(Number(r[col.estimated_wan]))&&Number(r[col.estimated_wan])>=0)val=Number(r[col.estimated_wan]);
+      obs.set(m.model_id,val);
+     }
+     byAge.push({k:age.index,period:w.period,total:Number.isFinite(total)&&total>=0?total:null,cutoff,obs});
+    }
+    byAge.sort((a,b)=>a.k-b.k);
+    for(const row of byAge){
+     const known=members.filter(m=>row.obs.get(m.model_id)!=null);
+     const missing=members.filter(m=>row.obs.get(m.model_id)==null);
+     if(missing.length===0){
+      const sumObs=known.reduce((s,m)=>s+row.obs.get(m.model_id),0);
+      if(sumObs>0)known.forEach(m=>lastShare.set(m.model_id,row.obs.get(m.model_id)/sumObs));
+     }else if(row.total!==null&&row.total>0){
+      known.forEach(m=>lastShare.set(m.model_id,Math.min(1,row.obs.get(m.model_id)/row.total)));
+     }
+     if(row.k<ratioMinWeek||!missing.length||row.total===null||row.cutoff===null)continue;
+     if(!missing.every(m=>lastShare.has(m.model_id)))continue;
+     const knownSum=known.reduce((s,m)=>s+row.obs.get(m.model_id),0);
+     const rem=Math.max(0,row.total-knownSum);
+     const shareSum=missing.reduce((s,m)=>s+lastShare.get(m.model_id),0);
+     for(const m of missing){
+      const rawEst=shareSum>0?rem*(lastShare.get(m.model_id)/shareSum):rem/missing.length;
+      const hi=Math.min(row.cutoff,rem);
+      const lo=Math.max(0,rem-(missing.length-1)*row.cutoff);
+      const val=Math.max(lo,Math.min(hi,rawEst));
+      if(!ratioEstimates.has(m.model_id))ratioEstimates.set(m.model_id,new Map());
+      ratioEstimates.get(m.model_id).set(row.k,{index:row.k,period:row.period,value:val,lo,hi,source:'series_ratio_est',rank:null,estimated:true});
+     }
     }
    }
   }
@@ -304,7 +358,8 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
     }
    }
    if(age.partial){p0={period:w.period,value:val,source:src,rank,days:p0Days};}
-   else if(val!==null){byWeek.set(age.index,{index:age.index,period:w.period,value:val,source:src,rank});}
+   else if(val!==null){byWeek.set(age.index,{index:age.index,period:w.period,value:val,lo:val,hi:val,source:src,rank,estimated:false});}
+   else if(ratioEnabled&&ratioEstimates.get(cand.key)?.has(age.index)){byWeek.set(age.index,ratioEstimates.get(cand.key).get(age.index));}
   }
   // Only report recently launched or partially observed models in the excluded diagnostic list.
   const recentCandidate=byWeek.has(1)||completedWeeks<=Math.max(20,horizon+8);
@@ -323,8 +378,22 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
    excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate,reason:'INVALID_BASE_W1',detail:'W1 周销量须大于 0',completedWeeks});
    continue;
   }
-  const w4=byWeek.get(4).value,w8=horizon===8?byWeek.get(8).value:null;
+  const pt4=byWeek.get(4),pt8=horizon===8?byWeek.get(8):null;
+  const w4=pt4.value,w8=pt8?pt8.value:null;
   const retentionW4=100*w4/w1,retentionW8=horizon===8?100*w8/w1:null,lateRetention=horizon===8&&w4>0?100*w8/w4:null;
+  const r4Lo=100*pt4.lo/w1,r4Hi=100*pt4.hi/w1;
+  const r8Lo=pt8?100*pt8.lo/w1:null,r8Hi=pt8?100*pt8.hi/w1:null;
+  const estWeeks=[];
+  for(let k=1;k<=horizon;k++)if(byWeek.get(k).estimated)estWeeks.push('W'+k);
+  const hasEstimated=estWeeks.length>0;
+  if(hasEstimated){
+   const w4Span=r4Hi-r4Lo,w8Span=pt8?(r8Hi-r8Lo):0;
+   if(w4Span>ratioMaxPp||w8Span>ratioMaxPp){
+    const worst=w8Span>w4Span?('W8 区间宽 '+w8Span.toFixed(1)+'pp'):('W4 区间宽 '+w4Span.toFixed(1)+'pp');
+    excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate,reason:'WIDE_ESTIMATION_INTERVAL',detail:'约束比例估算不确定度过高（'+worst+' > '+ratioMaxPp+'pp）',completedWeeks});
+    continue;
+   }
+  }
   let sumW1ToW4=0,sumW1ToW8=horizon===8?0:null,peakWeek=1,peakValue=w1;
   const weekly=[];
   for(let k=1;k<=horizon;k++){
@@ -345,13 +414,13 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
   eligible.push({
    key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),isSeries,launchPrice:validPrice(masterModel),
    saleDate,p0Days,p0,completedWeeks,w1,w4,w8,sumW1ToW4,sumW1ToW8,
-   retentionW4,retentionW8,lateRetention,smoothedRetention,peakWeek,peakValue,peakToW1:100*peakValue/w1,
-   grade,trend,weekly
+   retentionW4,retentionW8,r4Lo,r4Hi,r8Lo,r8Hi,lateRetention,smoothedRetention,peakWeek,peakValue,peakToW1:100*peakValue/w1,
+   grade,trend,hasEstimated,estimatedWeeks:estWeeks,weekly
   });
  }
  eligible.sort((a,b)=>((b.retentionW8??b.retentionW4)-(a.retentionW8??a.retentionW4))||((b.sumW1ToW8??b.sumW1ToW4)-(a.sumW1ToW8??a.sumW1ToW4))||a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
  excluded.sort((a,b)=>a.reason.localeCompare(b.reason)||a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
- return {eligible,excluded,horizon,thresholds,methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope.expanded,range:weeks[0].period+'—'+weeks.at(-1).period};
+ return {eligible,excluded,horizon,thresholds,ratioEstimation:{enabled:ratioEnabled,minWeek:ratioMinWeek,maxIntervalPp:ratioMaxPp},methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope.expanded,range:weeks[0].period+'—'+weeks.at(-1).period};
 }
 root.ProductResearch=Object.freeze({FIELDS,UNKNOWN,PRICE_BANDS,value,filterKey,optionLabel,matches,priceFilterError,options,groups,lifecycle,aligned,lifecycleAxis,retention,entryType,DEFAULT_CUTS,parseCuts,bandLabels,validPrice,priceBand,observed,aggregate,priceStats,rankGroups,AGE_CUTS,AGE_FIELDS,ageLabels,ageBand,generationAgeClassifier,dimension,cross,rankedKeys,displayDimension,matrixValue,LIFECYCLE_METHODOLOGY_VERSION,LIFECYCLE_THRESHOLD_VERSION,LIFECYCLE_DEFAULT_THRESHOLDS,classifyLifecycleGrade,classifyLifecycleTrend,evaluateLifecycle});
 })(typeof globalThis!=='undefined'?globalThis:this);

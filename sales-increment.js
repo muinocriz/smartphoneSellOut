@@ -436,8 +436,8 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
       const arrow=markerArrow(point);
       const clearance=markerClearance(point)-markerGap;
       markers.push({left:cx-clearance,right:cx+clearance,top:cy-clearance,bottom:cy+clearance});
-      const estimated=point.estimated||prev?.estimated;
-      if(visible(prev)&&(estimated||(point.op==='='&&prev.op==='='))){
+      const exactEdge=prev&&point.op==='='&&prev.op==='='&&!point.estimated&&!prev.estimated;
+      if(visible(prev)){
         const px=x(i-1),py=y(prev.value),dx=cx-px,dy=cy-py;
         const length=Math.hypot(dx,dy);
         const startGap=markerClearance(prev),endGap=markerClearance(point);
@@ -447,7 +447,7 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
             x2:cx-dx*endGap/length,y2:cy-dy*endGap/length
           };
           segments.push(segment);
-          svgNode(group,'line',{...segment,stroke:s.color,'stroke-width':lineWidth,'stroke-dasharray':estimated?'5 3':'none'});
+          svgNode(group,'line',{...segment,stroke:s.color,'stroke-width':lineWidth,'stroke-dasharray':exactEdge?'none':'5 3'});
         }
       }
       const exact=point.op==='=';
@@ -629,8 +629,9 @@ function loadExportChartLibrary(){
 
 function mobileExportSeries(set,name,theme,style,showSymbol){
   const {points,color}=set;
+  const isExact=point=>point?.op==='='&&!point.estimated;
   const observed=SalesChartLayout.observedLine({
-    name,data:points.map(point=>point?.op==='='?point.value:null),color,panel:theme.pn,style,showSymbol
+    name,data:points.map(point=>isExact(point)?point.value:null),color,panel:theme.pn,style,showSymbol
   });
   // Follow visible category labels for both line types, independent of marker diameter.
   observed.showAllSymbol=false;
@@ -638,17 +639,17 @@ function mobileExportSeries(set,name,theme,style,showSymbol){
   // Match the visible diameter after the solid point's background outline and the hollow point's colored outline.
   const hollowSize=observed.symbolSize-observed.itemStyle.borderWidth-hollowStroke;
   const hollowStyle={color:theme.pn,borderColor:color,borderWidth:hollowStroke};
-  const estimatedEdge=(left,right)=>left&&right&&(left.estimated||right.estimated);
+  const dashedEdge=(left,right)=>Boolean(left&&right&&(!isExact(left)||!isExact(right)));
   const series=[observed];
-  // Keep estimated runs separate so unrelated or observed intervals aren't drawn twice.
+  // Keep dashed runs separate so unrelated or observed intervals aren't drawn twice.
   let start=-1;
   for(let i=1;i<=points.length;i++){
-    if(estimatedEdge(points[i-1],points[i])){
+    if(dashedEdge(points[i-1],points[i])){
       if(start<0)start=i-1;
       continue;
     }
     if(start<0)continue;
-    // Inherit the solid line's category-label sampling for every estimated run.
+    // Inherit the solid line's category-label sampling for every dashed run.
     series.push({
       ...observed,silent:true,symbolSize:hollowSize,itemStyle:hollowStyle,
       data:points.map((point,j)=>{
@@ -663,13 +664,13 @@ function mobileExportSeries(set,name,theme,style,showSymbol){
   const markers=points.flatMap((point,i)=>{
     if(!point)return [];
     const value=[i,point.value];
-    if(point.op==='='){
+    if(isExact(point)){
       // A lone observation has no solid line segment to keep it visible between ticks.
-      if(points[i-1]?.op==='='||points[i+1]?.op==='=')return [];
+      if(isExact(points[i-1])||isExact(points[i+1]))return [];
       return {value,symbolSize:style.sym,itemStyle:observed.itemStyle};
     }
     if(point.op==='≈'){
-      if(estimatedEdge(points[i-1],point)||estimatedEdge(point,points[i+1]))return [];
+      if(dashedEdge(points[i-1],point)||dashedEdge(point,points[i+1]))return [];
       return {value,symbolSize:hollowSize,itemStyle:hollowStyle};
     }
     return {

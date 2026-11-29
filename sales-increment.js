@@ -229,14 +229,23 @@ function renderLists(){
   });
   selectList(activeList);
 }
+function recentBrandKeys(){
+  const keys=choiceKeys();
+  const recentWeeks=new Set(periods.slice(-4));
+  if(!recentWeeks.size)return [];
+  const active=new Set(records.filter(r=>recentWeeks.has(r[1])).map(r=>r[0]));
+  return keys.filter(key=>active.has(key));
+}
 function syncBrand(){
-  if(byId('brand').dataset.value){
+  const brand=byId('brand').dataset.value;
+  if(brand){
     selectList(-1);
+    applyKeys(recentBrandKeys(),{resetRange:false});
   }else{
     recentChoices=recentModelKeys();
     selectList(recentListIndex);
+    applyKeys(choiceKeys(),{resetRange:true});
   }
-  applyKeys(choiceKeys(),{resetRange:activeList===recentListIndex});
 }
 
 byId('all').onclick=()=>{

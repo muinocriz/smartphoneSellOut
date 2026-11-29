@@ -25,7 +25,7 @@
 | **TOP30 原始榜单** (`original`) | `sales-estimates.csv` | 单机 / 榜单原条目 | 仅取有效 TOP30 榜单估算周销量（`estimated_wan`）；不插补 | 观察持续稳居 TOP30 的头部单机（如 iPhone 18 Pro / Pro Max、华为 Pura X View 等）的真实在榜续航力 |
 | **扩展样本** (`expanded`) | `SalesFusion.buildPanel`（`sales-long.csv` + `sales-estimates.csv`） | 单机 / 无损合并系列（`tracking_group`） | 沿用系统既有优先级：**精确周记录 > 可靠相邻精确累计差分 > 完整原始 TOP30 估算**；按覆盖集合去重，不拆分合计项 | 将掉出 TOP30 但被销量增量追踪模块持续跟踪的机型/系列纳入 W1–W8 完整对标（如 REDMI K100 Pro/Pro Max、小米 18 Fold、华为 Mate 90 系列等） |
 
-> **口径约束**：在扩展样本中，若某系列存在覆盖多个单机的 `tracking_group`（例如 `苹果 iPhone 18 Pro系列` 同时覆盖 `iPhone 18 Pro` 与 `iPhone 18 Pro Max`），融合层会以系列条目替代原榜拆分的单机条目以防重复计数；用户如需分别观察 Pro 与 Pro Max 单机表现，切换至 **TOP30 原始榜单** 即可。
+> **口径约束**：因本专题不做“全榜销量加总”，而是逐款机型/系列独立计算保持率并横向对标，在**扩展样本**模式下，融合层去重跳过的独立单机观测（如 `iPhone 18 Pro`、`iPhone 18 Pro Max`）会与对应的合并系列（如 `苹果 iPhone 18 Pro系列`）**共存于可选列表**，各自独立按「精确周记录 > 可靠累计差分 > 原始榜单全量估算」取值，方便同图对照系列整体与单机表现。
 
 ---
 

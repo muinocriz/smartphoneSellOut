@@ -1822,7 +1822,7 @@
 
     const chosen=result.eligible.filter(x=>picked.has(x.key));
     const colorByKey=new Map(result.eligible.map((x,i)=>[x.key,trackerPalette[i%trackerPalette.length]]));
-    $('researchDesc').textContent=(scope.expanded?'扩展样本（精确周增量、累计差分及原始 TOP30 估算融合，禁用插补）。':'原始榜单全量有效观测（禁用插补）。')+'发售基准取自机型主数据 sale_start_date，以开售后首个完整 7 天 ISO 周为 W1（不含 P0）；仅当 W1–W'+horizon+' 全部完整周有效且 W1 > 0 时准入。'+(horizon===8?'S–D 为栏目自建试行双门槛，保持率与绝对销量规模独立呈现。':'W4 初评模式仅展示初期保持率 W4/W1，不输出 W8 正式 S–D 等级。');
+    $('researchDesc').textContent=(scope.expanded?'扩展样本（精确周增量、累计差分及原始榜单全量估算融合，禁用插补；因不做跨机型加总，单机与合并系列可共存对标）。':'原始榜单全量有效观测（禁用插补）。')+'发售基准取自机型主数据 sale_start_date，以开售后首个完整 7 天 ISO 周为 W1（不含 P0）；仅当 W1–W'+horizon+' 全部完整周有效且 W1 > 0 时准入。'+(horizon===8?'S–D 为栏目自建试行双门槛，保持率与绝对销量规模独立呈现。':'W4 初评模式仅展示初期保持率 W4/W1，不输出 W8 正式 S–D 等级。');
     const notice=$('researchNotice');
     if(!result.eligible.length){notice.textContent='当前数据源与筛选条件下没有满足 W1–W'+horizon+' 全量有效的机型，可切换数据源或查看下方未准入诊断。';return;}
     if(!chosen.length){notice.textContent='请在上方勾选至少一款合法可选机型。';return;}

@@ -217,10 +217,34 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
  const empty={eligible:[],excluded:[],horizon,thresholds,methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope?.expanded,range:''};
  if(!weeks.length)return empty;
  const col=root.SalesSeries.col,lastWeekEnd=root.SalesSeries.parseDate(weeks.at(-1).end);
+ const coverageKey=ids=>ids.length===1?ids[0]:'coverage:'+JSON.stringify([...ids].sort());
+ const sourceRank=src=>src==='input_weekly'?0:src==='tracked_delta'?1:2;
  const candidates=new Map();
+ const detailsByWeek=new Map();
  if(scope.expanded){
   for(const m of (scope.allModels||scope.models||[])){
    candidates.set(m.key,{key:m.key,name:m.name,master:masterCatalog?.get(m.key)||m.master||null,member_ids:m.member_ids||null});
+  }
+  // Lifecycle comparison evaluates each item independently (no cross-item summing),
+  // so single-model observations skipped by aggregate deduplication can coexist with combined series.
+  for(const w of weeks){
+   const dmap=new Map();
+   for(const e of (w.fusion?.details||[])){
+    if(!Array.isArray(e.member_ids)||!e.member_ids.length||!Number.isFinite(e.value_wan)||e.value_wan<0)continue;
+    const k=coverageKey(e.member_ids),prior=dmap.get(k);
+    if(!prior||sourceRank(e.source)<sourceRank(prior.source))dmap.set(k,e);
+    if(!candidates.has(k)){
+     const single=e.member_ids.length===1?masterCatalog?.get(e.member_ids[0])||null:null;
+     candidates.set(k,{key:k,name:single?.model_name||e.label,master:single,member_ids:[...e.member_ids]});
+    }
+   }
+   detailsByWeek.set(w.period,dmap);
+   for(const [k,r] of (w.map||[])){
+    if(!candidates.has(k)){
+     const m=masterCatalog?.get(k)||null;
+     candidates.set(k,{key:k,name:m?.model_name||r[col.model],master:m,member_ids:m?[m.model_id]:null});
+    }
+   }
   }
  }else{
   for(const w of weeks){
@@ -239,7 +263,7 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
   const saleDate=masterModel?.sale_start_date||null;
   let appeared=false;
   for(const w of weeks){
-   if(scope.expanded?w.salesMap?.has(cand.key):w.map?.has(cand.key)){appeared=true;break;}
+   if(scope.expanded?(w.salesMap?.has(cand.key)||detailsByWeek.get(w.period)?.has(cand.key)||w.map?.has(cand.key)):w.map?.has(cand.key)){appeared=true;break;}
   }
   if(!appeared)continue;
   if(!saleDate){
@@ -266,10 +290,13 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
    const age=lifecycle(masterModel,w);if(!age)continue;
    let val=null,src=null,rank=null;
    if(scope.expanded){
-    const e=w.salesMap?.get(cand.key);
-    if(e&&Number.isFinite(e.value_wan)&&e.value_wan>=0){val=e.value_wan;src=e.source||'expanded';}
+    const e=w.salesMap?.get(cand.key)||detailsByWeek.get(w.period)?.get(cand.key)||null;
     const r=w.map?.get(cand.key);
     if(r&&Number.isFinite(Number(r[col.rank])))rank=Number(r[col.rank]);
+    if(e&&Number.isFinite(e.value_wan)&&e.value_wan>=0){val=e.value_wan;src=e.source||'expanded';}
+    else if(r&&String(r[col.estimated_wan]).trim()!==''&&Number.isFinite(Number(r[col.estimated_wan]))&&Number(r[col.estimated_wan])>=0){
+     val=Number(r[col.estimated_wan]);src='rank_estimate';
+    }
    }else{
     const r=w.map?.get(cand.key);
     if(r&&String(r[col.estimated_wan]).trim()!==''&&Number.isFinite(Number(r[col.estimated_wan]))&&Number(r[col.estimated_wan])>=0){

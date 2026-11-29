@@ -251,3 +251,43 @@
   --ui-card-subtle:var(--site-soft);
   --ui-accent:var(--site-accent);
 }
+
+/* Research studio controls share one panel surface, including dynamic topics. */
+#sortStudioPanels {display:block;margin:0 0 10px auto}
+.studio-controls .studio-panel {
+  position:relative;min-width:0;margin:8px 0;padding:0;border-radius:12px;
+}
+.studio-panel > h3 {margin:0;font:700 var(--ui-text-heading)/1.4 var(--ui-font-body)}
+.studio-panel .panel-title,.studio-panel .panel-grip {
+  border:0;background:transparent;color:var(--ui-ink);box-shadow:none;border-radius:10px;
+}
+.studio-panel .panel-title {
+  width:100%;min-height:48px;display:flex;align-items:center;gap:9px;
+  padding:10px 16px;text-align:left;font:inherit;
+}
+.studio-panel .panel-title::before {
+  content:'';width:7px;height:7px;border:solid var(--ui-muted);border-width:0 2px 2px 0;
+  transform:rotate(-45deg);
+}
+.studio-panel .panel-title[aria-expanded=true]::before {transform:rotate(45deg)}
+.studio-panel .panel-title:disabled {opacity:1;cursor:default;padding-right:52px}
+.studio-panel .panel-grip {
+  position:absolute;right:4px;top:2px;width:44px;height:44px;padding:0;
+  display:grid;place-items:center;cursor:grab;touch-action:none;user-select:none;
+}
+.studio-panel-body {min-width:0;padding:0 16px 16px}
+.studio-panel .panel-grip[hidden],.studio-panel-body[hidden],.studio-panel[hidden] {display:none}
+.studio-panel .copy-grid {margin-top:0}
+.studio-panel .data-exports button {white-space:normal}
+#socialStudio .studio-panel .wm-section {
+  background:none;border:0;border-radius:0;box-shadow:none;padding:0;margin:0;
+}
+#socialStudio .wm-section + .wm-section {padding-top:12px;margin-top:12px;border-top:1px solid var(--ui-border)}
+.studio-panel .wm-section:has(.wm-toggle:not(:checked)) > :not(.wm-head),
+.studio-panel-body:has(#safeEnable:not(:checked)) > :is(.safe-slider,.safe-check) {display:none}
+.studio-controls .panel-dragging {
+  position:fixed;z-index:100;margin:0;border-color:var(--ui-accent);
+  box-shadow:0 8px 24px #17233833;pointer-events:none;
+}
+.panel-drop-slot {margin:8px 0;border:1px dashed var(--ui-accent);border-radius:12px}
+.studio-controls:has(.panel-dragging) {overflow-anchor:none;user-select:none}

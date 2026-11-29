@@ -2023,9 +2023,7 @@
       researchSendBusy=false;researchSend.disabled=false;researchSend.removeAttribute('aria-busy');researchSend.textContent='用当前专题生成图卡';
     }
   }
-  // Add the research topics to the existing publishing-topic chooser.
-  const chooser=$('templateChooser'),researchChooser=document.createElement('section'),researchHeading=document.createElement('h4');
-  researchHeading.className='topic-category-title';researchHeading.textContent='专题研究发布';researchChooser.className='studio-research-topics';researchChooser.append(researchHeading);chooser.append(researchChooser);
+  const researchChooser=$('researchTemplateChooser');
   for(const category of researchCategories){
     const grid=topicSection(researchChooser,category.label,'post-templates');
     for(const key of category.keys){
@@ -2035,7 +2033,7 @@
   }
   const prefReset=document.createElement('button');prefReset.type='button';prefReset.className='secondary';prefReset.textContent='清除本地研究配置';prefReset.onclick=()=>{if(confirm('清除本浏览器的研究参数、机型选择与分组配置？不会改变任何 CSV。')){Pref.remove('research');location.reload();}};parameterPanel.append(prefReset);
   const importCurrent=document.createElement('button');importCurrent.type='button';importCurrent.className='secondary';importCurrent.textContent='导入当前研究专题';importCurrent.style.margin='8px 0';
-  importCurrent.onclick=()=>sendResearchToStudio(researchView);chooser.after(importCurrent);
+  importCurrent.onclick=()=>sendResearchToStudio(researchView);researchChooser.after(importCurrent);
 
   Pref.apply(storedResearch.controls,researchControlIds);
   if(!['pair','multi'].includes($('dualView').value))$('dualView').value='pair';

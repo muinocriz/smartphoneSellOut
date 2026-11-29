@@ -316,18 +316,45 @@
   <div id="qualityGuard" class="msg warn" style="margin:0 0 18px">尚无标定数据：可预览像素比例，正式图卡需先填入已知销量。</div>
   <div class="studio-grid">
     <div class="studio-controls">
-      <div class="studio-steps">选择发布选题</div>
-      <div class="studio-topic-groups" id="templateChooser">
-        <section><h4 class="topic-category-title">榜单快速发布</h4><div class="post-templates">
+      <button type="button" class="secondary" id="sortStudioPanels" aria-pressed="false">调整顺序</button>
+      <section class="studio-panel ui-panel" data-panel="ranking" >
+        <h3>榜单快速发布</h3>
+        <div class="studio-panel-body" >
+        <div class="post-templates" id="templateChooser">
         <button type="button" class="template-option active" data-template="top"><span><b>TOP10 排行榜</b><small>热销机型数据一览</small></span></button>
         <button type="button" class="template-option" data-template="versus"><span><b>双机销量 PK</b><small>同榜对决倍数差距</small></span></button>
         <button type="button" class="template-option" data-template="brands"><span><b>品牌上榜实力</b><small>入榜样本品牌结构</small></span></button>
         <button type="button" class="template-option" data-template="leader"><span><b>榜首领先分析</b><small>头部集中度销量差</small></span></button>
-        </div></section>
+        </div>
+      <div id="duelSetup" hidden>
+        <label class="lbl" for="duelA">参考机型 </label><select id="duelA" class="field ui-field"></select>
+        <label class="lbl" for="duelB">对比机型 </label><select id="duelB" class="field ui-field"></select>
       </div>
-      <div class="studio-steps">图卡文案编辑</div>
-      <section class="copy-box">
-        <div class="copy-head"><b>主视觉文案编辑</b></div>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="research" >
+        <h3>专题研究发布</h3>
+        <div class="studio-panel-body" >
+        <div class="studio-research-topics" id="researchTemplateChooser"></div>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="format" >
+        <h3>图卡设定</h3>
+        <div class="studio-panel-body" >
+      <label class="lbl" for="posterRatio">图卡比例</label>
+      <select id="posterRatio" class="field ui-field"><option value="3:4">3:4 · 小红书 / 抖音图文</option><option value="9:16">9:16 · 竖屏</option></select>
+      <label class="lbl" for="posterExportWidth">PNG 导出分辨率</label>
+      <select id="posterExportWidth" class="field ui-field">
+        <option value="1080">标准 · 1080 × 1440</option>
+        <option value="1620">高清 · 1620 × 2160</option>
+        <option value="2160" selected>超清 · 2160 × 2880（推荐）</option>
+        <option value="3240">极清 · 3240 × 4320</option>
+      </select>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="copy" >
+        <h3>图卡文案</h3>
+        <div class="studio-panel-body" >
         <div class="copy-grid">
           <div class="copy-field"><label for="copyTitle">主标题</label><input id="copyTitle" type="text" spellcheck="false"></div>
           <div class="copy-field"><label for="copySubtitle">副标题</label><input id="copySubtitle" type="text" spellcheck="false"></div>
@@ -339,51 +366,25 @@
           <div class="copy-field" id="copyChartNoteField" hidden><label for="copyChartNote">图表内附注（可清空，支持换行）</label><textarea id="copyChartNote" rows="4" spellcheck="false"></textarea></div><div class="copy-field"><label id="copyDisclaimerLabel" for="copyDisclaimer">免责附注（支持换行↙）</label><textarea id="copyDisclaimer" rows="4" spellcheck="false"></textarea></div>
         </div>
         <div class="copy-actions"><button type="button" id="resetPosterCopy">恢复当前模板默认文案</button></div>
-      </section>
-      <div class="studio-steps">生成并保存</div>
-      <div id="duelSetup" hidden>
-        <label class="lbl" for="duelA">参考机型 </label><select id="duelA" class="field ui-field"></select>
-        <label class="lbl" for="duelB">对比机型 </label><select id="duelB" class="field ui-field"></select>
-      </div>
-      <div class="studio-buttons">
-        <button type="button" class="ui-export-primary" id="downloadCard"><svg class="ui-export-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span>导出</span></button>
-        <button type="button" class="ui-export-secondary" id="copyCardToClipboard">导出到剪贴板</button>
-        <button type="button" class="ui-export-secondary" id="downloadVersions" title="启用抖音安全区独立规避后可导出规避版与完整版" disabled>多版本导出</button>
-        <button type="button" class="ui-export-secondary" id="downloadAllCards">一键打包四张图 + CSV</button>
-      </div>
-      <p id="posterExportStatus" class="ui-export-status" role="status" aria-live="polite" hidden></p>
-      <div class="msg studio-layout-warning" id="posterLayoutQuality" role="status" aria-live="polite" hidden></div>
-      <section class="copy-box ui-panel" id="weiboDraftPanel" hidden>
-        <h3 class="ui-section-title">微博文案</h3>
-        <fieldset class="weibo-style-options" id="weiboStyleOptions">
-          <legend>文案风格</legend>
-          <div>
-            <!-- 风格按钮由 studio-copy.json 的模板数组生成 -->
-          </div>
-        </fieldset>
-        <details>
-          <summary>提示词模板</summary>
-          <div class="copy-field">
-            <label for="weiboPrompt">语气、字数和结构</label>
-            <textarea id="weiboPrompt" rows="8" maxlength="3000" spellcheck="false"></textarea>
-          </div>
-          <div class="copy-actions"><button type="button" id="resetWeiboPrompt">恢复当前风格默认模板</button></div>
-        </details>
-        <p class="copy-mini">生成时会把当前图卡的精简数据发送给 DeepSeek。</p>
-        <div class="copy-actions">
-          <button type="button" class="ui-export-primary" id="generateWeiboDraft" disabled>生成微博文案</button>
-          <a href="/admin/" target="_blank" rel="noopener" id="weiboAdminLogin" hidden>登录管理员</a>
         </div>
-        <div class="copy-field">
-          <label for="weiboDraft">微博草稿</label>
-          <textarea id="weiboDraft" rows="6" spellcheck="false"></textarea>
-        </div>
-        <div class="copy-actions"><button type="button" id="copyWeiboDraft" disabled>复制文案</button></div>
-        <p class="copy-mini" id="weiboDraftStatus" role="status" aria-live="polite"></p>
       </section>
-      <div class="safe-editor">
-        <section class="safe-box ui-panel">
-          <div class="safe-box-head"><span class="safe-box-title ui-section-title">抖音安全区独立规避</span><label class="switchline"><span>启用</span><input id="safeEnable" type="checkbox" checked><span class="switch-ui" aria-hidden="true"></span></label></div>
+      <section class="studio-panel ui-panel" data-panel="palette" >
+        <h3>海报主题与配色方案</h3>
+        <div class="studio-panel-body" >
+          <div class="ui-palette-grid" id="paletteChooser">
+            <button type="button" class="ui-palette-card" data-theme="lilac_cloud"><span class="ui-palette-name">柔雾丁香</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
+            <button type="button" class="ui-palette-card is-selected" data-theme="editorial_paper"><span class="ui-palette-name">编辑部米白</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
+            <button type="button" class="ui-palette-card" data-theme="pure_white"><span class="ui-palette-name">极简纯白</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
+            <button type="button" class="ui-palette-card" data-theme="mist_minimal"><span class="ui-palette-name">雾蓝极简</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
+            <button type="button" class="ui-palette-card" data-theme="coral_sunset"><span class="ui-palette-name">日落珊瑚</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
+            <button type="button" class="ui-palette-card" data-theme="morandi_sage"><span class="ui-palette-name">莫兰迪绿野</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
+          </div>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="safe" >
+        <h3>抖音安全区</h3>
+        <div class="studio-panel-body" >
+        <label class="wm-head"><strong>启用安全区</strong><input id="safeEnable" type="checkbox" class="wm-toggle" checked></label>
           <div class="safe-slider">
             <div class="safe-slider-label ui-safe-slider-label"><span>右侧交互栏留白宽度</span><b id="safeRightVal">13%（推荐）</b></div>
             <input id="safeRight" class="range" type="range" min="0" max="30" step="1" value="13">
@@ -393,46 +394,16 @@
             <input id="safeBottom" class="range" type="range" min="0" max="25" step="1" value="10">
           </div>
           <label class="safe-check"><input type="checkbox" id="safeGuides" checked> 显示安全区参考线</label>
-        </section>
-      </div>
-      <!-- 图片水印：Canvas 海报实时预览与 PNG/ZIP 导出同步 -->
-      <div class="wm-card ui-panel ui-watermark-card" id="watermarkControls">
-        <h3 class="ui-section-title">图片水印</h3>
-    </div>
-
-      <div class="safe-editor">
-        <section class="safe-box ui-panel">
-          <div class="safe-box-head"><span class="safe-box-title ui-section-title">海报主题与配色方案</span></div>
-          <div class="ui-palette-grid" id="paletteChooser">
-            <button type="button" class="ui-palette-card" data-theme="lilac_cloud"><span class="ui-palette-name">柔雾丁香</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
-            <button type="button" class="ui-palette-card is-selected" data-theme="editorial_paper"><span class="ui-palette-name">编辑部米白</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
-            <button type="button" class="ui-palette-card" data-theme="pure_white"><span class="ui-palette-name">极简纯白</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
-            <button type="button" class="ui-palette-card" data-theme="mist_minimal"><span class="ui-palette-name">雾蓝极简</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
-            <button type="button" class="ui-palette-card" data-theme="coral_sunset"><span class="ui-palette-name">日落珊瑚</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
-            <button type="button" class="ui-palette-card" data-theme="morandi_sage"><span class="ui-palette-name">莫兰迪绿野</span><span class="ui-swatches"><i class="ui-swatch"></i><i class="ui-swatch"></i><i class="ui-swatch"></i></span></button>
-          </div>
-          
-        </section>
-      </div>
-      <div class="studio-steps">图卡设定</div>
-      <label class="lbl" for="posterRatio">图卡比例</label>
-      <select id="posterRatio" class="field ui-field"><option value="3:4">3:4 · 小红书 / 抖音图文</option><option value="9:16">9:16 · 竖屏</option></select>
-      <label class="lbl" for="posterExportWidth">PNG 导出分辨率</label>
-      <select id="posterExportWidth" class="field ui-field">
-        <option value="1080">标准 · 1080 × 1440</option>
-        <option value="1620">高清 · 1620 × 2160</option>
-        <option value="2160" selected>超清 · 2160 × 2880（推荐）</option>
-        <option value="3240">极清 · 3240 × 4320</option>
-      </select>
-      <div class="studio-bottom">
-    <section class="story-card">
-      <h3>派生分析概览</h3>
-      <div id="insightSummary" class="insight-summary">待计算</div>
-      <div class="data-exports"><button id="exportInsight" class="secondary" type="button">下载机型分析 CSV</button><button id="exportBrands" class="secondary" type="button">下载品牌系列 CSV</button><button id="exportChartData" class="secondary" type="button" hidden>下载图表显示数据 CSV</button></div>
-    </section>
-  </div>
-  <section id="posterTypographyControls" class="story-card" style="margin-top:16px">
-    <h3>字体与排版工作台</h3>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="watermark" >
+        <h3>图片水印</h3>
+        <div class="studio-panel-body" id="watermarkControls">
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="typography" >
+        <h3>字体与排版工作台</h3>
+        <div class="studio-panel-body" id="posterTypographyControls">
     <p class="copy-mini">选择文字元素，在右侧实际图卡中实时查看。字号以 360px 逻辑宽度为基准，留空继承原布局。</p>
     <label class="lbl" for="typoElements">文字元素</label>
     <select id="typoElements" class="field ui-field"></select>
@@ -461,7 +432,58 @@
       <button id="typoSpacingReset" class="secondary" type="button">恢复间距默认</button>
     </div>
     <div class="story-buttons"><button id="typoResetOne" class="secondary" type="button">恢复此元素默认</button><button id="typoResetAll" class="secondary" type="button">全部重置为默认</button><button id="typoExport" class="primary" type="button">导出 JSON</button></div>
-  </section>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="analysis" >
+        <h3>派生分析概览</h3>
+        <div class="studio-panel-body" >
+      <div id="insightSummary" class="insight-summary">待计算</div>
+      <div class="data-exports"><button id="exportInsight" class="secondary" type="button">下载机型分析 CSV</button><button id="exportBrands" class="secondary" type="button">下载品牌系列 CSV</button><button id="exportChartData" class="secondary" type="button" hidden>下载图表显示数据 CSV</button></div>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="weibo" id="weiboDraftPanel" hidden>
+        <h3>微博文案</h3>
+        <div class="studio-panel-body" >
+        <fieldset class="weibo-style-options" id="weiboStyleOptions">
+          <legend>文案风格</legend>
+          <div>
+            <!-- 风格按钮由 studio-copy.json 的模板数组生成 -->
+          </div>
+        </fieldset>
+        <details>
+          <summary>提示词模板</summary>
+          <div class="copy-field">
+            <label for="weiboPrompt">语气、字数和结构</label>
+            <textarea id="weiboPrompt" rows="8" maxlength="3000" spellcheck="false"></textarea>
+          </div>
+          <div class="copy-actions"><button type="button" id="resetWeiboPrompt">恢复当前风格默认模板</button></div>
+        </details>
+        <p class="copy-mini">生成时会把当前图卡的精简数据发送给 DeepSeek。</p>
+        <div class="copy-actions">
+          <button type="button" class="ui-export-primary" id="generateWeiboDraft" disabled>生成微博文案</button>
+          <a href="/admin/" target="_blank" rel="noopener" id="weiboAdminLogin" hidden>登录管理员</a>
+        </div>
+        <div class="copy-field">
+          <label for="weiboDraft">微博草稿</label>
+          <textarea id="weiboDraft" rows="6" spellcheck="false"></textarea>
+        </div>
+        <div class="copy-actions"><button type="button" id="copyWeiboDraft" disabled>复制文案</button></div>
+        <p class="copy-mini" id="weiboDraftStatus" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+      <section class="studio-panel ui-panel" data-panel="export" >
+        <h3>生成并保存</h3>
+        <div class="studio-panel-body" >
+      <div class="studio-buttons">
+        <button type="button" class="ui-export-primary" id="downloadCard"><svg class="ui-export-icon" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg><span>导出</span></button>
+        <button type="button" class="ui-export-secondary" id="copyCardToClipboard">导出到剪贴板</button>
+        <button type="button" class="ui-export-secondary" id="downloadVersions" title="启用抖音安全区独立规避后可导出规避版与完整版" disabled>多版本导出</button>
+        <button type="button" class="ui-export-secondary" id="downloadAllCards">一键打包四张图 + CSV</button>
+      </div>
+      <p id="posterExportStatus" class="ui-export-status" role="status" aria-live="polite" hidden></p>
+      <div class="msg studio-layout-warning" id="posterLayoutQuality" role="status" aria-live="polite" hidden></div>
+        </div>
+      </section>
     </div>
     <div class="studio-preview">
       <div class="preview-titlebar"><span>实时画面预览</span><label>展示宽度 <select id="posterPreviewWidth" aria-label="手机展示宽度"><option value="">适应窗口</option><option value="320">320px</option><option value="360">360px</option><option value="390">390px</option><option value="400">400px</option></select></label><span id="previewSize">1080 × 1440</span></div>
@@ -478,6 +500,7 @@
 <script src="sales-poster.js"></script>
 <script src="sales-estimator.js"></script>
 <script src="studio-copy.js"></script>
+<script src="studio-panel-layout.js"></script>
 <script src="sales-studio.js"></script>
 <script src="sales-estimate-archive.js"></script>
 </body></html>

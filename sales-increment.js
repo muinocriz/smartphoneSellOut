@@ -744,25 +744,23 @@ function exportMobileChart(echarts,chart,log,footerText,filename){
   });
 }
 
-async function exportChart(mobile){
-  if(!incrementCopyReady)return alert(incrementCopyMessage);
-  if(!current?.sets.some(s=>Number.isFinite(lastVisible(s))))return alert('当前范围没有可导出的销量');
+async function renderChartBlob(mobile){
+  if(!incrementCopyReady)throw Error(incrementCopyMessage);
+  if(!current?.sets.some(s=>Number.isFinite(lastVisible(s))))throw Error('当前范围没有可导出的销量');
   const [library]=await Promise.all([mobile?loadExportChartLibrary():null,ImageFonts.prepare()]);
-  if(activeEdit)return alert('请先保存或取消当前编辑');
+  if(activeEdit)throw Error('请先保存或取消当前编辑');
   const log=byId('log').checked;
-  if(!current?.sets.some(s=>Number.isFinite(lastVisible(s))))return alert('当前范围没有可导出的销量');
+  if(!current?.sets.some(s=>Number.isFinite(lastVisible(s))))throw Error('当前范围没有可导出的销量');
   const list=activeList>=0?presets()[activeList]:null;
   const filename=SalesChartLayout.exportFilename({
     weekly:byId('metric').dataset.value==='weekly',subject:list?.name||byId('brand').dataset.value||'全部',
     salesWeek:byId('axis').dataset.value==='life',mobile
   });
   const footer=byId('footer').value.trim();
-  //const draftNote=hasDraft()?'含本标签页临时数据，仅供参考':'';
   if(mobile){
-    //exportMobileChart(library,current,log,[footer,draftNote].filter(Boolean).join('\n'),filename);
-    const url=ImageFonts.guard(()=>exportMobileChart(library,current,log,footer || '',filename));
-    const link=document.createElement('a');link.download=filename;link.href=url;link.click();
-    return;
+    const url=ImageFonts.guard(()=>exportMobileChart(library,current,log,footer||'',filename));
+    const res=await fetch(url);
+    return {blob:await res.blob(),filename};
   }
   const width=1200,base=675,scale=2;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),font='14px '+bodyFont;
@@ -778,7 +776,6 @@ async function exportChart(mobile){
     return result;
   };
   const notes=footer?lines(footer):[];
-  //if(draftNote)notes.push(draftNote);
   const ranked=current.sets.filter(s=>Number.isFinite(lastVisible(s))).sort((a,b)=>lastVisible(b)-lastVisible(a));
   const height=base+notes.length*20;
   canvas.width=width*scale;canvas.height=height*scale;ctx.scale(scale,scale);
@@ -812,8 +809,52 @@ async function exportChart(mobile){
     let y=chartH+86;
     ctx.textAlign='left';ctx.font=font;ctx.fillStyle=themeColor('--sub');for(const line of notes){ctx.fillText(line,18,y);y+=20}
     });
-    const link=document.createElement('a');link.download=filename;link.href=canvas.toDataURL();link.click();
-  }finally{URL.revokeObjectURL(url)}
+    const blob=await new Promise((resolve,reject)=>{
+      canvas.toBlob(b=>b?resolve(b):reject(Error('图像生成失败')),'image/png');
+    });
+    return {blob,filename};
+  }finally{URL.revokeObjectURL(url);canvas.width=0;canvas.height=0}
+}
+async function copyImageBlob(blobPromise){
+  if(typeof ClipboardItem!=='function'||!navigator.clipboard||typeof navigator.clipboard.write!=='function'){
+    Promise.resolve(blobPromise).catch(()=>{});
+    throw Error('当前浏览器或环境不支持复制图片到剪贴板');
+  }
+  let renderError=null;
+  const safePromise=Promise.resolve(blobPromise).catch(err=>{renderError=err;throw err});
+  safePromise.catch(()=>{});
+  try{
+    await navigator.clipboard.write([new ClipboardItem({'image/png':safePromise})]);
+  }catch(err){
+    if(renderError)throw renderError;
+    if(err?.name==='NotAllowedError')throw Error('剪贴板写入权限被拒绝，请确认在 HTTPS 环境下并允许剪贴板访问');
+    const blob=await safePromise;
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+    }catch(fallbackErr){
+      if(fallbackErr?.name==='NotAllowedError')throw Error('剪贴板写入权限被拒绝，请确认在 HTTPS 环境下并允许剪贴板访问');
+      throw fallbackErr;
+    }
+  }
+}
+async function exportChart(mobile){
+  const {blob,filename}=await renderChartBlob(mobile);
+  const url=URL.createObjectURL(blob);
+  const link=document.createElement('a');
+  try{link.download=filename;link.href=url;document.body.append(link);link.click()}
+  finally{link.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
+}
+let exportStatusTimer=0;
+async function copyChart(mobile){
+  if(!incrementCopyReady)return alert(incrementCopyMessage);
+  if(!current?.sets.some(s=>Number.isFinite(lastVisible(s))))return alert('当前范围没有可导出的销量');
+  if(activeEdit)return alert('请先保存或取消当前编辑');
+  const status=byId('exportStatus');
+  clearTimeout(exportStatusTimer);
+  status.textContent='正在复制…';
+  await copyImageBlob(renderChartBlob(mobile).then(({blob})=>blob));
+  status.textContent=mobile?'已复制手机版 PNG 到剪贴板':'已复制桌面版 PNG 到剪贴板';
+  exportStatusTimer=setTimeout(()=>{status.textContent=''},3000);
 }
 for(const id of ['window','from','to','log','labels'])byId(id).onchange=()=>{
   if(id==='labels')labelPreferenceChanged=true;
@@ -821,6 +862,10 @@ for(const id of ['window','from','to','log','labels'])byId(id).onchange=()=>{
   draw();
 };
 for(const [id,mobile] of [['desktopPNG',false],['mobilePNG',true]])byId(id).onclick=()=>exportChart(mobile).catch(err=>alert('图片导出失败：'+err.message));
+for(const [id,mobile] of [['desktopCopy',false],['mobileCopy',true]])byId(id).onclick=()=>copyChart(mobile).catch(err=>{
+  byId('exportStatus').textContent='';
+  alert('图片复制失败：'+err.message);
+});
 let incrementCopyReady=false,incrementCopyMessage='文案配置加载中，请稍后导出。';
 const incrementFooter=byId('footer'),incrementFooterKey='increments.footer';
 byId('defaultFooter').onclick=()=>{

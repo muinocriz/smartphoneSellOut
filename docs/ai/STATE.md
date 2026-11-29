@@ -50,5 +50,6 @@
 | 销量增量追踪模块 · 特殊值相邻虚线连接 | 修复精确值与紧邻特殊值（`≈`、`≥`、`<`）之间在仅原始观测、线性插值、历史趋势约束以及桌面/手机 PNG 导出下均不显示虚线连接的问题；改为相邻可见点双精确用实线、任一端为估算或特殊值用虚线，图例文案同步更新。待用户验收。 | `plot` / `mobileExportSeries`，随本次改动 |
 | 热销机型与榜单研究模块 · 出图台导出到剪贴板 | 在出图台「导出」与「多版本导出」按钮之间新增「导出到剪贴板」按钮，将当前配置渲染好的高清 PNG 直接写入系统剪贴板而不触发本地下载。待用户验收常规图卡与研究专题图卡在不同浏览器下的复制与粘贴效果。 | `PosterExport.copyImageBlob` / `copyCardToClipboard` 随本次改动 |
 | 销量增量追踪模块 · 剪贴板图片导出 | 在「桌面 PNG」与「手机 PNG」后分别新增「桌面（剪贴板）」「手机（剪贴板）」按钮，复用同一 PNG 渲染链路写入系统剪贴板并展示状态反馈。待用户验收。 | `renderChartBlob` / `copyChart`，随本次改动 |
+| 两模块默认发布文案 · 统一附注与去序号命名 | `studio-copy.json` 键名由 `module1` / `module3.basic` 改为 `salesIncrement` / `salesEstimator`，并拆分为 `disclaimer`（基础图卡与榜单/扩展样本专题）与 `crossMarketDisclaimer`（`dual`、`coverage` 及品牌竞争热力图）；移除 `publicResearchCopy` 硬编码附注与自动拼接的 `来源：` 前缀，研究专题导出同步等待配置就绪。待用户验收。 | `studio-copy.json` / `studio-copy.js` / `publicResearchCopy` / `posterCopyDefaults`，随本次改动 |
 
 本次文档同步核对了提交及相关字体构建源码，未执行测试或构建，人工验收由维护者执行。记录新的问题时写明触发条件、影响、证据 SHA 与处置状态；修复后替换原行。证据基线可用于复查，只有经历史确认才标作引入提交。

@@ -881,8 +881,8 @@ incrementFooter.oninput=()=>{
  }catch{}
 };
 StudioCopy.ready.then(config=>{
- incrementFooter.defaultValue=config.module1.footer;
- incrementFooter.value=config.module1.footer;
+ incrementFooter.defaultValue=config.salesIncrement.footer;
+ incrementFooter.value=config.salesIncrement.footer;
  try{incrementFooter.value=localStorage.getItem(incrementFooterKey)??incrementFooter.value}catch{}
  incrementCopyReady=true;
  incrementFooter.disabled=false;

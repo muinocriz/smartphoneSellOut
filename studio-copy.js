@@ -6,7 +6,7 @@ const commit=document.documentElement.dataset.siteCommit;
 if(commit)url.searchParams.set('v',commit);
 function validate(config){
  const string=value=>typeof value==='string';
- if(!string(config?.module1?.footer)||!string(config?.module3?.basic?.disclaimer)||!Array.isArray(config?.deepseek?.templates)){
+ if(!string(config?.salesIncrement?.footer)||!string(config?.salesEstimator?.disclaimer)||!string(config?.salesEstimator?.crossMarketDisclaimer)||!Array.isArray(config?.deepseek?.templates)){
   throw Error('文案配置结构无效');
  }
  const ids=new Set();
@@ -20,9 +20,8 @@ function validate(config){
  }
  Object.freeze(config.deepseek.templates);
  Object.freeze(config.deepseek);
- Object.freeze(config.module1);
- Object.freeze(config.module3.basic);
- Object.freeze(config.module3);
+ Object.freeze(config.salesIncrement);
+ Object.freeze(config.salesEstimator);
  return Object.freeze(config);
 }
 const ready=fetch(url,{cache:'no-cache'}).then(response=>{

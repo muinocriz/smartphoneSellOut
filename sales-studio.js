@@ -1,7 +1,7 @@
 /* Popular Models and Ranking Research publishing workflow, immutable export snapshots and local preferences. */
 const socialState={template:'top',ratio:'3:4',theme:'editorial_paper',duelA:0,duelB:1,lastDS:null,duelOptions:null,safeEnabled:true,safeRight:13,safeBottom:10,safeGuides:true};
 let posterTypographyConfig={},syncTypographyControls=()=>{};
-let studioCopyConfig=null,studioCopyLoadMessage='文案配置加载中，暂不能导出基础图卡。';
+let studioCopyConfig=null,studioCopyLoadMessage='文案配置加载中，暂不能导出图卡。';
 const watermarkDefaults=PosterWatermark.defaults;
 const watermarkState={...watermarkDefaults};
 const socialCopyState={title:'',subtitle:'',tagLabel:'',markLeft:'',markRight:'',disclaimer:'',chartNote:''};
@@ -127,15 +127,12 @@ function publicResearchCopy(s){
   else if(view==='mom')subtitle='市场环比变化对比';
   else if(view==='gap')subtitle='市场环比走势差异';
  }
- const source=[s.config?.source,s.config?.series].filter(Boolean).join(' / ')||s.source||'历史销量榜';
- const cross=['dual','coverage'].includes(s.key);
- if(s.config?.sampleMode==='expanded'){if(s.key==='brand'){title='品牌销量结构与集中度';subtitle='扩展样本中的品牌销量表现';}if(s.key==='chip')subtitle='不同芯片平台的样本销量表现';return {title,subtitle,tagLabel,chartNote:publicResearchChartNote(s),disclaimer:'来源：重点机型周增量／累计差分 + '+source+' TOP30估算\n扩展样本按覆盖范围去重，不代表全市场销量或份额'};}
- if(s.chart?.kind==='brandCompetitionHeatmap')return {title,subtitle,tagLabel,chartNote:publicResearchChartNote(s),disclaimer:'来源：全市场品牌份额CSV\n仅展示六大母品牌；保留全市场原始分母'};
- let disclaimer='来源：'+source+(cross?'；对照：全市场品牌份额数据':' · 榜单销量为估算值');
- if(s.key==='dual')disclaimer+=s.chart?.kind==='dualBrandShareComparison'?'\n榜外为条件性估算，范围非统计置信区间；不重新归一化':s.chart?.kind==='brandGrowth'?'\n榜外与品牌总销量为条件性估算，不是官方统计':'\nTOP30仅代表入榜样本；下图为整体市场份额';
- else if(s.key==='coverage')disclaimer+='\n市场总销量为条件性估算，不是官方统计';
- else if(s.key==='model'&&['trackerRank','trackerMatrix'].includes(s.chart?.kind))disclaimer+='\n排名只代表所选榜单，不是全市场排名';
- else disclaimer+='\n仅统计入榜样本，不代表全市场销量或份额';
+ const cross=['dual','coverage'].includes(s.key)||s.chart?.kind==='brandCompetitionHeatmap';
+ if(s.config?.sampleMode==='expanded'){
+  if(s.key==='brand'){title='品牌销量结构与集中度';subtitle='扩展样本中的品牌销量表现';}
+  if(s.key==='chip')subtitle='不同芯片平台的样本销量表现';
+ }
+ const disclaimer=(cross?studioCopyConfig?.salesEstimator.crossMarketDisclaimer:studioCopyConfig?.salesEstimator.disclaimer)??'';
  return {title,subtitle,tagLabel,chartNote:publicResearchChartNote(s),disclaimer};
 }
 function defaultPosterTag(o){
@@ -155,7 +152,7 @@ function posterCopyDefaults(type,o){
  };
  const hd=posterHeading(type);
  return {title:hd.title,subtitle:hd.sub,tagLabel:defaultPosterTag(o),markLeft:'',markRight:'',
-  disclaimer:studioCopyConfig?.module3.basic.disclaimer??''};
+  disclaimer:studioCopyConfig?.salesEstimator.disclaimer??''};
 }
 function syncPosterCopyUI(type,o,force=false){
  const defs=posterCopyDefaults(type,o);
@@ -204,7 +201,7 @@ function missingPostModels(o){return o.models.filter(isMissingPostLabel)}
 function unclassifiedModels(o){return o.models.filter(m=>m.brand==='未识别品牌')}
 function unclassifiedCount(o){return unclassifiedModels(o).length}
 function formatModelRows(models){return models.map(m=>`第${m.rank}行（${m.name||'空白'}）`).join('、')}
-function canDownloadSocial(o=socialData(),type=socialState.template){if(isResearchTemplate(type))return !!socialResearchSnapshot?.ready;if(!studioCopyConfig||!o.canPublish)return false;const namesMissing=o.models.filter(m=>/^第\d+名$/.test(m.name));if(type==='bundle')return !namesMissing.length&&!unclassifiedCount(o);if(type==='brands')return !unclassifiedCount(o);if(type==='top')return !namesMissing.some(m=>m.rank<=10);if(type==='versus')return ![o.models[socialState.duelA],o.models[socialState.duelB]].some(m=>!m||/^第\d+名$/.test(m.name));if(type==='leader')return !namesMissing.some(m=>m.rank<=2);return true}
+function canDownloadSocial(o=socialData(),type=socialState.template){if(isResearchTemplate(type))return !!studioCopyConfig&&!!socialResearchSnapshot?.ready;if(!studioCopyConfig||!o.canPublish)return false;const namesMissing=o.models.filter(m=>/^第\d+名$/.test(m.name));if(type==='bundle')return !namesMissing.length&&!unclassifiedCount(o);if(type==='brands')return !unclassifiedCount(o);if(type==='top')return !namesMissing.some(m=>m.rank<=10);if(type==='versus')return ![o.models[socialState.duelA],o.models[socialState.duelB]].some(m=>!m||/^第\d+名$/.test(m.name));if(type==='leader')return !namesMissing.some(m=>m.rank<=2);return true}
 function updateSocial(){if(researchStudioActive()){updateResearchStudio();return;}const o=socialData();$('downloadAllCards').textContent='一键打包四张图 + CSV';$('exportInsight').textContent='下载机型分析 CSV';$('exportBrands').hidden=false;updateDuelSelects(o);const safe=o.canPublish;const guard=$('qualityGuard');let flag='';if(o.d.archiveRows){if(!safe)flag='历史榜单的销量估算未达到发布条件，请核对归档标定数据。';else if(o.fit.fitMode==='single')flag='历史榜单仅一组标定，建议核实后发布。';else if(o.fit.fitMode==='robust')flag=`历史榜单原标定排除 ${rejectedCount(o)} 组，请核实后发布。`;}else if(!o.models.length){flag='当前未导入新榜单。请在上方导入截图并标定，或选择历史榜单生成图卡。'}else if(o.fit.fitMode==='conflict'||o.fit.fitMode==='median'){flag='标定组之间存在显著冲突：已暂停正式图卡和打包导出。请核对异常值、销量单位及统计周期。'}else if(!o.fit.k){flag='尚未输入已知销量：以下仅能预览柱长比例，不能导出带绝对销量的正式图卡。请先在上方加入至少一组标定。'}else if(o.fit.fitMode==='robust'){flag=`可以导出，但检测到 ${o.fit.statuses.filter(v=>v==='outlier').length} 组异常标定并已暂时排除。请核对数据后再发布。`}else if(o.fit.fitMode==='single'){flag='当前仅有一组标定：可导出估算图卡，但尚不能通过其他已知销量交叉校验。建议增加至少一组。'}else if(!safe){flag='当前数据尚未达到正式图卡发布条件，请核对标定数据。'}
  const missingModels=missingPostModels(o),unknownModels=unclassifiedModels(o).filter(m=>!isMissingPostLabel(m)),missing=missingModels.length,unknown=unknownModels.length;
  if(missing)flag+=` 尚未补全 ${missing} 个机型名称：${formatModelRows(missingModels)}。`;
@@ -239,10 +236,12 @@ function applyResearchTopicToStudio(snapshot){
 }
 function updateResearchStudio(){
  const s=socialResearchSnapshot,o=socialData();
- const guard=$('qualityGuard');guard.className='msg warn';guard.hidden=!!s.ready&&s.config?.masterStatus!=='unavailable';guard.textContent=!s.ready?'当前研究专题无有效数据，暂不能导出。':s.config?.masterStatus==='unavailable'?'当前快照使用未匹配身份，未取得机型主数据；请核对后发布。':'';
+ let flag=!s.ready?'当前研究专题无有效数据，暂不能导出。':s.config?.masterStatus==='unavailable'?'当前快照使用未匹配身份，未取得机型主数据；请核对后发布。':'';
+ if(!studioCopyConfig)flag+=(flag?' ':'')+studioCopyLoadMessage;
+ const guard=$('qualityGuard');guard.className='msg warn';guard.hidden=!flag;guard.textContent=flag;
  $('copyChartNoteField').hidden=false;$('copyDisclaimerLabel').textContent='图卡底部附注（可清空，支持换行）';$('exportChartData').hidden=false;
  $('studioSource').textContent='图卡数据源：冻结研究快照 · '+s.title+' · '+s.context;syncStudioSourceActions();
- const disabled=publicationJob.busy||!s.ready;$('downloadCard').disabled=disabled;$('copyCardToClipboard').disabled=disabled;$('downloadAllCards').disabled=disabled;
+ const disabled=publicationJob.busy||!s.ready||!studioCopyConfig;$('downloadCard').disabled=disabled;$('copyCardToClipboard').disabled=disabled;$('downloadAllCards').disabled=disabled;
  $('downloadAllCards').textContent='打包专题 PNG + 数据 + 清单';
  $('duelSetup').hidden=true;$('previewSize').textContent=socialState.ratio==='3:4'?'1080 × 1440':'1080 × 1920';
  $('exportInsight').textContent='下载完整专题统计 CSV';$('exportBrands').hidden=true;
@@ -496,7 +495,7 @@ async function posterBlob(publication,card){
   if(quality.errors.length)throw new Error(card.name+'：'+quality.errors.join('；')+'。请调整留白或附注。');
  });
 }
-function safeExport(type=socialState.template){const o=socialData();if(isResearchTemplate(type)){if(socialResearchSnapshot?.ready)return o;notify('请先生成有有效数据的研究专题');return null;}if(!studioCopyConfig){notify(studioCopyLoadMessage);return null;}if(!canDownloadSocial(o,type)){notify('请先完成可靠标定，并补全对应图卡所需的机型名称/品牌信息');return null}return o}
+function safeExport(type=socialState.template){const o=socialData();if(!studioCopyConfig){notify(studioCopyLoadMessage);return null;}if(isResearchTemplate(type)){if(socialResearchSnapshot?.ready)return o;notify('请先生成有有效数据的研究专题');return null;}if(!canDownloadSocial(o,type)){notify('请先完成可靠标定，并补全对应图卡所需的机型名称/品牌信息');return null}return o}
 async function saveCard(){
  if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
  const o=safeExport();if(!o)return;

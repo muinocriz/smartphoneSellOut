@@ -10,6 +10,9 @@
   --site-border:#dce4f0;
   --site-accent:#2563eb;
   --site-selection:#e8efff;
+  --site-cf-brand:#f38020;
+  --site-cf-brand-light:#faae40;
+  --site-gh-brand:#24292f;
 }
 :root[data-theme="dark"]{
   color-scheme:dark;
@@ -21,6 +24,9 @@
   --site-border:#435167;
   --site-accent:#a5c4ff;
   --site-selection:#293d5f;
+  --site-cf-brand:#fb923c;
+  --site-cf-brand-light:#fdba74;
+  --site-gh-brand:#f0f6fc;
 }
 :root[data-theme="light"]{color-scheme:light}
 .site-header{
@@ -49,6 +55,10 @@
   gap:6px;padding:0 10px;border:1px solid var(--site-border);background:var(--site-soft);
   font:12px/1 "IBM Plex Mono",ui-monospace,monospace;
 }
+.site-header .site-deployment-link{gap:5px;padding:0 8px}
+.site-header .site-deployment-link[data-platform="github-pages"] .site-deployment-icon{color:var(--site-gh-brand)}
+.site-header .site-deployment-swap{opacity:.65;transition:transform 180ms ease,opacity 180ms ease}
+.site-header .site-deployment-link:hover .site-deployment-swap{opacity:1;transform:translateX(1px)}
 .site-header-divider{width:1px;height:16px;margin-inline:4px;background:var(--site-border)}
 .site-header .site-github-link,.site-header .site-theme-toggle{
   width:32px;padding:0;border:0;background:transparent;cursor:pointer;
@@ -79,7 +89,14 @@
 }
 @media(max-width:480px){
   .site-header{flex-wrap:wrap}
-  .site-header-actions{gap:5px;margin-inline-start:auto}
-  .site-header .site-deployment-link,.site-header .site-build-version{padding-inline:6px}
-  .site-header-divider{margin-inline:1px}
+  .site-module-menu summary{font-size:13px;white-space:nowrap}
+  .site-header-actions{gap:2px;margin-inline-start:auto}
+  .site-header .site-deployment-link,
+  .site-header .site-build-version,
+  .site-header .site-github-link,
+  .site-header .site-theme-toggle{height:28px;min-height:28px}
+  .site-header .site-github-link,.site-header .site-theme-toggle{width:28px}
+  .site-header .site-deployment-link{gap:3px;padding-inline:6px}
+  .site-header .site-build-version{padding-inline:5px;font-size:11px}
+  .site-header .site-build-version svg,.site-header-divider{display:none}
 }

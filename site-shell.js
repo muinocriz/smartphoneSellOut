@@ -98,14 +98,17 @@
 
     const link = document.createElement('a');
     link.className = 'site-deployment-link';
+    link.dataset.platform = onGitHub ? 'github-pages' : 'cloudflare';
     link.href = new URL(path, onGitHub ? cloudflare : githubPages);
     const platform = onGitHub ? 'GitHub Pages' : 'Cloudflare';
     const target = onGitHub ? 'Cloudflare' : 'GitHub Pages';
     link.title = '切换到 ' + target;
     if (root.dataset.salesAdmin === 'true') link.title += ' 的公开页面';
     link.setAttribute('aria-label', '当前为 ' + platform + '，' + link.title);
-    link.textContent = platform;
-    link.insertAdjacentHTML('beforeend', '<svg aria-hidden="true" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></svg>');
+    const platformIcon = onGitHub
+      ? '<svg class="site-deployment-icon" aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2.5"/><path d="M3 9h18"/><circle cx="6.2" cy="6.5" r=".6" fill="currentColor" stroke="none"/><circle cx="8.7" cy="6.5" r=".6" fill="currentColor" stroke="none"/><path d="M7.5 13.2h5M7.5 16.2h9"/></svg>'
+      : '<svg class="site-deployment-icon" aria-hidden="true" width="17" height="17" viewBox="0 0 24 24" fill="none"><path fill="var(--site-cf-brand)" d="M16.51 16.92c.15-.51.09-.98-.16-1.32-.23-.32-.61-.5-1.07-.52l-8.7-.11a.16.16 0 0 1-.13-.07.17.17 0 0 1-.02-.15.21.21 0 0 1 .18-.14l8.78-.12c1.04-.05 2.17-.89 2.56-1.92l.5-1.31a.32.32 0 0 0 .02-.18C17.91 8.52 15.64 6.6 12.91 6.6c-2.51 0-4.64 1.62-5.4 3.86a2.58 2.58 0 0 0-1.8-.5 2.61 2.61 0 0 0-2.3 2.3c-.04.33-.01.66.06.97A3.03 3.03 0 0 0 .5 16.25c0 .15.01.3.03.45a.18.18 0 0 0 .18.15h15.57a.23.23 0 0 0 .23-.16v-.01Z"/><path fill="var(--site-cf-brand-light)" d="M19.23 11.48c-.08 0-.15 0-.22.01a.15.15 0 0 0-.14.11l-.34 1.18c-.15.51-.09.98.16 1.32.23.32.61.5 1.07.52l1.85.11c.06 0 .1.03.13.07a.17.17 0 0 1 .02.15.21.21 0 0 1-.18.14l-1.93.12c-1.05.05-2.17.89-2.57 1.92l-.14.37a.11.11 0 0 0 .1.15h6.1a.18.18 0 0 0 .18-.13c.1-.35.16-.72.16-1.1 0-2.42-1.95-4.36-4.35-4.36Z"/></svg>';
+    link.innerHTML = platformIcon + '<svg class="site-deployment-swap" aria-hidden="true" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h17m-4-4 4 4-4 4M21 16H4m4-4-4 4 4 4"/></svg>';
     return link;
   }
 

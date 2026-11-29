@@ -1784,6 +1784,20 @@
     const showP0=!!$('lifecycleShowP0')?.checked;
     return {horizon,view,curveMetric,showP0,thresholds:lifecycleThresholds(),methodologyVersion:Product.LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:Product.LIFECYCLE_THRESHOLD_VERSION};
   }
+  function lifecycleColorMap(eligible){
+    const seriesPal={Apple:'#1e3a8a','华为系':'#991b1b','小米系':'#9a3412','OPPO系':'#065f46','vivo系':'#3730a3','荣耀':'#155e75','其他':'#334155'};
+    const singlePal={Apple:['#3b82f6','#0ea5e9','#60a5fa'],'华为系':['#ef4444','#f43f5e','#fb7185'],'小米系':['#f97316','#f59e0b','#fb923c'],'OPPO系':['#10b981','#14b8a6','#34d399'],'vivo系':['#6366f1','#8b5cf6','#818cf8'],'荣耀':['#06b6d4','#22d3ee'],'其他':['#64748b','#94a3b8']};
+    const seenSingle=new Map(),map=new Map();
+    for(const item of eligible){
+      const b=seriesPal[item.brand]?item.brand:'其他';
+      if(item.isSeries){map.set(item.key,seriesPal[b]);}
+      else{
+        const idx=seenSingle.get(b)||0;seenSingle.set(b,idx+1);
+        const list=singlePal[b];map.set(item.key,list[idx%list.length]);
+      }
+    }
+    return map;
+  }
   function renderLifecycleStudy(scope){
     const cfg=lifecycleSettings(),horizon=cfg.horizon;
     visible($('lifecycleCurveWrap'),cfg.view==='curve');
@@ -1796,14 +1810,16 @@
     else{
       for(const k of [...picked])if(!eligibleKeys.has(k))picked.delete(k);
     }
+    const colorByKey=lifecycleColorMap(result.eligible);
     const list=$('lifecycleModelList');list.replaceChildren();
     $('lifecyclePickerInfo').textContent='合法可选机型（'+picked.size+' / '+result.eligible.length+'）· 仅当 W1–W'+horizon+' 全部完整周有效时可选';
-    result.eligible.forEach((item,idx)=>{
-      const color=trackerPalette[idx%trackerPalette.length];
+    result.eligible.forEach(item=>{
+      const color=colorByKey.get(item.key);
       const lbl=document.createElement('label');
       lbl.style.cssText='display:flex;align-items:center;justify-content:space-between;gap:6px;padding:6px 8px;border:1px solid var(--border,#cbd5e1);border-radius:8px;cursor:pointer;font-size:12px';
-      const badge=horizon===8?(item.grade+'级'):(item.retentionW4.toFixed(0)+'%');
-      lbl.innerHTML='<span style="display:flex;align-items:center;gap:6px;min-width:0"><input type="checkbox"'+(picked.has(item.key)?' checked':'')+'><span style="width:8px;height:8px;border-radius:50%;background:'+color+';flex:none"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">'+e(item.name)+'</span></span><span class="mini" style="flex:none">'+e(badge)+'</span>';
+      const badge=(item.isSeries?'系列 · ':'')+(horizon===8?(item.grade+'级'):(item.retentionW4.toFixed(0)+'%'));
+      const dotStyle=item.isSeries?'width:9px;height:9px;border-radius:50%;background:'+color+';box-shadow:0 0 0 2px var(--bg,#fff),0 0 0 3.5px '+color+';flex:none':'width:8px;height:8px;border-radius:50%;background:'+color+';flex:none';
+      lbl.innerHTML='<span style="display:flex;align-items:center;gap:6px;min-width:0"><input type="checkbox"'+(picked.has(item.key)?' checked':'')+'><span style="'+dotStyle+'"></span><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap'+(item.isSeries?';font-weight:600':'')+'">'+e(item.name)+'</span></span><span class="mini" style="flex:none">'+e(badge)+'</span>';
       lbl.querySelector('input').onchange=ev=>{if(ev.target.checked)picked.add(item.key);else picked.delete(item.key);renderResearch();};
       list.append(lbl);
     });
@@ -1821,7 +1837,6 @@
     }else exList.textContent='当前范围内无近期未准入候选机型。';
 
     const chosen=result.eligible.filter(x=>picked.has(x.key));
-    const colorByKey=new Map(result.eligible.map((x,i)=>[x.key,trackerPalette[i%trackerPalette.length]]));
     $('researchDesc').textContent=(scope.expanded?'扩展样本（精确周增量、累计差分及原始榜单全量估算融合，禁用插补；因不做跨机型加总，单机与合并系列可共存对标）。':'原始榜单全量有效观测（禁用插补）。')+'发售基准取自机型主数据 sale_start_date，以开售后首个完整 7 天 ISO 周为 W1（不含 P0）；仅当 W1–W'+horizon+' 全部完整周有效且 W1 > 0 时准入。'+(horizon===8?'S–D 为栏目自建试行双门槛，保持率与绝对销量规模独立呈现。':'W4 初评模式仅展示初期保持率 W4/W1，不输出 W8 正式 S–D 等级。');
     const notice=$('researchNotice');
     if(!result.eligible.length){notice.textContent='当前数据源与筛选条件下没有满足 W1–W'+horizon+' 全量有效的机型，可切换数据源或查看下方未准入诊断。';return;}
@@ -1852,7 +1867,7 @@
           kind:'lifecycleQuadrant',axis:'lifecycle',unit:'%',
           periods:chosen.map(x=>x.name),calendarPeriods:allCalendarPeriods,
           thresholds:cfg.thresholds,
-          lifecyclePoints:chosen.map(x=>({key:x.key,name:x.name,color:colorByKey.get(x.key),saleDate:x.saleDate,w1:x.w1,w4:x.w4,w8:x.w8,sum8:x.sumW1ToW8,r4:x.retentionW4,r8:x.retentionW8,late:x.lateRetention,smooth:x.smoothedRetention,grade:x.grade,trend:x.trend,peakWeek:x.peakWeek,p0Days:x.p0Days})),
+          lifecyclePoints:chosen.map(x=>({key:x.key,name:x.name,isSeries:!!x.isSeries,color:colorByKey.get(x.key),saleDate:x.saleDate,w1:x.w1,w4:x.w4,w8:x.w8,sum8:x.sumW1ToW8,r4:x.retentionW4,r8:x.retentionW8,late:x.lateRetention,smooth:x.smoothedRetention,grade:x.grade,trend:x.trend,peakWeek:x.peakWeek,p0Days:x.p0Days})),
           lines:[
             {name:'W4/W1 (%)',color:'#2563eb',values:chosen.map(x=>x.retentionW4),imputed:chosen.map(()=>false)},
             {name:'W8/W1 (%)',color:'#059669',values:chosen.map(x=>x.retentionW8),imputed:chosen.map(()=>false)}
@@ -1863,7 +1878,7 @@
         researchPublicationChart={
           kind:'bars',axis:'lifecycle',unit:'%',baseline:100,
           periods:chosen.map(x=>x.name),calendarPeriods:allCalendarPeriods,
-          lines:[{name:'W4/W1 初期保持率 (%)',color:'#2563eb',values:chosen.map(x=>x.retentionW4),imputed:chosen.map(()=>false)}]
+          lines:[{name:'W4/W1 初期保持率 (%)',color:'#2563eb',barColors:chosen.map(x=>colorByKey.get(x.key)),barHatched:chosen.map(x=>!!x.isSeries),values:chosen.map(x=>x.retentionW4),imputed:chosen.map(()=>false)}]
         };
         ResearchCharts.renderComposition($('researchChart'),researchPublicationChart,researchViews.lifecycle);
       }
@@ -1879,8 +1894,9 @@
         lines:chosen.map(x=>{
           const byK=new Map(x.weekly.map(pt=>[pt.index,pt]));
           return {
-            name:x.name+(horizon===8?' ('+x.grade+')':''),
+            name:x.name+(x.isSeries?' [系列]':'')+(horizon===8?' ('+x.grade+')':''),
             color:colorByKey.get(x.key),
+            marker:x.isSeries?'diamond':'circle',
             values:xKeys.map(k=>{
               if(k===0)return x.p0&&Number.isFinite(x.p0.value)?(isIndex?100*x.p0.value/x.w1:x.p0.value):null;
               const v=byK.get(k)?.value??null;

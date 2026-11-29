@@ -341,8 +341,9 @@ function evaluateLifecycle(scope,masterCatalog,options={}){
   }
   const grade=horizon===8?classifyLifecycleGrade(retentionW4,retentionW8,thresholds):null;
   const trend=horizon===8?classifyLifecycleTrend(lateRetention):null;
+  const isSeries=Array.isArray(cand.member_ids)&&cand.member_ids.length>1;
   eligible.push({
-   key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),launchPrice:validPrice(masterModel),
+   key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),isSeries,launchPrice:validPrice(masterModel),
    saleDate,p0Days,p0,completedWeeks,w1,w4,w8,sumW1ToW4,sumW1ToW8,
    retentionW4,retentionW8,lateRetention,smoothedRetention,peakWeek,peakValue,peakToW1:100*peakValue/w1,
    grade,trend,weekly

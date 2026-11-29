@@ -213,7 +213,8 @@ function updateSocial(){if(researchStudioActive()){updateResearchStudio();return
  guard.className='msg warn';
  guard.hidden=!flag.trim();
  $('copyChartNoteField').hidden=true;$('copyDisclaimerLabel').textContent='免责附注（支持换行↙）';$('exportChartData').hidden=true;$('studioSource').textContent=o.d.archiveRows?'图卡数据源：历史榜单 · '+o.d.archiveDisplayLabel:'图卡数据源：当前标定榜单 · '+o.d.label;syncStudioSourceActions();
- guard.textContent=flag;$('downloadCard').disabled=publicationJob.busy||!canDownloadSocial(o,socialState.template);$('downloadAllCards').disabled=publicationJob.busy||!canDownloadSocial(o,'bundle');
+ const canExport=canDownloadSocial(o,socialState.template);
+ guard.textContent=flag;$('downloadCard').disabled=publicationJob.busy||!canExport;$('copyCardToClipboard').disabled=publicationJob.busy||!canExport;$('downloadAllCards').disabled=publicationJob.busy||!canDownloadSocial(o,'bundle');
  $('duelSetup').hidden=socialState.template!=='versus';$('previewSize').textContent=socialState.ratio==='3:4'?'1080 × 1440':'1080 × 1920';
  $('insightSummary').innerHTML=renderInsightSummary(o);updateSafeLabels();syncPaletteChooser();syncPosterCopyUI(socialState.template,o);syncTypographyControls();syncWeiboDraft(o);drawPoster(socialState.template,$('posterCanvas'),o,true);
 }
@@ -241,7 +242,7 @@ function updateResearchStudio(){
  const guard=$('qualityGuard');guard.className='msg warn';guard.hidden=!!s.ready&&s.config?.masterStatus!=='unavailable';guard.textContent=!s.ready?'当前研究专题无有效数据，暂不能导出。':s.config?.masterStatus==='unavailable'?'当前快照使用未匹配身份，未取得机型主数据；请核对后发布。':'';
  $('copyChartNoteField').hidden=false;$('copyDisclaimerLabel').textContent='图卡底部附注（可清空，支持换行）';$('exportChartData').hidden=false;
  $('studioSource').textContent='图卡数据源：冻结研究快照 · '+s.title+' · '+s.context;syncStudioSourceActions();
- $('downloadCard').disabled=publicationJob.busy||!s.ready;$('downloadAllCards').disabled=publicationJob.busy||!s.ready;
+ const disabled=publicationJob.busy||!s.ready;$('downloadCard').disabled=disabled;$('copyCardToClipboard').disabled=disabled;$('downloadAllCards').disabled=disabled;
  $('downloadAllCards').textContent='打包专题 PNG + 数据 + 清单';
  $('duelSetup').hidden=true;$('previewSize').textContent=socialState.ratio==='3:4'?'1080 × 1440':'1080 × 1920';
  $('exportInsight').textContent='下载完整专题统计 CSV';$('exportBrands').hidden=true;
@@ -456,7 +457,7 @@ function capturePublication(types,o){
  return freezePublication(JSON.parse(JSON.stringify(snapshot)));
 }
 const publicationJob=PosterExport.createJob({
- buttons:()=>[$('downloadCard'),$('downloadVersions'),$('downloadAllCards')],
+ buttons:()=>[$('downloadCard'),$('copyCardToClipboard'),$('downloadVersions'),$('downloadAllCards')],
  status:()=>$('posterExportStatus'),
  onIdle:()=>updateSocial()
 });
@@ -502,6 +503,13 @@ async function saveCard(){
  const pub=capturePublication([socialState.template],o),card=pub.cards[0];
  if(!beginPublication('正在生成高清 PNG…'))return;
  try{const blob=await posterBlob(pub,card);downloadBlob(blob,slugName(pub.label)+'_'+card.name+'_'+pub.state.ratio.replace(':','x')+'.png');publicationResult('导出完成')}catch(err){publicationResult('PNG 导出失败：'+err.message,'error')}finally{endPublication()}
+}
+async function copyCardToClipboard(){
+ if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
+ const o=safeExport();if(!o)return;
+ const pub=capturePublication([socialState.template],o),card=pub.cards[0];
+ if(!beginPublication('正在生成高清 PNG 并写入剪贴板…'))return;
+ try{await PosterExport.copyImageBlob(posterBlob(pub,card));publicationResult('已复制到剪贴板')}catch(err){publicationResult('剪贴板导出失败：'+err.message,'error')}finally{endPublication()}
 }
 async function saveCardVersions(){
  if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
@@ -633,7 +641,7 @@ function initSocial(){PosterWatermark.mount(()=>watermarkState,()=>updateSocial(
  for(const key of ['A','B'])$('duel'+key).onchange=ev=>{socialState['duel'+key]=Number(ev.target.value);if(socialState.duelA===socialState.duelB){notify('请选择两个不同的机型');socialState['duel'+key]=(socialState['duel'+key]+1)%Math.max(2,socialData().models.length);$('duel'+key).value=String(socialState['duel'+key])}updateSocial()};
  [['copyTitle','title'],['copySubtitle','subtitle'],['copyTagLabel','tagLabel'],['copyMarkLeft','markLeft'],['copyMarkRight','markRight'],['copyDisclaimer','disclaimer'],['copyChartNote','chartNote']].forEach(([id,key])=>{$(id).addEventListener('input',ev=>{socialCopyState[key]=ev.target.value;socialCopyDirty[key]=true;updateSocial()})});
  $('resetPosterCopy').onclick=()=>{resetPosterCopy();notify('已恢复当前模板默认文案')};
- $('downloadCard').onclick=saveCard;$('downloadVersions').onclick=saveCardVersions;$('downloadAllCards').onclick=saveBundle;
+ $('downloadCard').onclick=saveCard;$('copyCardToClipboard').onclick=copyCardToClipboard;$('downloadVersions').onclick=saveCardVersions;$('downloadAllCards').onclick=saveBundle;
  $('exportChartData').onclick=()=>{if(researchStudioActive())exportCSVBlob(researchChartRows(socialResearchSnapshot),slugName(studioExportLabel())+'_图表数据.csv');};
  $('exportInsight').onclick=()=>{if(researchStudioActive()){const s=socialResearchSnapshot;exportCSVBlob(s.csv,slugName(studioExportLabel())+'_专题数据.csv');return;}const o=socialData();exportCSVBlob(insightRows(o),slugName(o.d.label)+'_机型派生分析.csv')};$('exportBrands').onclick=()=>{const o=socialData();exportCSVBlob(brandRows(o),slugName(o.d.label)+'_品牌上榜样本分析.csv')};
  initPublicationPreferences();updateSafeLabels();syncPaletteChooser();resetPosterCopy(true);updateSocial();ImageFonts.ready.then(ok=>{if(ok)updateSocial()});

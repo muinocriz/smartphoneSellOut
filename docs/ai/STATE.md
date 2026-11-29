@@ -40,7 +40,7 @@
 | 全市场份额及品牌归属 · OSTA 星芒 | W47 保持同源华为 22.3%、OSTA 0.1%，六大厂商合计口径不变；旧表头及未披露子份额兼容，母品牌仍为华为、机型品牌为 OSTA。待用户验收跨市场专题及新增机型录入。 | `parseMarketShareCSV` / `BrandUtils.classify` / `model-master.js`，`6f4787f` |
 | 华为系展示与选择器 | 母品牌图表、派生分析表、研究筛选器统一显示华为系，保留华为原键；品牌筛选提供 OSTA 星芒独立选项，无样本时为空；销量增量追踪品牌按钮按实际源数据生成。机型表录入提示同步。待用户验收网页预览、导出及旧筛选配置。 | `BrandUtils.groupLabel` / `ProductResearch.filterKey` / `refreshProductFilters`，`7913a0f` |
 | 热销机型与榜单研究模块 · 同档代际对比 | 主数据自动配对要求新旧两代在当前分析范围内均有可用序列；待用户验收。 | `tierPairPreset`，`bb2ee4e` |
-| 热销机型与榜单研究模块 · 代际替代分析 | 前代下拉框按当前范围和比较对象筛选，至少一周双边销量有效且合计为正才提供该配对；已修复专题图卡导出时 `drawGenerationDualAxis` 调用 `posterSpacedTicks` 漏传 `ctx`（及右侧替代率格式化函数）导致的 `TypeError`。待用户验收配对机型、系列口径与图卡导出。 | `fillGenerationChoices` / `comparableGeneration`，`2fce529`；`drawGenerationDualAxis` / `posterSpacedTicks` 随本次改动 |
+| 热销机型与榜单研究模块 · 代际替代分析 | 前代下拉框按当前范围和比较对象筛选，至少一周双边销量有效且合计为正才提供该配对；已修复专题图卡导出时 `drawGenerationDualAxis` 调用 `posterSpacedTicks` 漏传 `ctx`（及右侧替代率格式化函数）导致的 `TypeError`。待用户验收配对机型、系列口径与图卡导出。 | `fillGenerationChoices` / `comparableGeneration`，`2fce529`；`drawGenerationDualAxis` / `posterSpacedTicks`，`0b0aa13` |
 | 热销机型与榜单研究模块 · 加权首发价趋势 | 新增线性与对数纵轴设置，默认线性。网页图表、专题 PNG 和出图台共用选定刻度，待用户验收。 | `positionAxis` / `ResearchCharts.lineAxis`，`e4e372a` |
 | 热销机型与榜单研究模块 · 长表自动标定 | 适用两个苹果系列和三款单机。此前 W46 缺 iPhone Duo 当周累计；`1626fbf` 已补入该记录。是否满足相邻精确累计、唯一上榜等标定条件仍待用户验收。 | `8be42f2` 系列接入；`syncTrackingCalibrations` 单机扩展 `93e080a` |
 | 热销机型与榜单研究模块 · 榜单机型 OCR | 真实榜单的 OCR 返回逐行纯文本。已支持行数相等时按顺序生成草稿。页面保留当次原始返回。标题主行与机型列合并为一次 OCR，待用户验收。 | `a8094fa` 接入；`8261f2a` 诊断；`029a651` 纯文本；`29a7969` 标题识别；合图 `e89b08a` |
@@ -48,5 +48,6 @@
 | 跨模块稳定性与性能优化 | 修复热销机型与榜单研究模块 OCR 与销量数据处理模块后台请求在 Access 会话过期时跟随重定向触发 CORS 异常的问题；Worker `verifyAdmin` 增加 Access JWKS 内存缓存；优化销量数据处理模块 `masterPatch` 合并校验、`refreshDerived` 查找与 `captureChange`/`persistDraft` 重复序列化；优化销量增量追踪模块 `seriesRows` 重复全表扫描；修复 `export-db-snapshot.mjs` 目标目录非空时 `rename` 失败。待用户验收。 | `requestRankingOCR` / `databaseRequest` / `verifyAdmin` / `refreshDerived` / `persistDraft` / `groupRecordsByKey` / `exportSnapshot`，`4c5cc7c` |
 | 热销机型与榜单研究模块 · 多品牌联合下界与长尾在榜率 | `coverage` 与 `dual` 统一在 `marketModelRecords` 启用六大集团联合必要下界（保留苹果单锚点与触发锚点列）；`tail` 新增近期在榜率、含门槛上界的窗口周均区间、按 `windowMeanUpper` 排序的层内销量优先规则，散点图新增在榜率外环弧与可开关区间须线（网页预览、出图台海报及导出清单同步）。待用户验收。 | `marketModelRecords` / `renderCoverageMarket` / `tailSettings` / `drawTailScatter` / `researchManifest`，`32f39e8` |
 | 销量增量追踪模块 · 特殊值相邻虚线连接 | 修复精确值与紧邻特殊值（`≈`、`≥`、`<`）之间在仅原始观测、线性插值、历史趋势约束以及桌面/手机 PNG 导出下均不显示虚线连接的问题；改为相邻可见点双精确用实线、任一端为估算或特殊值用虚线，图例文案同步更新。待用户验收。 | `plot` / `mobileExportSeries`，随本次改动 |
+| 热销机型与榜单研究模块 · 出图台导出到剪贴板 | 在出图台「导出」与「多版本导出」按钮之间新增「导出到剪贴板」按钮，将当前配置渲染好的高清 PNG 直接写入系统剪贴板而不触发本地下载。待用户验收常规图卡与研究专题图卡在不同浏览器下的复制与粘贴效果。 | `PosterExport.copyImageBlob` / `copyCardToClipboard` 随本次改动 |
 
 本次文档同步核对了提交及相关字体构建源码，未执行测试或构建，人工验收由维护者执行。记录新的问题时写明触发条件、影响、证据 SHA 与处置状态；修复后替换原行。证据基线可用于复查，只有经历史确认才标作引入提交。

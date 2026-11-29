@@ -82,6 +82,28 @@
     try{a.href=url;a.download=name;document.body.appendChild(a);a.click()}
     finally{a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000)}
   }
+  async function copyImageBlob(blobPromise){
+    if(typeof ClipboardItem!=='function'||!navigator.clipboard||typeof navigator.clipboard.write!=='function'){
+      Promise.resolve(blobPromise).catch(()=>{});
+      throw new Error('当前浏览器或环境不支持复制图片到剪贴板');
+    }
+    let renderError=null;
+    const safePromise=Promise.resolve(blobPromise).catch(err=>{renderError=err;throw err});
+    safePromise.catch(()=>{});
+    try{
+      await navigator.clipboard.write([new ClipboardItem({'image/png':safePromise})]);
+    }catch(err){
+      if(renderError)throw renderError;
+      if(err?.name==='NotAllowedError')throw new Error('剪贴板写入权限被拒绝，请确认在 HTTPS 环境下并允许剪贴板访问');
+      const blob=await safePromise;
+      try{
+        await navigator.clipboard.write([new ClipboardItem({'image/png':blob})]);
+      }catch(fallbackErr){
+        if(fallbackErr?.name==='NotAllowedError')throw new Error('剪贴板写入权限被拒绝，请确认在 HTTPS 环境下并允许剪贴板访问');
+        throw fallbackErr;
+      }
+    }
+  }
   // Capture both versions synchronously, then render serially to bound canvas memory.
   async function exportSafeVersions(job,filename,capture,render){
     const stem=filename.replace(/\.png$/i,'');
@@ -101,5 +123,5 @@
     }
     job.offerDownloads(files,initiated===files.length?'两张 PNG 已生成':'两张 PNG 已生成，请分别下载');
   }
-  root.PosterExport=Object.freeze({presets,defaultWidth,widthOf,dimensions,updateOptions,createJob,waitForFonts,canvasPNG,downloadBlob,exportSafeVersions});
+  root.PosterExport=Object.freeze({presets,defaultWidth,widthOf,dimensions,updateOptions,createJob,waitForFonts,canvasPNG,downloadBlob,copyImageBlob,exportSafeVersions});
 })(window);

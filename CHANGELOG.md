@@ -4,6 +4,26 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-11-29
+
+- [0b0aa13](https://github.com/muinocriz/smartphoneSellOut/commit/0b0aa13)：修复热销机型与榜单研究模块代际替代专题图卡导出时 `posterSpacedTicks` 漏传绘图上下文及右轴格式化函数导致的报错。
+
+- [730b423](https://github.com/muinocriz/smartphoneSellOut/commit/730b423)：修复销量增量追踪模块相邻精确值与特殊值之间缺少虚线的问题；网页与桌面、手机 PNG 统一采用双精确点实线、任一端为估算或特殊值虚线。
+
+- [913022c](https://github.com/muinocriz/smartphoneSellOut/commit/913022c)：热销机型与榜单研究模块出图台新增「导出到剪贴板」，复制当前高清 PNG。
+
+- [0f3bf19](https://github.com/muinocriz/smartphoneSellOut/commit/0f3bf19)：销量增量追踪模块选择具体品牌时自动勾选最近四周至少有一条数据的机型。
+
+- [0ba5c83](https://github.com/muinocriz/smartphoneSellOut/commit/0ba5c83)：销量增量追踪模块新增桌面及手机 PNG 剪贴板导出，与下载共用渲染链路。
+
+- [bc7c067](https://github.com/muinocriz/smartphoneSellOut/commit/bc7c067)：销量增量追踪模块增删所选机型、切换品牌或批量选择时自动恢复全部周期，避免旧横轴范围遮蔽新增曲线。
+
+- [c5e293d](https://github.com/muinocriz/smartphoneSellOut/commit/c5e293d)：全站导航部署切换入口改为平台图标及箭头，优化移动端紧凑布局，保留跨站切换及无障碍提示。
+
+- [9017473](https://github.com/muinocriz/smartphoneSellOut/commit/9017473)：统一销量增量追踪模块与热销机型与榜单研究模块默认发布附注配置，键名改为 `salesIncrement` / `salesEstimator`；基础、榜单及扩展样本专题与跨市场专题分别使用对应附注，不再自动拼接来源前缀，专题导出等待配置加载。
+
+- [219b4ce](https://github.com/muinocriz/smartphoneSellOut/commit/219b4ce)：AGENTS.md 增加 Git 同步及冲突停止规则，`.gitignore` 忽略 `.DS_Store`。
+
 ## 2026-11-28
 
 - [35d6787](https://github.com/muinocriz/smartphoneSellOut/commit/35d6787) / [ce60379](https://github.com/muinocriz/smartphoneSellOut/commit/ce60379) / [a0969fe](https://github.com/muinocriz/smartphoneSellOut/commit/a0969fe) / [875d1aa](https://github.com/muinocriz/smartphoneSellOut/commit/875d1aa)：销量增量追踪模块与热销机型与榜单研究模块生成 PNG 统一使用 OFL 字体，禁止专有系统字体回退；字体封装为带版本短哈希的 WOFF2 并随仓库提交，构建直接复用。首屏预热等宽字体，中文字体按需加载，Cache Storage 复用已加载资源；加载失败或缺字阻止导出。

@@ -189,5 +189,141 @@ function matrixValue(matrix,r,c,metric){
  const denominator=metric==='row_share'?(matrix.rows.get(r)?.sales||0):metric==='col_share'?(matrix.cols.get(c)?.sales||0):matrix.total;
  return denominator>0?100*v.sales/denominator:null;
 }
-root.ProductResearch=Object.freeze({FIELDS,UNKNOWN,PRICE_BANDS,value,filterKey,optionLabel,matches,priceFilterError,options,groups,lifecycle,aligned,lifecycleAxis,retention,entryType,DEFAULT_CUTS,parseCuts,bandLabels,validPrice,priceBand,observed,aggregate,priceStats,rankGroups,AGE_CUTS,AGE_FIELDS,ageLabels,ageBand,generationAgeClassifier,dimension,cross,rankedKeys,displayDimension,matrixValue});
+const LIFECYCLE_METHODOLOGY_VERSION='lifecycle-w1w4w8-v1';
+const LIFECYCLE_THRESHOLD_VERSION='trial-2026-v1';
+const LIFECYCLE_DEFAULT_THRESHOLDS=Object.freeze([
+ {grade:'S',w4:60,w8:40,color:'#059669'},
+ {grade:'A',w4:45,w8:30,color:'#2563eb'},
+ {grade:'B',w4:30,w8:20,color:'#d97706'},
+ {grade:'C',w4:15,w8:10,color:'#ea580c'}
+].map(Object.freeze));
+function classifyLifecycleGrade(r4,r8,thresholds=LIFECYCLE_DEFAULT_THRESHOLDS){
+ if(!Number.isFinite(r4)||!Number.isFinite(r8))return null;
+ for(const t of thresholds)if(r4>=t.w4&&r8>=t.w8)return t.grade;
+ return 'D';
+}
+function classifyLifecycleTrend(late){
+ if(!Number.isFinite(late))return null;
+ if(late>=120)return '持续放量型';
+ if(late>=85)return '稳定销售型';
+ if(late>=50)return '正常回落型';
+ return '快速衰减型';
+}
+function evaluateLifecycle(scope,masterCatalog,options={}){
+ const horizon=Number(options.horizon)===4?4:8;
+ const thresholds=Array.isArray(options.thresholds)&&options.thresholds.length?options.thresholds:LIFECYCLE_DEFAULT_THRESHOLDS;
+ const filters=options.filters||{};
+ const weeks=scope?.weeks||[];
+ const empty={eligible:[],excluded:[],horizon,thresholds,methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope?.expanded,range:''};
+ if(!weeks.length)return empty;
+ const col=root.SalesSeries.col,lastWeekEnd=root.SalesSeries.parseDate(weeks.at(-1).end);
+ const candidates=new Map();
+ if(scope.expanded){
+  for(const m of (scope.allModels||scope.models||[])){
+   candidates.set(m.key,{key:m.key,name:m.name,master:masterCatalog?.get(m.key)||m.master||null,member_ids:m.member_ids||null});
+  }
+ }else{
+  for(const w of weeks){
+   for(const [k,r] of (w.map||[])){
+    if(!candidates.has(k)){
+     const m=masterCatalog?.get(k)||null;
+     candidates.set(k,{key:k,name:m?.model_name||r[col.model],master:m,member_ids:m?[m.model_id]:null});
+    }
+   }
+  }
+ }
+ const eligible=[],excluded=[];
+ for(const cand of candidates.values()){
+  const masterModel=cand.master;
+  if(Object.keys(filters).length&&!matches(masterModel,filters))continue;
+  const saleDate=masterModel?.sale_start_date||null;
+  let appeared=false;
+  for(const w of weeks){
+   if(scope.expanded?w.salesMap?.has(cand.key):w.map?.has(cand.key)){appeared=true;break;}
+  }
+  if(!appeared)continue;
+  if(!saleDate){
+   let reason='NO_SALE_START_DATE',detail='Model 数据库缺少合法开售日';
+   if(Array.isArray(cand.member_ids)&&cand.member_ids.length>1&&masterCatalog){
+    const dates=[...new Set(cand.member_ids.map(id=>masterCatalog.get(id)?.sale_start_date).filter(Boolean))];
+    if(dates.length>1){reason='MIXED_MEMBER_LAUNCH_DATES';detail='合并系列成员开售日不一致（'+dates.sort().join(' / ')+'）';}
+   }
+   excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate:'',reason,detail,completedWeeks:null});
+   continue;
+  }
+  const parts=saleDate.split('-').map(Number),pw=Iso.partialWeek(parts),p0Days=pw?pw.days:0,w1Monday=Iso.firstFullWeekMonday(parts);
+  if(w1Monday===null){
+   excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate,reason:'NO_SALE_START_DATE',detail:'开售日期无法解析为有效 ISO 周',completedWeeks:null});
+   continue;
+  }
+  let completedWeeks=0;
+  for(let k=1;k<=200;k++){
+   if(w1Monday+(k*7-1)*Iso.DAY<=lastWeekEnd)completedWeeks=k;
+   else break;
+  }
+  const byWeek=new Map();let p0=null;
+  for(const w of weeks){
+   const age=lifecycle(masterModel,w);if(!age)continue;
+   let val=null,src=null,rank=null;
+   if(scope.expanded){
+    const e=w.salesMap?.get(cand.key);
+    if(e&&Number.isFinite(e.value_wan)&&e.value_wan>=0){val=e.value_wan;src=e.source||'expanded';}
+    const r=w.map?.get(cand.key);
+    if(r&&Number.isFinite(Number(r[col.rank])))rank=Number(r[col.rank]);
+   }else{
+    const r=w.map?.get(cand.key);
+    if(r&&String(r[col.estimated_wan]).trim()!==''&&Number.isFinite(Number(r[col.estimated_wan]))&&Number(r[col.estimated_wan])>=0){
+     val=Number(r[col.estimated_wan]);src='rank_estimate';rank=Number.isFinite(Number(r[col.rank]))?Number(r[col.rank]):null;
+    }
+   }
+   if(age.partial){p0={period:w.period,value:val,source:src,rank,days:p0Days};}
+   else if(val!==null){byWeek.set(age.index,{index:age.index,period:w.period,value:val,source:src,rank});}
+  }
+  // Only report recently launched or partially observed models in the excluded diagnostic list.
+  const recentCandidate=byWeek.has(1)||completedWeeks<=Math.max(20,horizon+8);
+  if(completedWeeks<horizon){
+   if(recentCandidate)excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate,reason:'OBSERVING_UNDER_HORIZON',detail:'已上市完成 '+completedWeeks+' 周，未满 W'+horizon,completedWeeks});
+   continue;
+  }
+  const missing=[];
+  for(let k=1;k<=horizon;k++)if(!byWeek.has(k))missing.push('W'+k);
+  if(missing.length){
+   if(recentCandidate)excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate,reason:'MISSING_REQUIRED_WEEKS',detail:'缺 '+missing.join('、'),completedWeeks});
+   continue;
+  }
+  const w1=byWeek.get(1).value;
+  if(!(w1>0)){
+   excluded.push({key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),saleDate,reason:'INVALID_BASE_W1',detail:'W1 周销量须大于 0',completedWeeks});
+   continue;
+  }
+  const w4=byWeek.get(4).value,w8=horizon===8?byWeek.get(8).value:null;
+  const retentionW4=100*w4/w1,retentionW8=horizon===8?100*w8/w1:null,lateRetention=horizon===8&&w4>0?100*w8/w4:null;
+  let sumW1ToW4=0,sumW1ToW8=horizon===8?0:null,peakWeek=1,peakValue=w1;
+  const weekly=[];
+  for(let k=1;k<=horizon;k++){
+   const pt=byWeek.get(k);weekly.push(pt);
+   if(k<=4)sumW1ToW4+=pt.value;
+   if(horizon===8)sumW1ToW8+=pt.value;
+   if(pt.value>peakValue){peakValue=pt.value;peakWeek=k;}
+  }
+  let smoothedRetention=null;
+  if(horizon===8){
+   const den=byWeek.get(3).value+byWeek.get(4).value+byWeek.get(5).value;
+   const num=byWeek.get(6).value+byWeek.get(7).value+byWeek.get(8).value;
+   if(den>0)smoothedRetention=100*num/den;
+  }
+  const grade=horizon===8?classifyLifecycleGrade(retentionW4,retentionW8,thresholds):null;
+  const trend=horizon===8?classifyLifecycleTrend(lateRetention):null;
+  eligible.push({
+   key:cand.key,name:cand.name,brand:value(masterModel,'brand_group'),launchPrice:validPrice(masterModel),
+   saleDate,p0Days,p0,completedWeeks,w1,w4,w8,sumW1ToW4,sumW1ToW8,
+   retentionW4,retentionW8,lateRetention,smoothedRetention,peakWeek,peakValue,peakToW1:100*peakValue/w1,
+   grade,trend,weekly
+  });
+ }
+ eligible.sort((a,b)=>((b.retentionW8??b.retentionW4)-(a.retentionW8??a.retentionW4))||((b.sumW1ToW8??b.sumW1ToW4)-(a.sumW1ToW8??a.sumW1ToW4))||a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
+ excluded.sort((a,b)=>a.reason.localeCompare(b.reason)||a.name.localeCompare(b.name,'zh-CN',{numeric:true}));
+ return {eligible,excluded,horizon,thresholds,methodologyVersion:LIFECYCLE_METHODOLOGY_VERSION,thresholdVersion:LIFECYCLE_THRESHOLD_VERSION,expanded:!!scope.expanded,range:weeks[0].period+'—'+weeks.at(-1).period};
+}
+root.ProductResearch=Object.freeze({FIELDS,UNKNOWN,PRICE_BANDS,value,filterKey,optionLabel,matches,priceFilterError,options,groups,lifecycle,aligned,lifecycleAxis,retention,entryType,DEFAULT_CUTS,parseCuts,bandLabels,validPrice,priceBand,observed,aggregate,priceStats,rankGroups,AGE_CUTS,AGE_FIELDS,ageLabels,ageBand,generationAgeClassifier,dimension,cross,rankedKeys,displayDimension,matrixValue,LIFECYCLE_METHODOLOGY_VERSION,LIFECYCLE_THRESHOLD_VERSION,LIFECYCLE_DEFAULT_THRESHOLDS,classifyLifecycleGrade,classifyLifecycleTrend,evaluateLifecycle});
 })(typeof globalThis!=='undefined'?globalThis:this);

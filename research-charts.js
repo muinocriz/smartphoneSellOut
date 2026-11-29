@@ -89,7 +89,73 @@ function drawTailScatter(ctx,chart,box,p){
  const note='气泡面积 ∝ 近期上榜次数 · 外环弧长 = 近期在榜率'+(showWhisker?' · 向下须线 = 窗口均销区间（横杠为门槛上界）':'')+' · 年龄分区为近似界线';
  posterRoleCanvas(ctx,'chartNote',note,left,bottom-8*f,small,p.sub,'500','left',width);
 }
+function drawLifecycleQuadrant(ctx,chart,box,p){
+ const {left,right,top,bottom,width,height}=box;
+ const points=chart.lifecyclePoints||[],thresholds=chart.thresholds||[];
+ const f=Math.min(width/800,height/530,1.5),font=Math.max(12,15*f),small=Math.max(11,13*f);
+ const xx=points.map(pt=>pt.r4).filter(Number.isFinite),yy=points.map(pt=>pt.r8).filter(Number.isFinite);
+ const maxX=Math.max(100,Math.ceil(Math.max(...xx,80)/20)*20);
+ const {ticks:yTicks,high:maxY}=SalesChartLayout.integerAxis(0,Math.max(80,...yy));
+ const mobile=mobilePosterActive(ctx),xStep=Math.max(20,Math.ceil(maxX/6/20)*20),xTicks=[];
+ for(let v=0;v<=maxX;v+=xStep)xTicks.push(v);
+ const xLayout=mobile?posterXAxisLayout(ctx,xTicks.map(v=>v+'%')):null;
+ const extra=mobile?Math.max(0,xLayout.height+posterDp(4)+posterTypeSize('axisTitle',font)-40*f):0;
+ const x0=left+(mobile?posterAxisGutter(ctx,yTicks.map(v=>v+'%')):64*f),x1=right-24*f,y0=top+44*f,y1=bottom-82*f-extra;
+ if(!auditPlot(ctx,x1-x0,y1-y0,'生命周期象限绘图区',260,160))return;
+ const x=v=>x0+Math.max(0,Math.min(maxX,v))/maxX*(x1-x0);
+ const y=v=>y1-Math.max(0,Math.min(maxY,v))/maxY*(y1-y0);
+ const zoneColor={S:'#059669',A:'#2563eb',B:'#d97706',C:'#ea580c',D:'#dc2626'};
+ // Stepped grade zones from D -> C -> B -> A -> S.
+ ctx.save();ctx.fillStyle=zoneColor.D;ctx.globalAlpha=.045;ctx.fillRect(x0,y0,x1-x0,y1-y0);ctx.restore();
+ [...thresholds].reverse().forEach(t=>{
+  const gx=x(t.w4),gy=y(t.w8),c=t.color||zoneColor[t.grade]||p.bar;
+  ctx.save();ctx.fillStyle=c;ctx.globalAlpha=.065;ctx.fillRect(gx,y0,x1-gx,gy-y0);
+  ctx.strokeStyle=c;ctx.globalAlpha=.5;ctx.lineWidth=Math.max(1,1.2*f);ctx.setLineDash([4*f,3*f]);
+  ctx.beginPath();ctx.moveTo(gx,y0);ctx.lineTo(gx,gy);ctx.lineTo(x1,gy);ctx.stroke();ctx.restore();
+  posterRoleCanvas(ctx,'chartLabel',t.grade,gx+4*f,gy-4*f,small,c,'700','left',32*f);
+ });
+ for(const v of yTicks){
+  ctx.strokeStyle=p.hair;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y(v));ctx.lineTo(x1,y(v));ctx.stroke();
+  const lb=v+'%';
+  if(mobile)posterYAxisTick(ctx,lb,x0,y(v),p);else posterRoleCanvas(ctx,'axis',lb,x0-8*f,y(v)+4*f,small,p.sub,'500','right');
+ }
+ for(const v of xTicks){
+  ctx.strokeStyle=p.hair;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(v),y0);ctx.lineTo(x(v),y1);ctx.stroke();
+  const lb=v+'%';
+  if(mobile)posterXAxisTick(ctx,lb,x(v),y1,xLayout,p);else posterRoleCanvas(ctx,'axis',lb,x(v),y1+20*f,small,p.sub,'500','center');
+ }
+ // Diagonal W8 = W4 reference line.
+ const diagMax=Math.min(maxX,maxY);
+ ctx.save();ctx.strokeStyle=p.sub;ctx.globalAlpha=.42;ctx.lineWidth=Math.max(1,1.2*f);ctx.setLineDash([6*f,4*f]);
+ ctx.beginPath();ctx.moveTo(x(0),y(0));ctx.lineTo(x(diagMax),y(diagMax));ctx.stroke();ctx.restore();
+ posterRoleCanvas(ctx,'chartNote','W8 = W4 (100%)',x(diagMax)-4*f,y(diagMax)+14*f,Math.max(10,small*.88),p.sub,'500','right',120*f);
+ ctx.strokeStyle=p.sub;ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(x0,y0);ctx.lineTo(x0,y1);ctx.lineTo(x1,y1);ctx.stroke();
+ posterRoleCanvas(ctx,'axisTitle','中期保持率 W8 / W1 (%)',left,top+16*f,font,p.ink,'600');
+ posterRoleCanvas(ctx,'axisTitle','初期保持率 W4 / W1 (%)',right,y1+40*f+extra,font,p.sub,'600','right');
+ const maxSum=Math.max(...points.map(pt=>pt.sum8||0),1);
+ const radius=s=>Math.max(7*f,(7+14*Math.sqrt(Math.max(0,s||0)/maxSum))*f);
+ const occupied=points.map(pt=>{const r=radius(pt.sum8)+2*f;return {x:x(pt.r4)-r,y:y(pt.r8)-r,w:2*r,h:2*r};});
+ points.forEach(pt=>{
+  const px=x(pt.r4),py=y(pt.r8),r=radius(pt.sum8);
+  ctx.save();ctx.fillStyle=pt.color||p.bar;ctx.globalAlpha=.85;ctx.beginPath();ctx.arc(px,py,r,0,Math.PI*2);ctx.fill();
+  ctx.globalAlpha=1;ctx.strokeStyle='#ffffff';ctx.lineWidth=Math.max(1.5,2*f);ctx.stroke();ctx.restore();
+  posterRoleCanvas(ctx,'chartValue',pt.grade||'',px,py+Math.max(3.5,4.2*f),Math.max(10,Math.min(small,r*1.05)),'#ffffff','700','center',r*1.8);
+ });
+ const overlaps=(a,b)=>a.x<b.x+b.w&&a.x+a.w>b.x&&a.y<b.y+b.h&&a.y+a.h>b.y;
+ points.forEach(pt=>{
+  const px=x(pt.r4),py=y(pt.r8),r=radius(pt.sum8);
+  const label=pt.name+' '+Math.round(pt.r4)+'%/'+Math.round(pt.r8)+'%';
+  const w=Math.min(width*.36,posterRoleMeasure(ctx,'chartLabel',label,small,'600').width),h=posterTypeSize('chartLabel',small)*1.28;
+  const candidates=[[r+5*f,-h-2*f],[-w-r-5*f,-h-2*f],[r+5*f,2*f],[-w-r-5*f,2*f],[-w/2,-r-h-3*f],[-w/2,r+3*f]];
+  let best=null,score=Infinity;
+  for(const [dx,dy] of candidates){const b={x:Math.max(x0,Math.min(x1-w,px+dx)),y:Math.max(y0,Math.min(y1-h,py+dy)),w,h};const sc=occupied.filter(o=>overlaps(o,b)).length;if(sc<score){score=sc;best=b;}}
+  if(best){occupied.push(best);posterRoleCanvas(ctx,'chartLabel',label,best.x,best.y+h*.82,small,p.ink,'600','left',w);}
+ });
+ const note='气泡面积 ∝ W1–W8 累计销量 · 阶梯色区为 S–D 试行双门槛 · 对角虚线为 W8 = W4';
+ posterRoleCanvas(ctx,'chartNote',note,left,bottom-8*f,small,p.sub,'500','left',width);
+}
 function drawHeadStaticPoster(ctx,p,s,box){
+ if(s.chart.kind==='lifecycleQuadrant'){drawLifecycleQuadrant(ctx,s.chart,box,p);return;}
  if(s.chart.tail){drawTailScatter(ctx,s.chart,box,p);return;}
  const {kind,periods,lines,unit,baseline}=s.chart;
  const {left,right,top,bottom,width,height}=box;
@@ -1124,7 +1190,7 @@ const ResearchCharts=(()=>{
   });
  }
  function renderComposition(host,chart,label){
-  const W=chart.kind==='brandContributionPair'?820:chart.kind==='dualBrandShareComparison'?1120:chart.kind==='brandCompetitionHeatmap'?Math.max(850,chart.periods.length*78+120):['coverageLayers','brandGrowth'].includes(chart.kind)?Math.max(chart.kind==='brandGrowth'?1080:900,chart.periods.length*(chart.kind==='brandGrowth'?52:48)+130):chart.kind==='generationDualAxis'?Math.max(780,chart.periods.length*56+120):chart.kind==='dualBrandFlowMulti'?Math.max(1150,chart.periods.length*125+140):chart.kind==='dualBrandFlow'?1080:chart.kind==='heatmap'?Math.max(850,chart.lines.length*94+210):chart.kind==='brandStack'?Math.max(780,chart.periods.length*78+120):850,H=chart.kind==='brandContributionPair'?590:chart.kind==='dualBrandShareComparison'?690:chart.kind==='brandCompetitionHeatmap'?490:chart.kind==='brandGrowth'?1120:chart.kind==='coverageLayers'?920:chart.kind==='dualBrandFlowMulti'?1080:chart.kind==='dualBrandFlow'?1070:chart.kind==='heatmap'?Math.max(510,chart.periods.length*42+135):chart.kind==='scatter'?560:510;
+  const W=chart.kind==='brandContributionPair'?820:chart.kind==='dualBrandShareComparison'?1120:chart.kind==='brandCompetitionHeatmap'?Math.max(850,chart.periods.length*78+120):['coverageLayers','brandGrowth'].includes(chart.kind)?Math.max(chart.kind==='brandGrowth'?1080:900,chart.periods.length*(chart.kind==='brandGrowth'?52:48)+130):chart.kind==='generationDualAxis'?Math.max(780,chart.periods.length*56+120):chart.kind==='dualBrandFlowMulti'?Math.max(1150,chart.periods.length*125+140):chart.kind==='dualBrandFlow'?1080:chart.kind==='heatmap'?Math.max(850,chart.lines.length*94+210):chart.kind==='brandStack'?Math.max(780,chart.periods.length*78+120):850,H=chart.kind==='brandContributionPair'?590:chart.kind==='dualBrandShareComparison'?690:chart.kind==='brandCompetitionHeatmap'?490:chart.kind==='brandGrowth'?1120:chart.kind==='coverageLayers'?920:chart.kind==='dualBrandFlowMulti'?1080:chart.kind==='dualBrandFlow'?1070:chart.kind==='heatmap'?Math.max(510,chart.periods.length*42+135):['scatter','lifecycleQuadrant'].includes(chart.kind)?560:510;
   const canvas=document.createElement('canvas'),density=Math.min(2,window.devicePixelRatio||1);
   canvas.width=Math.round(W*density);canvas.height=Math.round(H*density);canvas.style.cssText='display:block;width:100%;min-width:620px;background:#fff;border-radius:10px';
   if(chart.kind==='brandContributionPair')canvas.style.minWidth='0';
@@ -1133,7 +1199,7 @@ const ResearchCharts=(()=>{
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',label+'；完整数值见数据表');
   const ctx=canvas.getContext('2d');ctx.setTransform(density,0,0,density,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   const box={left:16,right:W-16,top:16,bottom:H-16,width:W-32,height:H-32},p={ink:'#17263c',sub:'#64748b',hair:'#e4e9f0',accent:'#c93630',bar:'#265a87'};
-  if(chart.kind==='brandContributionPair')drawBrandContributionPair(ctx,chart,box,p,true);else if(chart.kind==='dualBrandShareComparison')drawDualBrandShareComparison(ctx,chart,box,p);else if(chart.kind==='brandCompetitionHeatmap')drawBrandCompetitionHeatmap(ctx,chart,box,p,true);else if(chart.kind==='coverageLayers')drawCoverageLayers(ctx,chart,box,p,true);else if(chart.kind==='brandGrowth')drawBrandGrowth(ctx,chart,box,p,true);else if(chart.kind==='generationDualAxis')drawGenerationDualAxis(ctx,chart,box,p,true);else if(chart.kind==='dualBrandFlowMulti')drawDualBrandFlowMulti(ctx,chart,box,p,'上图为TOP30样本，下图为全市场份额 · 色带只表示同品牌变化');else if(chart.kind==='dualBrandFlow')drawDualBrandFlow(ctx,chart,box,p,'上下图统计范围不同 · 色带只表示同品牌变化');else if(chart.kind==='heatmap')drawResearchHeatmap(ctx,chart,box,p);else if(chart.kind==='scatter'||chart.kind==='bars')drawHeadStaticPoster(ctx,p,{chart,chartNote:''},box);else drawBrandComposition(ctx,chart,box,p,'');
+  if(chart.kind==='brandContributionPair')drawBrandContributionPair(ctx,chart,box,p,true);else if(chart.kind==='dualBrandShareComparison')drawDualBrandShareComparison(ctx,chart,box,p);else if(chart.kind==='brandCompetitionHeatmap')drawBrandCompetitionHeatmap(ctx,chart,box,p,true);else if(chart.kind==='coverageLayers')drawCoverageLayers(ctx,chart,box,p,true);else if(chart.kind==='brandGrowth')drawBrandGrowth(ctx,chart,box,p,true);else if(chart.kind==='generationDualAxis')drawGenerationDualAxis(ctx,chart,box,p,true);else if(chart.kind==='dualBrandFlowMulti')drawDualBrandFlowMulti(ctx,chart,box,p,'上图为TOP30样本，下图为全市场份额 · 色带只表示同品牌变化');else if(chart.kind==='dualBrandFlow')drawDualBrandFlow(ctx,chart,box,p,'上下图统计范围不同 · 色带只表示同品牌变化');else if(chart.kind==='heatmap')drawResearchHeatmap(ctx,chart,box,p);else if(chart.kind==='scatter'||chart.kind==='bars'||chart.kind==='lifecycleQuadrant')drawHeadStaticPoster(ctx,p,{chart,chartNote:''},box);else drawBrandComposition(ctx,chart,box,p,'');
   host.append(canvas);
   // Canvas is not automatically repainted when web fonts finish loading.
   if(chart.kind==='generationDualAxis'&&document.fonts){

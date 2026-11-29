@@ -657,7 +657,7 @@ function drawResearchChartContent(ctx,p,s,box){
   if(s.chart?.kind==='dualBrandFlow'){drawDualBrandFlow(ctx,s.chart,chartBox,p,'');drawNotes();return;}
  if(s.chart?.kind==='brandRibbon'){drawPosterRibbon(ctx,s.chart,chartBox,p);drawNotes();return;}
  if(s.chart?.kind==='brandStack'){drawBrandComposition(ctx,s.chart,chartBox,p,'');drawNotes();return;}
- if(s.chart?.kind==='bars'||s.chart?.kind==='scatter'){drawHeadStaticPoster(ctx,p,{...s,chartNote:''},chartBox);drawNotes();return;}
+ if(s.chart?.kind==='bars'||s.chart?.kind==='scatter'||s.chart?.kind==='lifecycleQuadrant'){drawHeadStaticPoster(ctx,p,{...s,chartNote:''},chartBox);drawNotes();return;}
  if(s.chart){
   const {periods,lines,unit}=s.chart,n=periods.length,bands=s.chart.bands||[],legendItems=[...lines.map(l=>({...l,legendBand:false})),...bands.map(b=>({...b,legendBand:true}))],count=legendItems.length;
   const legendBottom=posterLineLegend(ctx,legendItems,chartBox,p);
@@ -671,8 +671,9 @@ function drawResearchChartContent(ctx,p,s,box){
     ResearchCharts.canvasLine(ctx,s.chart,scale);
   drawNotes();
  }else if(s.table){
-  const rows=s.table.rows,indices=[0,1,2,3,7],labels=['机型','观测周','最长连续','末周连续','上榜合计/万台'];
-  const widths=[.36,.14,.14,.14,.22].map(f=>f*width),headY=start+posterTypeSize('tableHead',23);
+  const rows=s.table.rows,isLife=s.key==='lifecycle';
+  const indices=isLife?[0,2,5,6,7,10]:[0,1,2,3,7],labels=isLife?['机型','W1','累计','W4/W1','W8/W1','试行评级']:['机型','观测周','最长连续','末周连续','上榜合计/万台'];
+  const widths=(isLife?[.26,.11,.13,.13,.13,.24]:[.36,.14,.14,.14,.22]).map(f=>f*width),headY=start+posterTypeSize('tableHead',23);
   let off=left;labels.forEach((label,i)=>{posterRoleFit(ctx,'tableHead',label,off+(i?widths[i]-8:0),headY,22,p.sub,'650',i?'right':'left',widths[i]-12);off+=widths[i];});
   const maxRows=Math.min(10,rows.length),step=Math.min(78,(chartBottom-headY-22)/Math.max(1,maxRows));
   if(!auditPlot(ctx,width,step,'研究表格行',360,32))return;
@@ -705,7 +706,7 @@ function researchDirectGeometry(s){
  if(kind==='brandStack'){width=Math.max(1080,n*78+160);height=Math.max(650,480+Math.ceil(count/3)*36);}
  if(kind==='brandRibbon'){width=1080;height=Math.max(820,108+count*posterDp(16)+posterDp(24));}
  if(kind==='heatmap'){width=Math.max(1080,count*posterDp(38)+220);height=Math.max(560,n*posterDp(20)+220);}
- if(kind==='scatter'){width=1080;height=Math.max(660,420+Math.ceil(n/2)*29);}
+ if(kind==='scatter'||kind==='lifecycleQuadrant'){width=1080;height=Math.max(660,420+Math.ceil(n/2)*29);}
  if(kind==='bars'){width=1080;height=Math.max(560,n*65+100);}
  if(!c&&s.table){
   const cols=s.table.headers.length;

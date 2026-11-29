@@ -40,7 +40,7 @@
 | 全市场份额及品牌归属 · OSTA 星芒 | W47 保持同源华为 22.3%、OSTA 0.1%，六大厂商合计口径不变；旧表头及未披露子份额兼容，母品牌仍为华为、机型品牌为 OSTA。待用户验收跨市场专题及新增机型录入。 | `parseMarketShareCSV` / `BrandUtils.classify` / `model-master.js`，`6f4787f` |
 | 华为系展示与选择器 | 母品牌图表、派生分析表、研究筛选器统一显示华为系，保留华为原键；品牌筛选提供 OSTA 星芒独立选项，无样本时为空；销量增量追踪品牌按钮按实际源数据生成。机型表录入提示同步。待用户验收网页预览、导出及旧筛选配置。 | `BrandUtils.groupLabel` / `ProductResearch.filterKey` / `refreshProductFilters`，`7913a0f` |
 | 热销机型与榜单研究模块 · 同档代际对比 | 主数据自动配对要求新旧两代在当前分析范围内均有可用序列；待用户验收。 | `tierPairPreset`，`bb2ee4e` |
-| 热销机型与榜单研究模块 · 代际替代分析 | 前代下拉框按当前范围和比较对象筛选，至少一周双边销量有效且合计为正才提供该配对。待用户验收配对机型和系列口径。 | `fillGenerationChoices` / `comparableGeneration`，`2fce529` |
+| 热销机型与榜单研究模块 · 代际替代分析 | 前代下拉框按当前范围和比较对象筛选，至少一周双边销量有效且合计为正才提供该配对；已修复专题图卡导出时 `drawGenerationDualAxis` 调用 `posterSpacedTicks` 漏传 `ctx`（及右侧替代率格式化函数）导致的 `TypeError`。待用户验收配对机型、系列口径与图卡导出。 | `fillGenerationChoices` / `comparableGeneration`，`2fce529`；`drawGenerationDualAxis` / `posterSpacedTicks` 随本次改动 |
 | 热销机型与榜单研究模块 · 加权首发价趋势 | 新增线性与对数纵轴设置，默认线性。网页图表、专题 PNG 和出图台共用选定刻度，待用户验收。 | `positionAxis` / `ResearchCharts.lineAxis`，`e4e372a` |
 | 热销机型与榜单研究模块 · 长表自动标定 | 适用两个苹果系列和三款单机。此前 W46 缺 iPhone Duo 当周累计；`1626fbf` 已补入该记录。是否满足相邻精确累计、唯一上榜等标定条件仍待用户验收。 | `8be42f2` 系列接入；`syncTrackingCalibrations` 单机扩展 `93e080a` |
 | 热销机型与榜单研究模块 · 榜单机型 OCR | 真实榜单的 OCR 返回逐行纯文本。已支持行数相等时按顺序生成草稿。页面保留当次原始返回。标题主行与机型列合并为一次 OCR，待用户验收。 | `a8094fa` 接入；`8261f2a` 诊断；`029a651` 纯文本；`29a7969` 标题识别；合图 `e89b08a` |

@@ -679,13 +679,13 @@ function drawGenerationDualAxis(ctx,chart,box,p,preview=false){
  }
  axisText('合计周增量 / 万台',x0,y0-12,'title',p.sub,'left',(x1-x0)/2);
  axisText('替代率 / %',x1,y0-12,'title',p.sub,'right',(x1-x0)/2);
- for(const v of preview?volumeTicks:posterSpacedTicks(volumeTicks,y)){
+ for(const v of preview?volumeTicks:posterSpacedTicks(volumeTicks,y,ctx)){
   const yy=y(v),fraction=v/cap;
   if(![.5,.8].some(ref=>Math.abs(fraction-ref)<1e-9))rule(x0,yy,x1,yy,p.hair,preview?1.2*f:posterDp(POSTER_DESIGN.chart.grid));
   if(preview)axisText(Number(v.toPrecision(12)),x0-10,yy+5,'tick',p.sub,'right',x0-left-12);
   else posterYAxisTick(ctx,posterAxisLabel(v),x0,yy,p);
  }
- for(const v of preview?previewRateTicks:posterSpacedTicks(rateTicks,yp)){
+ for(const v of preview?previewRateTicks:posterSpacedTicks(rateTicks,yp,ctx,v=>v+'%')){
   if(preview)axisText(v+'%',x1+10,yp(v)+5,'tick',p.sub,'left',right-x1-12);
   else posterYAxisTick(ctx,v+'%',x1,yp(v),p,'left');
  }

@@ -806,7 +806,7 @@
     visible($('researchCoverageControls'),key==='coverage');visible($('researchDualControls'),key==='dual');syncMarketModelControls();
     visible($('researchBrandControls'),key==='brand');
     $('researchTopCustom').hidden=$('researchTopMode').value!=='custom';
-    visible($('researchLifecycleControls'),key==='lifecycle');visible($('researchTailControls'),key==='tail');visible($('researchFlowControls'),key==='flow');visible($('researchPriceControls'),key==='price');visible($('researchPositionControls'),key==='position');visible($('researchChipControls'),key==='chip');visible($('researchAgeControls'),key==='age');visible($('researchCrossControls'),key==='cross');
+    visible($('researchLifecycleControls'),key==='lifecycle');visible($('researchTailControls'),key==='tail');visible($('researchFlowControls'),key==='flow');visible($('researchPriceControls'),key==='price');visible($('researchPositionControls'),key==='position');visible($('researchChipControls'),key==='chip');visible($('researchAgeControls'),key==='age');visible($('researchCrossControls'),key==='cross');visible($('crossPriceWrap'),key==='cross');
     if(loaded&&!masterLoading&&(calendarChanged||activeExpanded!==!!(wantsExpanded()&&trackedSales&&masterCatalog))){refreshTracker();return;}
     if(key==='model'){trackerOptions();renderTracker();}else {syncResearchEditors();renderResearch();}
   }

@@ -187,15 +187,27 @@ function drawHeadStaticPoster(ctx,p,s,box){
   posterRoleFit(ctx,'axisTitle','横轴：'+(s.chart.xLabel||'头部销量富集指数'),right,y1+46+extra,20,p.sub,'600','right',width);
   periods.forEach((name,i)=>{const lx=left+(i%cols)*width/cols,ly=y1+65+extra+legendExtra+Math.floor(i/cols)*legendStep;ctx.fillStyle=window.BrandUtils.color(name)||colors[i%colors.length];ctx.fillRect(lx,ly-12,15,7);posterRoleFit(ctx,'legend',name+'  '+(Number.isFinite(xx[i])&&Number.isFinite(yy[i])?xx[i].toFixed(2)+' / '+yy[i].toFixed(2):'—'),lx+22,ly,Math.min(20,legendStep*.77),p.ink,'600','left',width/cols-28);});
  }else{
-  const labelW=Math.min(116,width*.20),numberW=Math.min(100,width*.17),x0=left+labelW,x1=right-numberW,y0=top+48,y1=bottom-40;
-  const row=(y1-y0)/Math.max(1,periods.length),max=Math.max(1,...lines.flatMap(l=>l.values.filter(Number.isFinite)),baseline||0),maxV=max*1.08,x=v=>x0+v/maxV*(x1-x0);
-  lines.forEach((l,i)=>{const lx=left+i*width/lines.length;ctx.fillStyle=l.color||colors[i];ctx.fillRect(lx,top+9,20,8);posterRoleFit(ctx,'legend',l.name,lx+26,top+20,22,p.ink,'600','left',width/lines.length-30);});
-  if(baseline){ctx.save();ctx.strokeStyle=p.sub;ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x(baseline),y0);ctx.lineTo(x(baseline),y1);ctx.stroke();ctx.restore();posterRoleFit(ctx,'chartLabel','1.00 基准',x(baseline),y0-6,16,p.sub,'550','center',95);}
+  const y0=top+48,y1=bottom-40,row=(y1-y0)/Math.max(1,periods.length);
+  let labelSize=Math.min(18,Math.max(12,row*.44));
+  const maxLabelCap=width*.35;
+  const maxLabelW=Math.max(0,...periods.map(name=>posterRoleMeasure(ctx,'chartLabel',name,labelSize,'600').width));
+  if(maxLabelW+20>maxLabelCap&&maxLabelW>0)labelSize=Math.max(11,labelSize*(maxLabelCap-20)/maxLabelW);
+  const measuredW=Math.max(0,...periods.map(name=>posterRoleMeasure(ctx,'chartLabel',name,labelSize,'600').width));
+  const labelW=Math.min(maxLabelCap,Math.max(116,measuredW+20)),numberW=Math.min(96,width*.15),x0=left+labelW,x1=right-numberW;
+  const max=Math.max(1,...lines.flatMap(l=>l.values.filter(Number.isFinite)),baseline||0),maxV=max*1.08,x=v=>x0+v/maxV*(x1-x0);
+  lines.forEach((l,i)=>{const lx=left+i*width/lines.length;ctx.fillStyle=l.color||colors[i];ctx.fillRect(lx,top+9,20,8);posterRoleFit(ctx,'legend',l.name,lx+26,top+20,20,p.ink,'600','left',width/lines.length-30);});
+  if(baseline){
+   const baseLabel=unit==='%'?baseline+'% 基准':Number(baseline).toFixed(2)+' 基准';
+   ctx.save();ctx.strokeStyle=p.sub;ctx.setLineDash([8,6]);ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x(baseline),y0);ctx.lineTo(x(baseline),y1);ctx.stroke();ctx.restore();
+   posterRoleFit(ctx,'chartLabel',baseLabel,x(baseline),y0-6,15,p.sub,'550','center',110);
+  }
   periods.forEach((name,i)=>{
-   const cy=y0+(i+.5)*row;posterRoleFit(ctx,'chartLabel',name,x0-12,cy+5,Math.min(27,row*.48),p.ink,'700','right',labelW-14);
+   const cy=y0+(i+.5)*row;
+   posterRoleCanvas(ctx,'chartLabel',name,x0-12,cy+labelSize*.35,labelSize,p.ink,'600','right',labelW-14);
    lines.forEach((l,j)=>{const v=l.values[i],bh=Math.min(22,(row*.72)/lines.length),gap=Math.min(5,row*.08),yy=cy+(j-(lines.length-1)/2)*(bh+gap)-bh/2;
-    if(Number.isFinite(v)){ctx.fillStyle=l.color||colors[j%colors.length];ctx.fillRect(x0,yy,Math.max(0,x(v)-x0),bh);posterRoleFit(ctx,'chartValue',v.toFixed(2)+(unit==='%'?'%':''),x(v)+6,yy+bh*.86,Math.min(22,bh*.98),p.ink,'600','left',Math.min(numberW,right-x(v)-6));}
-    else posterRoleFit(ctx,'chartValue','—',x0+6,yy+bh*.86,Math.min(22,bh),p.sub,'600','left',numberW);
+    const valSize=Math.min(18,Math.max(12,bh*.88));
+    if(Number.isFinite(v)){ctx.fillStyle=l.color||colors[j%colors.length];ctx.fillRect(x0,yy,Math.max(0,x(v)-x0),bh);posterRoleFit(ctx,'chartValue',v.toFixed(unit==='%'?1:2)+(unit==='%'?'%':''),x(v)+6,yy+bh*.82,valSize,p.ink,'600','left',Math.min(numberW,right-x(v)-6));}
+    else posterRoleFit(ctx,'chartValue','—',x0+6,yy+bh*.82,valSize,p.sub,'600','left',numberW);
    });
   });
  }

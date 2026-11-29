@@ -173,11 +173,11 @@ function choices(){
   for(const key of keys){
     const label=document.createElement('label'),input=document.createElement('input');
     input.type='checkbox';input.checked=selected.has(key);
-    input.onchange=()=>{if(input.checked)selected.add(key);else selected.delete(key);draw();drawEditor()};
+    input.onchange=()=>{if(input.checked)selected.add(key);else selected.delete(key);draw({resetRange:true});drawEditor()};
     label.append(input,nameOf(key));box.append(label);
   }
 }
-function applyKeys(keys,{resetRange=false}={}){
+function applyKeys(keys,{resetRange=true}={}){
   if(activeEdit)return;
   if(keys.some(k=>metadata[k]&&byId('brand').dataset.value&&incrementBrandKey(metadata[k][0])!==byId('brand').dataset.value)){
     selectFilter('brand','');
@@ -240,7 +240,7 @@ function syncBrand(){
   const brand=byId('brand').dataset.value;
   if(brand){
     selectList(-1);
-    applyKeys(recentBrandKeys(),{resetRange:false});
+    applyKeys(recentBrandKeys(),{resetRange:true});
   }else{
     recentChoices=recentModelKeys();
     selectList(recentListIndex);
@@ -250,7 +250,7 @@ function syncBrand(){
 
 byId('all').onclick=()=>{
   for(const key of choiceKeys())selected.add(key);
-  choices();draw();drawEditor();
+  choices();draw({resetRange:true});drawEditor();
 };
 byId('brandTops').onclick=()=>{
   const best=new Map(),grouped=groupRecordsByKey();

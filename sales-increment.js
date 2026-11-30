@@ -88,11 +88,12 @@ function seriesRows(key,grouped){
     const right=rows[i].cumulative;
     if(!right)continue;
     const start=left;left=i;
-    if(start<0||!['=','>='].includes(right.op))continue;
+    if(start<0||!['=','>=','≈'].includes(right.op))continue;
     const anchor=rows[start].cumulative;
-    if(!['=','>='].includes(anchor.op)||right.value<anchor.value)continue;
+    if(!['=','>=','≈'].includes(anchor.op)||right.value<anchor.value)continue;
     const lower=anchor.op==='>='||right.op==='>=';
-    if(i-start===1&&!lower)continue;
+    const approx=anchor.op==='≈'||right.op==='≈';
+    if(i-start===1&&!lower&&!approx)continue;
     // A direct weekly record constrains the interval; leave the other weeks unestimated.
     if(rows.slice(start+1,i+1).some(r=>r.direct))continue;
     const slope=byId('gap').dataset.value==='fit'?trendSlope(rows,start):0;

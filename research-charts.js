@@ -481,32 +481,38 @@ function drawBrandContributionPair(ctx,chart,box,p,preview=false){
  const gridTop=top+48*f,gridBottom=bottom-(mobile?xLayout.height+posterDp(4)+MOBILE_POSTER_TYPE.axisTitle:39*f),rowH=(gridBottom-gridTop)/n;
  // Non-axis labels retain the existing UI typography; exported axes use the poster standard.
  const text=(role,ctx,value,x,y,size,color,weight='400',align='left',maxWidth=Infinity)=>posterAudits.get(ctx)?.bodyTypography?posterRoleFit(ctx,role,value,x,y,size,color,weight,align,maxWidth):crossAxisText(ctx,value,x,y,size,color,align,maxWidth,weight);
- const inColor='#4079D5',outColor='#A5C1E8',positive='#dc3535',negative='#15956f';
+ const inColor='#4079D5',trackedColor='#10b981',outColor='#A5C1E8',positive='#dc3535',negative='#15956f';
+ const expanded=!!chart.expanded;
  const fmt=v=>Number.isFinite(v)?v.toFixed(1)+'%':'—';
  const pp=v=>{if(!Number.isFinite(v))return '—';const d=Math.round(v*10)/10;return (d>0?'+':'')+d.toFixed(1)+' pp';};
  const tick=v=>{const d=Number(v.toFixed(5));return (d>0?'+':'')+d;};
  function line(a,b,c,d,color,w=1){ctx.save();ctx.strokeStyle=color;ctx.lineWidth=w*f;ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(c,d);ctx.stroke();ctx.restore();}
  function diamond(cx,cy,r){ctx.save();ctx.beginPath();ctx.moveTo(cx,cy-r);ctx.lineTo(cx+r,cy);ctx.lineTo(cx,cy+r);ctx.lineTo(cx-r,cy);ctx.closePath();ctx.fillStyle=p.ink;ctx.fill();ctx.lineWidth=1.7*f;ctx.strokeStyle=p.card||'#fff';ctx.stroke();ctx.restore();}
- const legendY=top+18*f,legendStart=left+Math.max(0,(width-425*f)/2);
- for(const [i,color,label] of [[0,inColor,'榜内贡献'],[1,outColor,'榜外贡献']]){
-  const lx=legendStart+i*135*f;ctx.fillStyle=color;ctx.fillRect(lx,legendY-9*f,16*f,12*f);text('legend',ctx,label,lx+22*f,legendY,small,p.sub,'600');
- }
- diamond(legendStart+278*f,legendY-3*f,7*f);text('legend',ctx,'总份额变化',legendStart+290*f,legendY,small,p.sub,'600');
+ const legendItems=expanded?[[inColor,'榜内贡献'],[trackedColor,'榜外已追踪'],[outColor,'纯未知榜外']]:[[inColor,'榜内贡献'],[outColor,'榜外贡献']];
+ const legendStep=expanded?126*f:135*f,legendTotal=legendItems.length*legendStep+115*f;
+ const legendY=top+18*f,legendStart=left+Math.max(0,(width-legendTotal)/2);
+ legendItems.forEach(([color,label],i)=>{
+  const lx=legendStart+i*legendStep;ctx.fillStyle=color;ctx.fillRect(lx,legendY-9*f,16*f,12*f);text('legend',ctx,label,lx+22*f,legendY,small,p.sub,'600');
+ });
+ const dx=legendStart+legendItems.length*legendStep+8*f;
+ diamond(dx,legendY-3*f,7*f);text('legend',ctx,'总份额变化',dx+12*f,legendY,small,p.sub,'600');
  const ticks=Math.round(cap/step);
  for(let i=-ticks;i<=ticks;i++){const v=i*step,xx=x(v);line(xx,gridTop,xx,gridBottom,i===0?p.sub:p.hair,i===0?1.5:1);if(preview)text('axis',ctx,tick(v),xx,gridBottom+20*f,small,p.sub,'500','center',Math.max(25,(x1-x0)/(2*ticks+1)));else if(mobile)posterXAxisTick(ctx,tick(v),xx,gridBottom,xLayout,p,Math.max(25,(x1-x0)/(2*ticks+1)));else researchPosterAxisText(ctx,tick(v),xx,gridBottom+20*f,'tick',p.sub,'center',Math.max(25,(x1-x0)/(2*ticks+1)),small);}
  if(preview)text('axisTitle',ctx,'百分点（pp）',right,gridBottom+36*f,small*.85,p.sub,'500','right');else researchPosterAxisText(ctx,'百分点（pp）',right,mobile?bottom:gridBottom+36*f,'title',p.sub,'right',Infinity,small*.85);
  rows.forEach((g,i)=>{
-  const yy=gridTop+(i+.5)*rowH,barH=Math.min(31*f,rowH*.45),a=g.inside.delta,b=g.outside.delta,d=g.market.delta;
+  const yy=gridTop+(i+.5)*rowH,barH=Math.min(31*f,rowH*.45),a=g.inside.delta,t=expanded?g.trackedOut?.delta:null,b=g.outside.delta,d=g.market.delta;
   ctx.fillStyle=g.color;ctx.fillRect(left+2*f,yy-16*f,4*f,32*f);
   text('chartLabel',ctx,g.label,left+13*f,yy-5*f,font,p.ink,'700','left',labelW-16*f);
   text('chartValue',ctx,fmt(g.market.a.value)+' → '+fmt(g.market.b.value),left+13*f,yy+15*f,small,p.sub,'500','left',labelW-16*f);
-  if(Number.isFinite(a)&&Number.isFinite(b)){
+  const segReady=Number.isFinite(a)&&Number.isFinite(b)&&(!expanded||Number.isFinite(t));
+  if(segReady){
    let pos=0,neg=0;
-   for(const [v,color] of [[a,inColor],[b,outColor]]){
+   const segs=expanded?[[a,inColor],[t,trackedColor],[b,outColor]]:[[a,inColor],[b,outColor]];
+   for(const [v,color] of segs){
     const origin=v>=0?pos:neg,end=origin+v;if(v>=0)pos=end;else neg=end;
     if(v!==0){ctx.fillStyle=color;ctx.fillRect(Math.min(x(origin),x(end)),yy-barH/2,Math.abs(x(end)-x(origin)),barH);}
    }
-   if(g.inside.status==='估算方向不确定'||g.outside.status==='估算方向不确定'){
+   if(g.inside.status==='估算方向不确定'||g.outside.status==='估算方向不确定'||(expanded&&g.trackedOut?.status==='估算方向不确定')){
     text('chartLabel',ctx,'贡献方向不确定',mid,yy+barH/2+15*f,small*.85,p.sub,'500','center',x1-x0);
    }
   }else text('chartLabel',ctx,'贡献不可估算',mid,yy+barH/2+15*f,small,p.sub,'500','center',x1-x0);
@@ -894,7 +900,7 @@ function drawMobileCoverageLayers(ctx,chart,box,p){
  chart.periods.forEach((_,i)=>{
   if(!layers.length||!layers.every(l=>Number.isFinite(l.values[i])))return;
   count++;let accumulated=0;
-  layers.forEach((l,j)=>{const v=l.values[i];ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=j===3?.65:1;ctx.fillRect(x(i)-bw/2,yp(accumulated+v),bw,yp(accumulated)-yp(accumulated+v));ctx.restore();accumulated+=v;});
+  layers.forEach((l,j)=>{const v=l.values[i];ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=j===layers.length-1?.65:1;ctx.fillRect(x(i)-bw/2,yp(accumulated+v),bw,yp(accumulated)-yp(accumulated+v));ctx.restore();accumulated+=v;});
  });
  if(!count)posterRoleFit(ctx,'chartLabel','无可行市场区间，分层暂不绘制',(x0+x1)/2,(lowerTop+lowerBottom)/2,T.value,p.sub,'500','center',x1-x0);
  posterWeekTicks(ctx,chart.periods,x,lowerBottom,left,right,p);
@@ -920,7 +926,7 @@ function drawCoverageLayers(ctx,chart,box,p,preview=false){
  ResearchCharts.canvasLine(ctx,upper,{...scale,x});
  crossPeriodTicks(ctx,chart.periods,x,bottomY+font+7*f,plotW,font,p,preview);
  crossAxisText(ctx,'市场销量分层（%）',left,secondTop+head,head,p.ink,'left',width,'600');
- layers.forEach((l,i)=>{const lx=left+i*width/layers.length,ly=secondTop+head+15*f;ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=i===3?.65:1;ctx.fillRect(lx,ly-8*f,13*f,8*f);ctx.restore();crossAxisText(ctx,l.name,lx+18*f,ly,font,p.sub,'left',width/layers.length-21*f);});
+ layers.forEach((l,i)=>{const lx=left+i*width/layers.length,ly=secondTop+head+15*f;ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=i===layers.length-1?.65:1;ctx.fillRect(lx,ly-8*f,13*f,8*f);ctx.restore();crossAxisText(ctx,l.name,lx+18*f,ly,font,p.sub,'left',width/layers.length-21*f);});
  const yp=v=>lowerBottom-v/100*(lowerBottom-lowerY);
  for(const v of SalesChartLayout.integerAxis(0,100).ticks){const yy=yp(v);crossRule(ctx,x0,yy,x1,yy,p.hair);if(preview)crossAxisText(ctx,v+'%',x0-8*f,yy+4*f,font,p.sub,'right',x0-left-9*f);else researchPosterAxisText(ctx,v+'%',x0-8*f,yy+4*f,'tick',p.sub,'right',x0-left-9*f,font);}
  const bw=Math.min(slot*.63,76*f);
@@ -928,7 +934,7 @@ function drawCoverageLayers(ctx,chart,box,p,preview=false){
  chart.periods.forEach((_,i)=>{
   if(!layers.length||!layers.every(l=>Number.isFinite(l.values[i])))return;
   count++;let accumulated=0;
-  layers.forEach((l,j)=>{const v=l.values[i];ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=j===3?.65:1;ctx.fillRect(x(i)-bw/2,yp(accumulated+v),bw,yp(accumulated)-yp(accumulated+v));ctx.restore();accumulated+=v;});
+  layers.forEach((l,j)=>{const v=l.values[i];ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=j===layers.length-1?.65:1;ctx.fillRect(x(i)-bw/2,yp(accumulated+v),bw,yp(accumulated)-yp(accumulated+v));ctx.restore();accumulated+=v;});
  });
  if(!count)crossAxisText(ctx,'无可行市场区间，分层暂不绘制',x0+plotW/2,(lowerY+lowerBottom)/2,font,p.sub,'center',plotW-8*f);
  crossPeriodTicks(ctx,chart.periods,x,lowerBottom+font+7*f,plotW,font,p,preview);
@@ -1258,7 +1264,7 @@ const ResearchCharts=(()=>{
   canvas.setAttribute('role','img');canvas.setAttribute('aria-label',label+'；完整数值见数据表');
   const ctx=canvas.getContext('2d');ctx.setTransform(density,0,0,density,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);
   const box={left:16,right:W-16,top:16,bottom:H-16,width:W-32,height:H-32},p={ink:'#17263c',sub:'#64748b',hair:'#e4e9f0',accent:'#c93630',bar:'#265a87'};
-  if(chart.kind==='brandContributionPair')drawBrandContributionPair(ctx,chart,box,p,true);else if(chart.kind==='dualBrandShareComparison')drawDualBrandShareComparison(ctx,chart,box,p);else if(chart.kind==='brandCompetitionHeatmap')drawBrandCompetitionHeatmap(ctx,chart,box,p,true);else if(chart.kind==='coverageLayers')drawCoverageLayers(ctx,chart,box,p,true);else if(chart.kind==='brandGrowth')drawBrandGrowth(ctx,chart,box,p,true);else if(chart.kind==='generationDualAxis')drawGenerationDualAxis(ctx,chart,box,p,true);else if(chart.kind==='dualBrandFlowMulti')drawDualBrandFlowMulti(ctx,chart,box,p,'上图为TOP30样本，下图为全市场份额 · 色带只表示同品牌变化');else if(chart.kind==='dualBrandFlow')drawDualBrandFlow(ctx,chart,box,p,'上下图统计范围不同 · 色带只表示同品牌变化');else if(chart.kind==='heatmap')drawResearchHeatmap(ctx,chart,box,p);else if(chart.kind==='scatter'||chart.kind==='bars'||chart.kind==='lifecycleQuadrant')drawHeadStaticPoster(ctx,p,{chart,chartNote:''},box);else drawBrandComposition(ctx,chart,box,p,'');
+  if(chart.kind==='brandContributionPair')drawBrandContributionPair(ctx,chart,box,p,true);else if(chart.kind==='dualBrandShareComparison')drawDualBrandShareComparison(ctx,chart,box,p);else if(chart.kind==='brandCompetitionHeatmap')drawBrandCompetitionHeatmap(ctx,chart,box,p,true);else if(chart.kind==='coverageLayers')drawCoverageLayers(ctx,chart,box,p,true);else if(chart.kind==='brandGrowth')drawBrandGrowth(ctx,chart,box,p,true);else if(chart.kind==='generationDualAxis')drawGenerationDualAxis(ctx,chart,box,p,true);else if(chart.kind==='dualBrandFlowMulti')drawDualBrandFlowMulti(ctx,chart,box,p,chart.expanded?'上图为扩展样本，下图为全市场份额 · 色带只表示同品牌变化':'上图为TOP30样本，下图为全市场份额 · 色带只表示同品牌变化');else if(chart.kind==='dualBrandFlow')drawDualBrandFlow(ctx,chart,box,p,'上下图统计范围不同 · 色带只表示同品牌变化');else if(chart.kind==='heatmap')drawResearchHeatmap(ctx,chart,box,p);else if(chart.kind==='scatter'||chart.kind==='bars'||chart.kind==='lifecycleQuadrant')drawHeadStaticPoster(ctx,p,{chart,chartNote:''},box);else drawBrandComposition(ctx,chart,box,p,'');
   host.append(canvas);
   // Canvas is not automatically repainted when web fonts finish loading.
   if(chart.kind==='generationDualAxis'&&document.fonts){

@@ -3,6 +3,7 @@ import { publishRanking } from './ranking-editor-database.mjs';
 import { githubCSVAction } from './github-csv-sync.mjs';
 import { recognizeRankingImage } from './ranking-ocr.mjs';
 import { generateWeiboDraft } from './weibo-draft.mjs';
+import { autofillModel } from './model-autofill.mjs';
 
 const DATA_QUERIES = new Map([
   ['/api/models', `
@@ -236,12 +237,13 @@ async function adminRoute(request, env, url) {
   const session = url.pathname === '/admin/api/session';
   const rankingOCR = url.pathname === '/admin/api/ranking-ocr';
   const weiboDraft = url.pathname === '/admin/api/weibo-draft';
+  const modelAutofill = url.pathname === '/admin/api/model-autofill';
   const sheet = url.pathname === '/admin/api/tracking' ? 'tracking'
     : url.pathname === '/admin/api/models' ? 'models'
     : url.pathname === '/admin/api/market-share' ? 'market-share'
     : url.pathname === '/admin/api/rankings' ? 'rankings' : null;
-  const allowed = rankingOCR || weiboDraft || sheet === 'rankings' ? ['POST'] : sheet ? ['GET', 'POST'] : ['GET'];
-  if (!page && !session && !sheet && !weiboDraft && !rankingOCR) return json({ error: 'not_found' }, 404);
+  const allowed = rankingOCR || weiboDraft || modelAutofill ? ['POST'] : sheet ? ['GET', 'POST'] : ['GET'];
+  if (!page && !session && !sheet && !weiboDraft && !rankingOCR && !modelAutofill) return json({ error: 'not_found' }, 404);
   if (!allowed.includes(request.method)) {
     return json({ error: 'method_not_allowed' }, 405, { Allow: allowed.join(', ') });
   }
@@ -252,6 +254,7 @@ async function adminRoute(request, env, url) {
   if (session) return json({ authenticated: true });
   if (rankingOCR) return recognizeRankingImage(request, env, url.origin, json);
   if (weiboDraft) return generateWeiboDraft(request, env, url.origin, json);
+  if (modelAutofill) return autofillModel(request, env, url.origin, json);
 
   const query = DATA_QUERIES.get('/api/' + sheet);
   try {

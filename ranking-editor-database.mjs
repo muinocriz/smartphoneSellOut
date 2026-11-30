@@ -5,6 +5,7 @@ import CsvUtils from './csv-utils.js';
 import { EditorError, readEditorSheet, saveEditorRelease } from './sales-editor-database.mjs';
 
 const { HEADER, col, parseCSV } = SalesSeries;
+const BrandUtils = globalThis.BrandUtils;
 const DATASET_FIELDS = [...HEADER.slice(0, col.rank), ...HEADER.slice(col.fit_k)];
 const ENTRY_FIELDS = ['dataset_id', ...HEADER.slice(col.rank, col.fit_k)];
 const DATASET_NUMBERS = new Set(['top_n', 'actual_count', 'calibration_count', 'accepted_count']);
@@ -60,7 +61,84 @@ export function rankingPatchStatements(db, datasets) {
   });
 }
 
+async function editRankingModels(db, readQuery, email, input) {
+  if (!Number.isSafeInteger(input.revision) || input.revision < 0 || !Array.isArray(input.edits)) {
+    throw new EditorError(400, '缺少有效的榜单版本或机型修改列表。');
+  }
+  const seen = new Set();
+  const normalizedEdits = input.edits.map((item, index) => {
+    const datasetId = item?.dataset_id;
+    const rank = item?.rank;
+    const model = typeof item?.model === 'string' ? item.model.trim() : '';
+    if (typeof datasetId !== 'string' || !datasetId || datasetId.includes('\0') ||
+        !Number.isSafeInteger(rank) || rank < 1 || !model || item.model.includes('\0')) {
+      throw new EditorError(400, '第 ' + (index + 1) + ' 条榜单机型修改无效。');
+    }
+    const key = datasetId + '\0' + rank;
+    if (seen.has(key)) throw new EditorError(400, '同一期榜单的同一排名重复提交。');
+    seen.add(key);
+    return { dataset_id: datasetId, rank, model };
+  });
+
+  const { revision, data } = await readEditorSheet(db, 'rankings', readQuery);
+  const conflict = () => new EditorError(409, '榜单历史已有更新。请重新读取并核对改动后再保存。');
+  if (!normalizedEdits.length) return { revision, added: 0, updated: 0, removed: 0, datasets: 0 };
+
+  const byDataset = new Map();
+  const byKey = new Map();
+  for (const record of data) {
+    const row = HEADER.map(field => String(record[field] ?? ''));
+    const id = row[col.dataset_id];
+    if (!byDataset.has(id)) byDataset.set(id, []);
+    byDataset.get(id).push(row);
+    byKey.set(id + '\0' + Number(row[col.rank]), row);
+  }
+
+  const touchedDatasets = new Set();
+  const changed = [];
+  for (const edit of normalizedEdits) {
+    const row = byKey.get(edit.dataset_id + '\0' + edit.rank);
+    if (!row) {
+      throw new EditorError(400, '待修改的榜单记录不存在：' + edit.dataset_id + ' / 第 ' + edit.rank + ' 名。');
+    }
+    const nextBrand = BrandUtils.classify(edit.model, row[col.brand_group]) || row[col.brand_group];
+    if (row[col.model] === edit.model && row[col.brand_group] === nextBrand) continue;
+    row[col.model] = edit.model;
+    row[col.brand_group] = nextBrand;
+    touchedDatasets.add(edit.dataset_id);
+    changed.push({ dataset_id: edit.dataset_id, rank: edit.rank, model: edit.model, brand_group: nextBrand });
+  }
+
+  for (const id of touchedDatasets) {
+    validateRanking(byDataset.get(id));
+  }
+
+  if (!changed.length) return { revision, added: 0, updated: 0, removed: 0, datasets: 0 };
+  if (input.revision !== revision) throw conflict();
+  if (input.action === 'review-models') {
+    return { revision, added: 0, updated: changed.length, removed: 0, datasets: touchedDatasets.size };
+  }
+
+  const savedAt = new Date().toISOString();
+  const updateEntry = db.prepare(
+    'UPDATE ranking_entries SET model = ?, brand_group = ? WHERE dataset_id = ? AND rank = ?'
+  );
+  const updateDataset = db.prepare(
+    'UPDATE ranking_datasets SET saved_at = ? WHERE dataset_id = ?'
+  );
+  const statements = [
+    ...changed.map(item => updateEntry.bind(item.model, item.brand_group, item.dataset_id, item.rank)),
+    ...Array.from(touchedDatasets, id => updateDataset.bind(savedAt, id))
+  ];
+  const counts = { added: 0, updated: changed.length, removed: 0 };
+  const saved = await saveEditorRelease(db, 'rankings', revision, email, counts, statements, conflict);
+  return { revision: saved.revision, ...counts, datasets: touchedDatasets.size };
+}
+
 export async function publishRanking(db, readQuery, email, input) {
+  if (input && ['review-models', 'save-models'].includes(input.action)) {
+    return editRankingModels(db, readQuery, email, input);
+  }
   if (!input || !['review', 'save'].includes(input.action) ||
       (input.action === 'save' && (!Number.isSafeInteger(input.revision) || input.revision < 0))) {
     throw new EditorError(400, '缺少有效的保存操作或核对版本。');

@@ -109,6 +109,13 @@ function seriesRows(key,grouped){
       if(j<count-1)row.cumulative={value:cumulative,op:'≈',estimated:true,lowerBound:lower};
     }
   }
+  for(let i=1;i<rows.length;i++){
+    const row=rows[i],prev=rows[i-1].cumulative,direct=row.direct;
+    if(row.cumulative||!prev||!direct)continue;
+    if((prev.estimated&&!prev.derivedFromWeekly)||!['=','≈'].includes(prev.op))continue;
+    if(!['=','≈'].includes(direct.op)||direct.value<0)continue;
+    row.cumulative={value:prev.value+direct.value,op:'≈',estimated:true,derivedFromWeekly:true};
+  }
   return rows;
 }
 function trendSlope(rows,left){

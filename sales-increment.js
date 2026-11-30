@@ -109,14 +109,47 @@ function seriesRows(key,grouped){
       if(j<count-1)row.cumulative={value:cumulative,op:'≈',estimated:true,lowerBound:lower};
     }
   }
+  const errorBand=byId('errorBand').value;
+  const errorRate=Number(byId('errorRate').value)/100;
+  let linearErr=0,sqErr=0;
   for(let i=1;i<rows.length;i++){
     const row=rows[i],prev=rows[i-1].cumulative,direct=row.direct;
-    if(row.cumulative||!prev||!direct)continue;
-    if((prev.estimated&&!prev.derivedFromWeekly)||!['=','≈'].includes(prev.op))continue;
-    if(!['=','≈'].includes(direct.op)||direct.value<0)continue;
-    row.cumulative={value:prev.value+direct.value,op:'≈',estimated:true,derivedFromWeekly:true};
+    if(row.cumulative||!prev||!direct){linearErr=0;sqErr=0;continue}
+    if((prev.estimated&&!prev.derivedFromWeekly)||!['=','≈'].includes(prev.op)){linearErr=0;sqErr=0;continue}
+    if(!['=','≈'].includes(direct.op)||direct.value<0){linearErr=0;sqErr=0;continue}
+    if(direct.op==='≈'){
+      const stepErr=errorRate*direct.value;
+      linearErr+=stepErr;
+      sqErr+=stepErr*stepErr;
+    }
+    const err=errorBand==='linear'?linearErr:errorBand==='sqrt'?Math.sqrt(sqErr):0;
+    const next={value:prev.value+direct.value,op:'≈',estimated:true,derivedFromWeekly:true};
+    if(err>0)next.error=err;
+    row.cumulative=next;
   }
   return rows;
+}
+function errorBandActive(){
+  return byId('metric').dataset.value==='cumulative'&&byId('gap').dataset.value!=='raw'&&byId('errorBand').value!=='off';
+}
+function errorBandNote(points){
+  if(!errorBandActive()||!points.some(p=>p?.error>0))return '';
+  const label=byId('errorBand').value==='linear'?'线性累加':'随机√n';
+  return '阴影为单周±'+byId('errorRate').value+'%'+label+'误差带';
+}
+function errorBandSpans(points,visible){
+  const spans=[];
+  let i=0;
+  while(i<points.length){
+    if(!visible(points[i])||!(points[i].error>0)){i++;continue}
+    const start=i;
+    while(i<points.length&&visible(points[i])&&points[i].error>0)i++;
+    const end=i-1;
+    const bandStart=start>0&&visible(points[start-1])?start-1:start;
+    const bandEnd=end+1<points.length&&visible(points[end+1])?end+1:end;
+    if(bandEnd>bandStart)spans.push([bandStart,bandEnd]);
+  }
+  return spans;
 }
 function trendSlope(rows,left){
   const increments=[];
@@ -376,6 +409,9 @@ function draw({resetRange=false}={}){
     el.append(mark,(w<=600&&Number.isFinite(lastVisible(s))?(ranked.indexOf(s)+1)+'. ':'')+legendText(s));el.onclick=()=>{focused=focused===s.key?null:s.key;draw()};legend.append(el);
   }
   byId('windowLabel').hidden=byId('gap').dataset.value!=='fit';
+  const allowErrorBand=metric==='cumulative'&&byId('gap').dataset.value!=='raw';
+  byId('errorBandLabel').hidden=!allowErrorBand;
+  byId('errorRateLabel').hidden=!allowErrorBand||byId('errorBand').value==='off';
 }
 function lastVisible(s){return s.points.filter(p=>p&&(!byId('log').checked||p.value>0)).at(-1)?.value??-Infinity}
 function legendValue(s){
@@ -417,7 +453,12 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
   svg.replaceChildren();delete svg.dataset.plot;svg.setAttribute('viewBox','0 0 '+width+' '+height);
   svg.setAttribute('font-family',bodyFont);svg.setAttribute('font-size',fontSize);svg.setAttribute('fill',ink);
   const log=byId('log').checked,visible=p=>p!=null&&(!log||p.value>0);
-  const nums=sets.flatMap(s=>s.points.filter(visible).map(p=>p.value));
+  const showBand=errorBandActive();
+  const nums=sets.flatMap(s=>s.points.filter(visible).flatMap(p=>{
+    if(!showBand||!(p.error>0))return [p.value];
+    const lo=p.value-p.error,hi=p.value+p.error;
+    return log?(lo>0?[lo,hi]:[p.value,hi]):[Math.max(0,lo),hi];
+  }));
   if(!nums.length){svgNode(svg,'text',{x:width/2,y:height/2,'text-anchor':'middle'},sets.length?'当前范围没有可显示的数据':'请选择对比机型');return}
   const axis=log?SalesChartLayout.logAxis(nums):SalesChartLayout.integerAxis(
     nums.reduce((a,b)=>Math.min(a,b),0),nums.reduce((a,b)=>Math.max(a,b),0)
@@ -442,6 +483,18 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
   });
   for(const s of sets){
     const group=svgNode(svg,'g',{opacity:interactive&&focused&&focused!==s.key?0.18:1});
+    if(showBand){
+      for(const [bandStart,bandEnd] of errorBandSpans(s.points,visible)){
+        const upper=[],lower=[];
+        for(let i=bandStart;i<=bandEnd;i++){
+          const p=s.points[i],err=p.error||0;
+          const hi=p.value+err,lo=Math.max(axis.low,p.value-err);
+          upper.push(x(i)+','+y(hi));
+          lower.unshift(x(i)+','+y(lo));
+        }
+        svgNode(group,'polygon',{points:upper.concat(lower).join(' '),fill:s.color,'fill-opacity':0.14,stroke:'none'});
+      }
+    }
     const end=s.points.findLastIndex(visible);
     if(end>=0){
       const rank=ranked.indexOf(s),text=mobile?(rank<0?'':String(rank+1)):nameOf(s.key);
@@ -600,7 +653,15 @@ screenChart.onpointermove=e=>{
   }
   if(x<left||x>right){byId('hoverReadout').textContent='';return}
   const idx=Math.round((x-left)/(right-left)*Math.max(0,n-1));
-  byId('hoverReadout').textContent=[current.rangeLabel(current.ticks[idx]),...current.sets.map(s=>nameOf(s.key)+' '+display(s.points[idx],SalesChartLayout.formatSales))].join(' · ');
+  const showBand=errorBandActive();
+  byId('hoverReadout').textContent=[current.rangeLabel(current.ticks[idx]),...current.sets.map(s=>{
+    const p=s.points[idx],text=display(p,SalesChartLayout.formatSales);
+    if(showBand&&p?.error>0){
+      const lo=SalesChartLayout.formatSales(Math.max(0,p.value-p.error)),hi=SalesChartLayout.formatSales(p.value+p.error);
+      return nameOf(s.key)+' '+text+'（'+lo+'~'+hi+'）';
+    }
+    return nameOf(s.key)+' '+text;
+  })].join(' · ');
 };
 screenChart.onpointerup=screenChart.onpointercancel=screenChart.onlostpointercapture=()=>{drag=null};
 screenChart.onpointerleave=()=>{byId('hoverReadout').textContent=''};
@@ -644,7 +705,7 @@ function loadExportChartLibrary(){
   return exportChartLibrary;
 }
 
-function mobileExportSeries(set,name,theme,style,showSymbol){
+function mobileExportSeries(set,name,theme,style,showSymbol,bandLow=null){
   const {points,color}=set;
   const isExact=point=>point?.op==='='&&!point.estimated;
   const observed=SalesChartLayout.observedLine({
@@ -658,6 +719,26 @@ function mobileExportSeries(set,name,theme,style,showSymbol){
   const hollowStyle={color:theme.pn,borderColor:color,borderWidth:hollowStroke};
   const dashedEdge=(left,right)=>Boolean(left&&right&&(!isExact(left)||!isExact(right)));
   const series=[observed];
+  if(bandLow!=null){
+    const spans=errorBandSpans(points,Boolean);
+    if(spans.length){
+      series.push({
+        name,type:'custom',silent:true,z:1,data:[0],
+        renderItem:(_,api)=>({
+          type:'group',
+          children:spans.map(([bandStart,bandEnd])=>{
+            const upper=[],lower=[];
+            for(let i=bandStart;i<=bandEnd;i++){
+              const p=points[i],err=p.error||0;
+              upper.push(api.coord([i,p.value+err]));
+              lower.unshift(api.coord([i,Math.max(bandLow,p.value-err)]));
+            }
+            return {type:'polygon',shape:{points:upper.concat(lower)},style:{fill:color,opacity:0.14}};
+          })
+        })
+      });
+    }
+  }
   // Keep dashed runs separate so unrelated or observed intervals aren't drawn twice.
   let start=-1;
   for(let i=1;i<=points.length;i++){
@@ -727,22 +808,32 @@ function exportMobileChart(echarts,chart,log,footerText,filename){
   const datas=sel.map(set=>set.points.map(point=>point?.value??null));
   layout.mobileRank(sel,datas,o);
   const style=layout.spec(o);
-  // Keep one base series per model at the front for label coordinate conversion.
-  const layers=sel.map(set=>mobileExportSeries(set,label(set),theme,style,sel.length<=12));
-  const series=layers.map(layer=>layer[0]).concat(layers.flatMap(layer=>layer.slice(1)));
   const metric=byId('metric').dataset.value==='cumulative'?'累计销量（万台）':'周环比增量（万台）';
   const points=sel.flatMap(set=>set.points);
+  const showBand=errorBandActive();
   const notes=[
     points.some(point=>point?.lowerBound)?'≈含里程碑估算':points.some(point=>point?.estimated)?'虚线/≈为估算':'',
     points.some(point=>point?.op==='≈'&&!point.estimated)?'≈含录入约数':'',
+    errorBandNote(points),
     points.some(point=>point?.op==='>=')?'↑为下限':'',
     points.some(point=>point?.op==='<')?'↓为上限':''
   ];
-  const values=datas.flat().filter(Number.isFinite);
+  const values=showBand
+    ? sel.flatMap(set=>set.points.filter(Boolean).flatMap(p=>{
+        if(!(p.error>0))return [p.value];
+        const lo=p.value-p.error,hi=p.value+p.error;
+        return log?(lo>0?[lo,hi]:[p.value,hi]):[Math.max(0,lo),hi];
+      }))
+    : datas.flat().filter(Number.isFinite);
+  let axis=null;
   if(log)o.logAxis=SalesChartLayout.logAxis(values);
+  else axis=SalesChartLayout.integerAxis(Math.min(0,...values),Math.max(0,...values));
+  const bandLow=showBand?(log?o.logAxis.low:axis.low):null;
+  // Keep one base series per model at the front for label coordinate conversion.
+  const layers=sel.map(set=>mobileExportSeries(set,label(set),theme,style,sel.length<=12,bandLow));
+  const series=layers.map(layer=>layer[0]).concat(layers.flatMap(layer=>layer.slice(1)));
   const opt=layout.chartOption(cats,series,o,log,metric);
   if(!log){
-    const axis=SalesChartLayout.integerAxis(Math.min(0,...values),Math.max(0,...values));
     Object.assign(opt.yAxis,{min:axis.low,max:axis.high,interval:axis.step});
   }
   layout.setExportTitle(opt,cats,sel,o,log,metric,notes);
@@ -790,7 +881,8 @@ async function renderChartBlob(mobile){
   ctx.fillStyle=themeColor('--paper');ctx.fillRect(0,0,width,height);
   ctx.fillStyle=themeColor('--ink');ctx.font='700 22px '+bodyFont;ctx.fillText('销量增量追踪',18,34);
   ctx.font=font;
-  const sub=byId('heading').textContent+' · 万台 · '+current.rangeLabel(current.ticks[0])+' 至 '+current.rangeLabel(current.ticks.at(-1));
+  const bandNote=errorBandNote(ranked.flatMap(s=>s.points));
+  const sub=byId('heading').textContent+' · 万台 · '+current.rangeLabel(current.ticks[0])+' 至 '+current.rangeLabel(current.ticks.at(-1))+(bandNote?' · '+bandNote:'');
   ctx.fillText(sub,18,61,width-36);
   const chartH=height-92-20*notes.length;
   const svg=document.createElementNS(svgNS,'svg');plot(svg,{...current,sets:ranked},width,chartH);
@@ -864,7 +956,7 @@ async function copyChart(mobile){
   status.textContent=mobile?'已复制手机版 PNG 到剪贴板':'已复制桌面版 PNG 到剪贴板';
   exportStatusTimer=setTimeout(()=>{status.textContent=''},3000);
 }
-for(const id of ['window','from','to','log','labels'])byId(id).onchange=()=>{
+for(const id of ['window','from','to','log','labels','errorBand','errorRate'])byId(id).onchange=()=>{
   if(id==='labels')labelPreferenceChanged=true;
   if(id==='to'&&byId('to').selectedIndex<byId('from').selectedIndex)byId('from').selectedIndex=byId('to').selectedIndex;
   draw();

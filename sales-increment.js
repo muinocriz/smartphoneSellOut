@@ -54,12 +54,17 @@ function assignColors(rows){const n=new Map();let other=0;
     const k=n.get(r.brand)||0;n.set(r.brand,k+1);const [dh,sa,li]=SHADE[k%SHADE.length];
     r.cl=hsl2hex(h+dh,sa,li);r.cd=hsl2hex(h+dh,sa,Math.min(74,li+14))})} // 深色背景下整体提亮
 const PAL=["#2f6fde","#e0592a","#1c9a6c","#b4489f","#d29a00","#0f9bb0","#7a5ae0","#c23b4e","#5d8a1f","#8a6a4a","#3b4fa0","#d06d9c"];
+function brandDotColor(brand,dark){
+  const h=BRAND_HUE[brand]??BRAND_HUE[brand.toLowerCase()];
+  if(h==null)return PAL[0];
+  return hsl2hex(h,80,dark?62:48);
+}
 
 
 const styles=new Map();
 let focused=null;
 function themeColor(variable){return getComputedStyle(document.documentElement).getPropertyValue(variable).trim()}
-window.addEventListener('site-theme-change',()=>{if(sourceText)draw()});
+window.addEventListener('site-theme-change',()=>{if(sourceText){choices();draw()}});
 
 const weekMs=7*IsoSalesWeek.DAY;
 function groupRecordsByKey(){
@@ -208,22 +213,206 @@ function presets(){
   return [{name:'近12周新机',keys:recentModelKeys()},{name:'本周里程碑',keys:weekly},{name:'跨期里程碑',keys:cross},...savedLists];
 }
 const incrementBrandKey=v=>['OSTA','星芒','OSTA星芒','星芒OSTA'].includes(String(v??'').normalize('NFKC').toUpperCase().replace(/\s+/g,''))?'OSTA':v;
+const brandDisplayName=brand=>brand==='OSTA'?'OSTA 星芒':brand;
+const CATEGORY_ORDER=['旗舰','折叠','中端','子系'];
+function categoryGroup(raw){
+  const text=String(raw??'').trim();
+  if(!text)return '';
+  for(const prefix of CATEGORY_ORDER)if(text.startsWith(prefix))return prefix;
+  return text;
+}
+function modelDateScore(key){
+  const parts=String(metadata[key]?.[3]??'').split(/[/.\-]/).map(Number);
+  if(parts.length<3||parts.some(n=>!Number.isFinite(n)))return -Infinity;
+  return parts[0]*10000+parts[1]*100+parts[2];
+}
+function renderCategoryFilters(){
+  const group=byId('choiceCategory');
+  const found=new Set();
+  for(const key of Object.keys(metadata)){
+    const cat=categoryGroup(metadata[key][2]);
+    if(cat)found.add(cat);
+  }
+  const ordered=[...CATEGORY_ORDER.filter(c=>found.has(c)),...[...found].filter(c=>!CATEGORY_ORDER.includes(c))];
+  group.replaceChildren();
+  group.dataset.value='';
+  if(!ordered.length){group.hidden=true;return}
+  group.hidden=false;
+  const label=document.createElement('span');
+  label.textContent='类别';
+  group.append(label);
+  for(const cat of ['', ...ordered]){
+    const button=document.createElement('button');
+    button.type='button';
+    button.dataset.value=cat;
+    button.textContent=cat||'全部';
+    button.setAttribute('aria-pressed',String(cat===''));
+    group.append(button);
+  }
+}
 function choiceKeys(){
   if(activeList===recentListIndex)return recentChoices;
   const brand=byId('brand').dataset.value;
   return Object.keys(metadata).filter(key=>!brand||incrementBrandKey(metadata[key][0])===brand);
 }
-function choices(){
-  const box=byId('choices');box.replaceChildren();
-  const keys=choiceKeys();
-  if(!keys.length&&activeList===recentListIndex)box.textContent='近12周暂无符合条件的新机';
-  for(const key of keys){
-    const label=document.createElement('label'),input=document.createElement('input');
-    input.type='checkbox';input.checked=selected.has(key);
-    input.onchange=()=>{if(input.checked)selected.add(key);else selected.delete(key);draw({resetRange:true});drawEditor()};
-    label.append(input,nameOf(key));box.append(label);
+function visibleChoiceKeys(){
+  const cat=byId('choiceCategory').dataset.value;
+  const query=byId('choiceSearch').value.trim().toLowerCase();
+  const base=choiceKeys();
+  const filtered=base.filter(key=>{
+    if(cat&&categoryGroup(metadata[key][2])!==cat)return false;
+    if(query&&!nameOf(key).toLowerCase().includes(query)&&!brandDisplayName(incrementBrandKey(metadata[key][0])).toLowerCase().includes(query))return false;
+    return true;
+  });
+  if(byId('choiceSort').value==='newest'){
+    const order=new Map(base.map((k,i)=>[k,i]));
+    filtered.sort((a,b)=>modelDateScore(b)-modelDateScore(a)||order.get(a)-order.get(b));
+  }
+  return filtered;
+}
+function renderSelectedSummary(){
+  const dark=document.documentElement.dataset.theme==='dark';
+  byId('selectedCount').textContent='已选 '+selected.size+' 款';
+  const chips=byId('selectedChips');
+  chips.replaceChildren();
+  if(!selected.size){
+    const hint=document.createElement('span');
+    hint.className='selected-count';
+    hint.textContent='勾选下方机型开始对比';
+    chips.append(hint);
+    return;
+  }
+  for(const key of selected){
+    if(!metadata[key])continue;
+    const chip=document.createElement('button');
+    chip.type='button';
+    chip.className='selected-chip';
+    chip.title='点击移除 '+nameOf(key);
+    const dot=document.createElement('span');
+    dot.className='choice-dot';
+    dot.style.background=styles.get(key)?.[dark?'cd':'cl']||brandDotColor(metadata[key][0],dark);
+    const text=document.createElement('span');
+    text.textContent=nameOf(key);
+    const remove=document.createElement('span');
+    remove.className='chip-remove';
+    remove.textContent='×';
+    chip.append(dot,text,remove);
+    chip.onclick=()=>{
+      if(activeEdit)return;
+      selected.delete(key);
+      choices();draw({resetRange:true});drawEditor();
+    };
+    chips.append(chip);
   }
 }
+function createChoiceItem(key,text){
+  const checked=selected.has(key);
+  const label=document.createElement('label');
+  label.className='choice-item'+(checked?' is-selected':'');
+  const input=document.createElement('input');
+  input.type='checkbox';
+  input.checked=checked;
+  input.onchange=()=>{
+    if(activeEdit){input.checked=selected.has(key);return}
+    if(input.checked)selected.add(key);else selected.delete(key);
+    choices();draw({resetRange:true});drawEditor();
+  };
+  label.append(input,text);
+  return label;
+}
+function choices(){
+  renderSelectedSummary();
+  const box=byId('choices');
+  const scrollTop=box.scrollTop;
+  box.replaceChildren();
+  const baseKeys=choiceKeys();
+  const keys=visibleChoiceKeys();
+  if(!baseKeys.length&&activeList===recentListIndex){
+    const empty=document.createElement('div');
+    empty.className='choices-empty';
+    empty.textContent='近12周暂无符合条件的新机';
+    box.append(empty);
+    return;
+  }
+  if(!keys.length){
+    const empty=document.createElement('div');
+    empty.className='choices-empty';
+    const note=document.createElement('span');
+    note.textContent='没有匹配的机型（当前筛选隐藏了 '+baseKeys.length+' 款）';
+    const reset=document.createElement('button');
+    reset.type='button';
+    reset.textContent='重置筛选';
+    reset.onclick=()=>{
+      byId('choiceSearch').value='';
+      selectFilter('choiceCategory','');
+      choices();
+    };
+    empty.append(note,reset);
+    box.append(empty);
+    return;
+  }
+  const activeBrand=byId('brand').dataset.value;
+  if(activeBrand){
+    const flat=document.createElement('div');
+    flat.className='choice-flat-list';
+    for(const key of keys)flat.append(createChoiceItem(key,metadata[key][1]));
+    box.append(flat);
+    box.scrollTop=scrollTop;
+    return;
+  }
+  const dark=document.documentElement.dataset.theme==='dark';
+  const brandOrder=[...byId('brand').querySelectorAll('button[data-value]')].map(b=>b.dataset.value).filter(Boolean);
+  const grouped=new Map(brandOrder.map(b=>[b,[]]));
+  for(const key of keys){
+    const b=incrementBrandKey(metadata[key][0]);
+    if(!grouped.has(b))grouped.set(b,[]);
+    grouped.get(b).push(key);
+  }
+  const list=document.createElement('div');
+  list.className='choice-brand-list';
+  for(const [brand,bKeys] of grouped){
+    if(!bKeys.length)continue;
+    const selCount=bKeys.filter(k=>selected.has(k)).length;
+    const allSelected=selCount===bKeys.length;
+    const row=document.createElement('div');
+    row.className='choice-brand-row';
+    const toggle=document.createElement('button');
+    toggle.type='button';
+    toggle.className='choice-brand-toggle';
+    toggle.title=(allSelected?'取消全选 ':'全选当前可见的 ')+brandDisplayName(brand)+' 机型';
+    const nameWrap=document.createElement('span');
+    nameWrap.className='choice-brand-name';
+    const dot=document.createElement('span');
+    dot.className='choice-dot';
+    dot.style.background=brandDotColor(brand,dark);
+    nameWrap.append(dot,brandDisplayName(brand));
+    const count=document.createElement('span');
+    count.className='choice-brand-count';
+    count.textContent=selCount+'/'+bKeys.length;
+    toggle.append(nameWrap,count);
+    toggle.onclick=()=>{
+      if(activeEdit)return;
+      for(const k of bKeys){if(allSelected)selected.delete(k);else selected.add(k)}
+      choices();draw({resetRange:true});drawEditor();
+    };
+    const items=document.createElement('div');
+    items.className='choice-brand-items';
+    for(const key of bKeys)items.append(createChoiceItem(key,metadata[key][1]));
+    row.append(toggle,items);
+    list.append(row);
+  }
+  box.append(list);
+  box.scrollTop=scrollTop;
+}
+byId('choiceCategory').onclick=event=>{
+  const button=event.target.closest('button[data-value]');
+  if(!button)return;
+  if(byId('choiceCategory').dataset.value===button.dataset.value)return;
+  selectFilter('choiceCategory',button.dataset.value);
+  choices();
+};
+byId('choiceSearch').oninput=()=>choices();
+byId('choiceSort').onchange=()=>choices();
 function applyKeys(keys,{resetRange=true}={}){
   if(activeEdit)return;
   if(keys.some(k=>metadata[k]&&byId('brand').dataset.value&&incrementBrandKey(metadata[k][0])!==byId('brand').dataset.value)){
@@ -296,7 +485,8 @@ function syncBrand(){
 }
 
 byId('all').onclick=()=>{
-  for(const key of choiceKeys())selected.add(key);
+  if(activeEdit)return;
+  for(const key of visibleChoiceKeys())selected.add(key);
   choices();draw({resetRange:true});drawEditor();
 };
 byId('brandTops').onclick=()=>{
@@ -1271,9 +1461,11 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   focused=null;
   for(const brand of ['',...brands]){
     const button=document.createElement('button');
-    button.type='button';button.dataset.value=brand;button.textContent=brand==='OSTA'?'OSTA 星芒':brand||'全部品牌';
+    button.type='button';button.dataset.value=brand;button.textContent=brand?brandDisplayName(brand):'全部品牌';
     byId('brand').append(button);
   }
+  byId('choiceSearch').value='';
+  renderCategoryFilters();
   selectFilter('brand','');
   selected.clear();
   recentChoices=recentModelKeys();

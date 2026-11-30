@@ -114,7 +114,13 @@ function seriesRows(key,grouped){
   let linearErr=0,sqErr=0;
   for(let i=1;i<rows.length;i++){
     const row=rows[i],prev=rows[i-1].cumulative,direct=row.direct;
-    if(row.cumulative||!prev||!direct){linearErr=0;sqErr=0;continue}
+    if(row.cumulative){
+      if(!row.weekly&&!row.cumulative.estimated&&['=','≈'].includes(row.cumulative.op)&&prev?.derivedFromWeekly&&row.cumulative.value>=prev.value){
+        row.weekly={value:row.cumulative.value-prev.value,op:'≈',estimated:true};
+      }
+      linearErr=0;sqErr=0;continue;
+    }
+    if(!prev||!direct){linearErr=0;sqErr=0;continue}
     if((prev.estimated&&!prev.derivedFromWeekly)||!['=','≈'].includes(prev.op)){linearErr=0;sqErr=0;continue}
     if(!['=','≈'].includes(direct.op)||direct.value<0){linearErr=0;sqErr=0;continue}
     if(direct.op==='≈'){

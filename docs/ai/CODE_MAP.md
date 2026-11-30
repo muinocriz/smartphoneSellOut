@@ -33,8 +33,8 @@
 | 销量数据处理模块 · 微博文本导入 | weibo-sales-parser.js、sales-data-editor.html、studio-assets.mjs | `WeiboSalesParser.parse` → `openWeiboSalesImport` / `buildSyncPlan` → `renderSyncPlan` / `saveWeiboReport`；后台专用入口，复用草稿合并及数据库保存 |
 | 销量数据处理模块 · 市场份额微博导入 | weibo-market-parser.js、sales-data-editor.html、market-share-data.js、studio-assets.mjs | `WeiboMarketParser.parse` → `marketImportIndex` / `weiboMarketParse` / `weiboMarketApply`；仅周报，复用市场份额校验和草稿保存 |
 | 销量数据处理模块 · 数据库整表录入 | sales-data-editor.html、cloudflare-worker.mjs、sales-editor-database.mjs | `reviewDatabase` → `adminRoute` / `verifyAdmin` → `readEditorSheet` / `editEditorSheet`；市场份额网格见 `renderMarketGrid`，写入校验复用 `parseMarketShareCSV`；发布记录见 `migrations/0002_sales_editor_releases.sql` 和 `migrations/0003_market_share_editor_releases.sql` |
-| 销量增量追踪模块 · 图表、横纵轴和 PNG | sales-increment.html、sales-increment.js | `loadSource` → `seriesRows` → `plot`；桌面 `exportChart`、手机 `exportMobileChart`、剪贴板 `copyChart` 与 PNG 下载共享 `renderChartBlob` 渲染链路，共享排版见上 |
+| 销量增量追踪模块 · 图表、横纵轴和 PNG | sales-increment.html、sales-increment.js | `loadSource` → `seriesRows`（含插值、周增量向后递推累计、交替断点反算与可选误差带 `errorBandSpans`）→ `plot`；桌面 `exportChart`、手机 `exportMobileChart`、剪贴板 `copyChart` 与 PNG 下载共享 `renderChartBlob` 渲染链路，共享排版见上；完整数据计算与展示口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
 | 销量增量追踪模块 · 品牌与机型列表 | sales-increment.js | `syncBrand` → `choiceKeys` / `applyKeys`；近12周新机按 `recentModelKeys` 生成 |
 | 销量增量追踪模块 · 选中机型批量编辑、草稿与长表 | sales-increment.js | `drawEditor` → `drawEditCell`；`saveEdit` / `openSpecialEdit`、`persistDraft`、`longCSV`；顶部导入及数据库更新查 `refreshDatabase` / `start` → `applySource` → `loadSource`；`pagehide` 仅保存自身视图状态 |
 
-专题算法细节按标题查 [热销机型与榜单研究模块架构](../MODULE3_ARCHITECTURE.md)，出图文案按专题查 [公众图卡规范](../PUBLIC_POSTER_COPY_GUIDE.md)。旧文档与现状的已知差异见 [状态](STATE.md)。
+专题算法细节按标题查 [热销机型与榜单研究模块架构](../MODULE3_ARCHITECTURE.md)，销量增量追踪模块计算与展示逻辑查 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md)，出图文案按专题查 [公众图卡规范](../PUBLIC_POSTER_COPY_GUIDE.md)。旧文档与现状的已知差异见 [状态](STATE.md)。

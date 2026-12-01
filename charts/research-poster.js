@@ -1,7 +1,7 @@
 (function (root) {
   'use strict';
   const namespace = root.SalesResearch;
-  const { drawDataCard, posterRule } = namespace.posterFrame;
+  const { posterRule } = namespace.posterFrame;
   const salesPosterLayout = namespace.posterLayout;
   const salesPosterChartLayout = namespace.posterChartLayout;
 
@@ -56,10 +56,8 @@
 
   function drawResearchPosterContent(ctx,L,p,s){
    if(!s)return;
-   const {cardX,cardWidth,bodyTop,bodyBottom,bodyHeight}=L;
-   drawDataCard(ctx,cardX,bodyTop,cardWidth,bodyHeight,p);
-   const inset=salesPosterLayout.POSTER_SPACE.md,left=cardX+inset,right=cardX+cardWidth-inset,start=bodyTop+inset,bottom=bodyBottom-inset;
-   drawResearchChartContent(ctx,p,s,{left,right,top:start,bottom,width:right-left,height:bottom-start});
+   const {left,right,width,bodyTop:top,bodyBottom:bottom,bodyHeight:height}=L;
+   drawResearchChartContent(ctx,p,s,{left,right,top,bottom,width,height});
   }
 
   function drawPosterRibbon(ctx,chart,box,p){

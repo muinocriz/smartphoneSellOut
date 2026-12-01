@@ -37,6 +37,7 @@ const PosterTypography=(()=>{
   }
   return out;
  };
+ const audits=new WeakMap();
  let profile=null,activeType='',activeRole='';
  function withProfile(config,type,draw){const old=[profile,activeType,activeRole];profile=config||{};activeType=type;activeRole='';try{return draw();}finally{[profile,activeType,activeRole]=old;}}
  function withRole(role,draw){const old=activeRole;activeRole=role;try{return draw();}finally{activeRole=old;}}
@@ -49,18 +50,18 @@ const PosterTypography=(()=>{
  function spacing(key,fallback){return current('spacing')[key]??fallback;}
  function readabilityMin(fallback){return activeRole==='axis'||activeRole==='legend'?size(activeRole,fallback):fallback;}
  function font(size,weight,base,role=activeRole){
-  const a=current(role),family=a.family==='sans'?CJK_FONT:a.family==='serif'?ImageFonts.serif:a.family==='mono'?NUM_FONT:base;
+  const a=current(role),family=a.family==='sans'?ImageFonts.sans:a.family==='serif'?ImageFonts.serif:a.family==='mono'?ImageFonts.mono:base;
   return (a.style==='italic'?'italic ':'')+(a.weight??weight)+' '+size+'px '+family;
  }
  function has(role){return Object.keys(current(role)).length>0;}
  function hasAny(){return !!(profile&&(Object.keys(profile.common||{}).length||Object.keys(profile[activeType]||{}).length));}
  function auditText(ctx,x,y,width,ascent,descent,align,role=activeRole){
   if(!role||!hasAny()||![x,y,width,ascent,descent].every(Number.isFinite)||width<=0)return;
-  const a=posterAudits.get(ctx);if(!a)return;
+  const a=audits.get(ctx);if(!a)return;
   const left=x-(align==='right'?width:align==='center'?width/2:0),b={l:left,r:left+width,t:y-ascent,b:y+descent,custom:has(role)};
-  if(b.custom&&(b.l<-2||b.r>(a.safeRight??Infinity)+2||b.t<-2||b.b>(a.safeBottom??Infinity)+2))auditIssue(ctx,'自定义排版文字可能超出安全区域，请检查预览');
+  if(b.custom&&(b.l<-2||b.r>(a.safeRight??Infinity)+2||b.t<-2||b.b>(a.safeBottom??Infinity)+2))a.warnings.add('自定义排版文字可能超出安全区域，请检查预览');
   const boxes=a.typographyBoxes??=[];
-  if(boxes.some(v=>(b.custom||v.custom)&&Math.min(b.r,v.r)-Math.max(b.l,v.l)>3&&Math.min(b.b,v.b)-Math.max(b.t,v.t)>3))auditIssue(ctx,'自定义排版可能造成文字重叠，请缩小字号或调整图幅');
+  if(boxes.some(v=>(b.custom||v.custom)&&Math.min(b.r,v.r)-Math.max(b.l,v.l)>3&&Math.min(b.b,v.b)-Math.max(b.t,v.t)>3))a.warnings.add('自定义排版可能造成文字重叠，请缩小字号或调整图幅');
   if(boxes.length<600)boxes.push(b);
  }
  function exportConfig(config){
@@ -120,5 +121,5 @@ const PosterTypography=(()=>{
   el('typoExport').onclick=()=>download(new Blob([JSON.stringify(exportConfig(getConfig()),null,2)],{type:'application/json;charset=utf-8'}),'module3-typography.json');
   sync();return sync;
  }
- return Object.freeze({clean,withProfile,withRole,size,spacing,readabilityMin,font,has,hasAny,auditText,exportConfig,mount});
+ return Object.freeze({clean,withProfile,withRole,size,spacing,readabilityMin,font,has,hasAny,audits,auditText,exportConfig,mount});
 })();

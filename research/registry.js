@@ -22,7 +22,8 @@
     supportsExpanded: expandedTopics.has(id),
     usesRawObservations: rawTopics.has(id),
     usesTopK: topKTopics.has(id),
-    crossMarket: marketTopics.has(id)
+    crossMarket: marketTopics.has(id),
+    rendersBeforeSampleControls: id==='tier'
   })])));
   const panels = Object.freeze(Object.fromEntries(Object.entries({
     researchGroupControls:['generation','structure'], researchTierControls:['tier'],
@@ -31,8 +32,19 @@
     researchPriceControls:['price'], researchPositionControls:['position'], researchChipControls:['chip'],
     researchAgeControls:['age'], researchCrossControls:['cross'], crossPriceWrap:['cross']
   }).map(([id, owners]) => [id,Object.freeze(owners)])));
+  function bind(handlers, renderAttributes) {
+    const renderers = Object.fromEntries(Object.keys(researchViews).map(id => [
+      id, capabilities[id].usesAttributes ? renderAttributes : handlers[id]
+    ]));
+    for(const [id, render] of Object.entries(renderers)){
+      if(typeof render!=='function')throw new Error('研究专题缺少渲染入口：'+id);
+    }
+    return (id,context) => renderers[id](context);
+  }
+
   namespace.registry = Object.freeze({
     capabilities,
+    bind,
     panels,
     views: researchViews,
     subtitles: researchSubtitles,

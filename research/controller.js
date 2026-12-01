@@ -26,6 +26,8 @@
   if (!namespace.researchUI) throw new Error('缺少研究输出模块 research/ui-common.js');
   if (!namespace.snapshot) throw new Error('缺少研究快照适配 research/snapshot.js');
   if (!namespace.lifecycle) throw new Error('缺少生命周期专题 research/topics/lifecycle-health.js');
+  if (!namespace.researchContext) throw new Error('缺少研究上下文 research/context.js');
+  const researchContext = namespace.researchContext.create(archiveBridge);
   const capabilities = id => namespace.registry.capabilities[id];
   const tracker = $('module3-tracker');
   const Series = root.SalesSeries;
@@ -474,7 +476,10 @@
   for(const n of [...modelNodes,productPanel,metricNode,axisNode,researchPanel,$('researchGroupControls'),$('researchTierControls'),$('researchTopControls'),$('researchBrandControls'),$('researchCoverageControls'),$('researchDualControls'),$('researchLifecycleControls'),$('researchTailControls'),$('researchPriceControls'),$('researchPositionControls'),$('researchChipControls'),$('researchAgeControls'),$('researchCrossControls')])if(n)n.dataset.researchDisplay=n.style.display||'';
   function setResearchView(key){
     const calendarChanged=isCrossMarket(researchView)!==isCrossMarket(key);
-    if (researchView!==key) result=namespace.researchUI.createResult(key);
+    if (researchView!==key) {
+      researchContext.advance();
+      result=namespace.researchUI.createResult(key);
+    }
     researchView=key;
     updateParamControls();
     for(const [id,b] of Object.entries(researchButtons))b.setAttribute('aria-pressed',String(id===key));
@@ -487,7 +492,7 @@
     syncMarketModelControls();
     $('researchTopCustom').hidden=$('researchTopMode').value!=='custom';
     if(archiveBridge.loaded&&!archiveBridge.masterLoading&&(calendarChanged||activeExpanded!==!!(wantsExpanded()&&trackedSales&&archiveBridge.masterCatalog))){refreshTracker();return;}
-    if(key==='model'){trackerOptions();renderTracker();}else {syncResearchEditors();renderResearch();}
+    if(key==='model'){trackerOptions();renderTopic(key);}else {syncResearchEditors();renderResearch();}
   }
   function topicSection(host,label,gridClass){
     const section=document.createElement('section'),heading=document.createElement('h4'),grid=document.createElement('div');
@@ -887,6 +892,41 @@
   }
   const tailSettings = () => namespace.longTail.readSettings($);
   function renderResearch(){try{renderResearchContent();if(researchView!=='model'&&(result.chart||result.table?.rows.length))result.status='ready';if(activeExpanded&&researchView!=='model'){const desc=$('researchDesc');desc.textContent=desc.textContent.replace(/有效榜单/g,'有效样本').replace(/每周入榜计一次/g,'每周按独立统计项计一次');if(capabilities(researchView)?.usesAttributes&&result.publication){result.publication.note=result.publication.note.replace(/仅原始榜单样本/g,'扩展样本');result.publication.metricLabel=result.publication.metricLabel.replace(/入榜统计项/g,'扩展统计项');}}}catch(err){result=namespace.researchUI.createResult(researchView,'error');$('researchExport').disabled=true;reportResearchError(err);throw err;}finally{syncResearchPNGButton();saveResearchPreferences();}}
+  function renderGroupedStudy({scope,weeks,c,notice}, topic) {
+    $('researchDesc').textContent=scope.expanded?(observedGroups(researchView)?'按属性汇总每周有效扩展样本，缺失整周留空；各统计项按当周实际覆盖范围去重。':'固定成员按覆盖范围完整匹配；可用合计替代同范围单机之和，不拆分交叉范围，缺少任一成员整组留空。组间不得共享覆盖成员。'):observedGroups(researchView)?'按属性汇总各周原始入榜样本，不使用覆盖率或插补；未入榜只表示对当周榜单的贡献为零，不表示真实销量为零；整周缺榜留空。':'仅统计固定机型样本，不代表完整系列；任何组员不满足当前覆盖率、区间或插补要求时，该周合计留空，不自动缩减组员。组间不允许重复机型。';
+    const groups=researchGroups(scope,c);
+    if(!groups.length){notice.textContent=researchView==='generation'&&$('researchGenerationPair').disabled?'当前条件下没有可分析的前代配对。':'请填写有效分组。';return;}
+    if(researchView==='generation'&&groups.length!==2){notice.textContent='代际替代分析需要恰好两个不重叠分组（旧代、新代）。';return;}
+    topic.render({ groups, weeks, notice },{
+      $, numberText, researchTable, researchPlot,
+      setChart: chart => { result.chart = chart; }
+    });
+  }
+  function renderLongTail({weeks,notice}) {
+    namespace.longTail.render(weeks,notice,{
+      $, col, catalog: archiveBridge.masterCatalog, canonicalName, matchesAttributes, numberText, researchTable,
+      setChart: chart => { result.chart = chart; }
+    });
+  }
+  function renderBoardFlow({scope,weeks,notice}) {
+    namespace.boardFlow.render(scope,weeks,notice,{
+      $, col, catalog: archiveBridge.masterCatalog, canonicalName, fixedTopWeeks, topKValue, trackerPalette, numberText, researchTable,
+      setChart: chart => { result.chart = chart; }
+    });
+
+  }
+  const renderTopic = namespace.registry.bind({
+    model: renderTracker,
+    tier: ({scope,c}) => renderTierComparison(scope,c),
+    lifecycle: ({scope}) => renderLifecycleStudy(scope),
+    coverage: ({scope}) => renderCoverageMarket(scope),
+    dual: ({scope}) => renderDualMarket(scope),
+    generation: input => renderGroupedStudy(input,namespace.generationReplacement),
+    structure: input => renderGroupedStudy(input,namespace.productStructure),
+    tail: renderLongTail,
+    flow: renderBoardFlow,
+    brand: ({scope,weeks}) => renderBoardBrand(scope,weeks)
+  }, ({scope,weeks}) => renderAttributeStudy(scope,weeks));
   function renderResearchContent(){
     if(researchView==='model')return;
     if(researchView==='position')visible($('positionAxisWrap'),$('positionView').value==='weighted');
@@ -898,44 +938,14 @@
     if(capabilities(researchView)?.usesAttributeFilters&&Product.priceFilterError(filters())){notice.textContent=Product.priceFilterError(filters());return;}
     const c=Object.fromEntries(trackerData.header.map((h,i)=>[h,i]));
     let weeks=scope.weeks;
-    if(researchView==='tier'){renderTierComparison(scope,c);return;}
+    if(capabilities(researchView).rendersBeforeSampleControls){renderTopic(researchView,{scope,weeks,c,notice});return;}
     if(scope.expanded&&!isCrossMarket(researchView)){weeks=weeks.map(w=>({...w,valid:w.salesMap.size>0,originalCount:w.count,comparisonStatus:w.salesMap.size?'有效扩展样本':'无有效扩展销量'}));$('researchTopInfo').textContent='扩展样本 · '+weeks.filter(w=>w.valid).length+' / '+weeks.length+' 周有有效销量';}
     else if(usesTopK(researchView)){
       const k=topKValue();$('researchTopCustom').hidden=$('researchTopMode').value!=='custom';
       if(Number.isNaN(k)){notice.textContent='请输入 1–10000 的整数 K。';$('researchTopInfo').textContent='';return;}
       weeks=fixedTopWeeks(weeks,k);$('researchTopInfo').textContent=(k===null?'原始全量':'固定 TOP'+k)+' · '+weeks.filter(w=>w.valid).length+' / '+weeks.length+' 周可比较';
     }
-    if(capabilities(researchView)?.usesAttributes){renderAttributeStudy(scope,weeks);return;}
-    if(researchView==='coverage'){renderCoverageMarket(scope);return;}
-    if(researchView==='dual'){renderDualMarket(scope);return;}
-    if(researchView==='lifecycle'){renderLifecycleStudy(scope);return;}
-    if(['generation','structure'].includes(researchView)){
-      $('researchDesc').textContent=scope.expanded?(observedGroups(researchView)?'按属性汇总每周有效扩展样本，缺失整周留空；各统计项按当周实际覆盖范围去重。':'固定成员按覆盖范围完整匹配；可用合计替代同范围单机之和，不拆分交叉范围，缺少任一成员整组留空。组间不得共享覆盖成员。'):observedGroups(researchView)?'按属性汇总各周原始入榜样本，不使用覆盖率或插补；未入榜只表示对当周榜单的贡献为零，不表示真实销量为零；整周缺榜留空。':'仅统计固定机型样本，不代表完整系列；任何组员不满足当前覆盖率、区间或插补要求时，该周合计留空，不自动缩减组员。组间不允许重复机型。';
-      const groups=researchGroups(scope,c);
-      if(!groups.length){notice.textContent=researchView==='generation'&&$('researchGenerationPair').disabled?'当前条件下没有可分析的前代配对。':'请填写有效分组。';return;}
-      if(researchView==='generation'&&groups.length!==2){notice.textContent='代际替代分析需要恰好两个不重叠分组（旧代、新代）。';return;}
-      const topic=researchView==='generation'?namespace.generationReplacement:namespace.productStructure;
-      topic.render({ groups, weeks, notice },{
-        $, numberText, researchTable, researchPlot,
-        setChart: chart => { result.chart = chart; }
-      });
-      return;
-    }
-    if(researchView==='tail'){
-      namespace.longTail.render(weeks,notice,{
-        $, col, catalog: archiveBridge.masterCatalog, canonicalName, matchesAttributes, numberText, researchTable,
-        setChart: chart => { result.chart = chart; }
-      });
-      return;
-    }
-    if(researchView==='flow'){
-      namespace.boardFlow.render(scope,weeks,notice,{
-        $, col, catalog: archiveBridge.masterCatalog, canonicalName, fixedTopWeeks, topKValue, trackerPalette, numberText, researchTable,
-        setChart: chart => { result.chart = chart; }
-      });
-      return;
-    }
-    if(researchView==='brand'){renderBoardBrand(scope,weeks);return;}
+    renderTopic(researchView,{scope,weeks,c,notice});
   }
 
   function syncResearchEditors(){
@@ -1010,7 +1020,7 @@
     finally{researchPNGBusy=false;researchPNG.textContent='导出当前图表 PNG';syncResearchPNGButton();}
   };
   function researchSnapshot(key,{direct=false}={}){
-    if(!Object.prototype.hasOwnProperty.call(researchViews,key)||archiveBridge.masterLoading||!archiveBridge.loaded)return null;
+    if(!Object.prototype.hasOwnProperty.call(researchViews,key)||!researchContext.ready)return null;
     if(!direct||key!==researchView)setResearchView(key);
     const scope=currentScope();if(!scope||!scope.weeks.length)return null;
     return namespace.snapshot.compose({
@@ -1024,10 +1034,14 @@
   async function sendResearchToStudio(key=researchView){
     if(researchSendBusy){notify('正在生成研究图卡，请勿重复点击。');return false;}
     if(archiveBridge.masterLoading||!archiveBridge.loaded){notify('历史销量或机型主数据尚在加载，请读取完成后再生成专题。');return false;}
+    const request = researchContext.mark();
     researchSendBusy=true;
     researchSend.disabled=true;researchSend.setAttribute('aria-busy','true');researchSend.textContent='正在生成图卡…';
     try{
-      if(['coverage','dual'].includes(key)&&!marketCache){await ensureMarketData();}
+      if(isCrossMarket(key)&&!marketCache){
+        await ensureMarketData();
+        if(!researchContext.isCurrent(request))return false;
+      }
       const s=researchSnapshot(key);
       if(!s){notify('当前专题没有可发布的研究结果；请检查区间、机型及分组。');return false;}
       if(!applyResearchTopicToStudio(s)){notify('当前专题无法导入图文工作台，请重新选择专题。');return false;}

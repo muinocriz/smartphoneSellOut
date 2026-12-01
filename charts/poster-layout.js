@@ -4,7 +4,7 @@
 
   // A per-render audit uses the actual sizes and plot dimensions used by the renderer.
   // It never alters the user's safety margins, chart data, or export resolution.
-  const posterAudits=new WeakMap();
+  const posterAudits=PosterTypography.audits;
   // Reference coordinates preserve export sizes: 1080 units = 360 logical design units.
   // 360 logical design units; preserve the existing 1080-coordinate rendering API.
   const POSTER_DESIGN=Object.freeze({baseWidth:360,referenceWidth:1080,spacing:Object.freeze({xs:4,sm:8,md:12,lg:16,xl:24,xxl:32}),type:Object.freeze({title:24,subtitle:14,body:13,label:13,value:12,stackValue:10,stackValueMin:8,rank:12,axis:12,axisTitle:13,legend:10,note:12,caption:8,min:12}),weight:Object.freeze({body:'500',stackValue:'400',axis:'400',axisTitle:'500',legend:'400',caption:'400'}),chart:Object.freeze({line:1.2,highlightLine:1.8,marker:1.7,markerStroke:.8,grid:.5,axisGap:4,xAxisGap:8,yAxisGap:4,axisLegendGap:8,maxWeekTicks:5,legendLine:15})});

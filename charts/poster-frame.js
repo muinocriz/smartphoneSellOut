@@ -4,25 +4,11 @@
   const salesPosterLayout = namespace.posterLayout;
 
   function drawPosterBackdrop(ctx,W,H,p){
-   const {card:{x,y,width:w,height:h,rx:r},dotStep:step,dotOpacity}=PosterThemes.geometry(W,H);
    ctx.save();
    const gradient=ctx.createLinearGradient(0,0,0,H);
    gradient.addColorStop(0,p.bgTop);gradient.addColorStop(1,p.bgBottom);
    ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
-   ctx.shadowColor='rgba(34,60,96,0.11)';
-   // Canvas 阴影参数不随坐标矩阵缩放，单独补偿像素倍率。
-   const pixelRatio=ctx.getTransform().a;
-   ctx.shadowBlur=21*pixelRatio;ctx.shadowOffsetY=7*pixelRatio;
-   salesPosterLayout.rounded(ctx,x,y,w,h,r,'#ffffff');
-   ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
-   ctx.strokeStyle=p.hair;ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.roundRect(x+.8,y+.8,w-1.6,h-1.6,r);ctx.stroke();
-   ctx.save();ctx.beginPath();ctx.roundRect(x,y,w,h,r);ctx.clip();
-   ctx.fillStyle=p.ink;ctx.globalAlpha=dotOpacity;
-   for(let gy=y+2;gy<y+h;gy+=step){
-    for(let gx=x+2;gx<x+w;gx+=step)ctx.fillRect(gx,gy,2,2);
-   }
-   ctx.restore();ctx.restore();
+   ctx.restore();
   }
 
   function drawDataCard(ctx,x,y,w,h,p,r=Math.round(1080*window.PosterThemes.layout.innerRadiusRatio)){

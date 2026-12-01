@@ -3,8 +3,6 @@ const salesPosterLayout = window.SalesResearch.posterLayout;
 const salesPosterChartLayout = window.SalesResearch.posterChartLayout;
 
 function posterHeading(...args){return window.SalesResearch.rankingPoster.posterHeading(...args);}
-// 与市场份额模块统一为浅灰蓝画布 + 白色圆角海报卡片。
-// Theme-colored exterior + white editorial content card.
 function drawPosterBackdrop(...args){return window.SalesResearch.posterFrame.drawPosterBackdrop(...args);}
 // Inner cards use the same white surface and themed border as the retired Market Share page.
 function drawDataCard(...args){return window.SalesResearch.posterFrame.drawDataCard(...args);}
@@ -34,8 +32,8 @@ function showPosterAudit(a){
 function posterRule(...args){return window.SalesResearch.posterFrame.posterRule(...args);}
 function getPosterLayout(ctx,W,H,type,o,right,bottom,copy=getPosterCopy(type,o)){
  const safeRight=W-Math.round(W*right),safeBottom=H-Math.round(H*bottom),S=salesPosterLayout.POSTER_SPACE,T=salesPosterLayout.MOBILE_POSTER_TYPE;
- const outer=PosterThemes.geometry(W,H).card;
- const left=outer.x+S.md,rightEdge=Math.min(outer.x+outer.width-S.md,safeRight-S.sm),width=rightEdge-left;
+ const inset=Math.round(W*PosterThemes.layout.outerInsetRatio)+S.md;
+ const left=inset,rightEdge=Math.min(W-inset,safeRight-S.sm),width=rightEdge-left;
  const cardX=left,cardRight=rightEdge;
  const footSize=salesPosterLayout.posterTypeSize('footer',salesPosterLayout.posterDp(salesPosterLayout.POSTER_DESIGN.type.caption));
  const disclaimer=String(copy.disclaimer??'').trim();
@@ -44,9 +42,9 @@ function getPosterLayout(ctx,W,H,type,o,right,bottom,copy=getPosterCopy(type,o))
  const brandNote=type==='brands'&&o.brands.length>0;
  const brandLines=brandNote?salesPosterLayout.posterRoleWrap(ctx,'footer',BRAND_FOOTER_NOTE,width,footSize,salesPosterLayout.POSTER_DESIGN.weight.caption):[];
  const footerBlock=salesPosterLayout.posterRoleBlock(ctx,'footer',[...brandLines,...footerLines],footSize,'400',0);
- const footerEnd=Math.min(outer.y+outer.height-S.md,safeBottom-S.sm);
+ const footerEnd=Math.min(H-inset,safeBottom-S.sm);
  const footerY=footerEnd-footerBlock.height-(footerBlock.height?S.xs:0);
- let cursor=outer.y+S.md;
+ let cursor=inset;
  const titleLines=salesPosterLayout.posterRoleWrap(ctx,'title',copy.title,width,T.title,'750'),subtitleLines=salesPosterLayout.posterRoleWrap(ctx,'subtitle',copy.subtitle,width,T.subtitle,'500');
  const tagLines=salesPosterLayout.posterRoleWrap(ctx,'tag',copy.tagLabel,width-S.md,T.note,'650');
  const titleBlock=salesPosterLayout.posterRoleBlock(ctx,'title',titleLines,T.title,'750',cursor);cursor+=titleBlock.height+(titleLines.length?S.sm:0);

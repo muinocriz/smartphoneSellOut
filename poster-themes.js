@@ -165,21 +165,11 @@
         }
       };
 
-  // Common visual geometry, relative to each poster's design width.
+  // Poster edge spacing and inner data card radius, relative to design width.
   const layout = Object.freeze({
     outerInsetRatio:0.0213,
-    mainRadiusRatio:0.029,
-    innerRadiusRatio:0.020,
-    dotStepRatio:0.027,
-    dotOpacity:0.038
+    innerRadiusRatio:0.020
   });
-  function geometry(W,H){
-    const inset=Math.round(W*layout.outerInsetRatio);
-    return {
-      card:{x:inset,y:inset,width:W-2*inset,height:H-2*inset,rx:Math.round(W*layout.mainRadiusRatio)},
-      dotStep:Math.round(W*layout.dotStepRatio),dotOpacity:layout.dotOpacity
-    };
-  }
   // Keep numeric-only eligibility format-specific; share the actual token splitting.
   const NUMERIC_TOKEN=/[+\-−]?\d+(?:[.,:/–-]\d+)*(?:[%％×]|pp)?/g;
   function numericTextRuns(value, numericPattern){
@@ -221,6 +211,6 @@
     })
   ));
   root.PosterThemes = Object.freeze({
-    palettes, estimatorPalettes, layout, geometry, numericTextRuns
+    palettes, estimatorPalettes, layout, numericTextRuns
   });
 })(typeof window !== 'undefined' ? window : globalThis);

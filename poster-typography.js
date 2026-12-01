@@ -10,6 +10,11 @@ const PosterTypography=(()=>{
   leader:{rank:['榜首标识',null,500],model:['榜首机型名称',13,500],sale:['榜首销量',null,500],metric:['指标名称',null,500],ratio:['领先倍数',null,500],difference:['领先销量',null,500],share:['集中度占比',null,500]},
   research:{axisTitle:['坐标轴 / 子图标题',13,500],axis:['轴刻度 / 周次',8,400],legend:['图例',8,400],chartLabel:['图内名称 / 分类标签',null,500],chartValue:['图内数据标签',null,500],stackLabel:['堆叠 / 流向分组名称',13,500],stackValue:['堆叠区块数值',8,400],tableHead:['表头',null,500],tableBody:['表格内容',null,500],chartNote:['图表说明',8,400]}
  };
+ const lineFields={
+  line:[1.2,.2,3],radius:[1.2,.3,4],stroke:[.4,0,2],
+  legend:[8,4,60],axis:[8,4,60],weight:[400,100,900]
+ };
+ const lineDefaults={...Object.fromEntries(Object.entries(lineFields).map(([key,[value]])=>[key,value])),shape:'mixed'};
  const spacingFields=Object.freeze({xAxisGap:{label:'横轴标签轴距',default:8,max:20},yAxisGap:{label:'纵轴标签轴距',default:4,max:16},axisLegendGap:{label:'横轴标签与图例间距',default:8,max:24}});
  const families={default:'原始中英数字混排',sans:'黑体 / 无衬线',serif:'宋体 / 衬线',mono:'等宽字体'};
  const validScope=k=>['top','versus','brands','leader'].includes(k)||/^research:[A-Za-z0-9_-]+$/.test(k);
@@ -21,6 +26,15 @@ const PosterTypography=(()=>{
   for(const [k,values] of Object.entries(raw||{})){
    if(k!=='common'&&!validScope(k)||!values||typeof values!=='object')continue;
    for(const [role,v] of Object.entries(values)){
+    if(k==='common'&&role==='lineStyle'&&v&&typeof v==='object'){
+     const style={};
+     for(const [key,[,min,max]] of Object.entries(lineFields)){
+      if(Number.isFinite(v[key]))style[key]=Math.max(min,Math.min(max,v[key]));
+     }
+     if(v.shape==='circle')style.shape=v.shape;
+     if(Object.keys(style).length)(out.common??={}).lineStyle=style;
+     continue;
+    }
     if(role==='spacing'&&k.startsWith('research:')&&v&&typeof v==='object'){
      const a={};for(const [key,d] of Object.entries(spacingFields))if(typeof v[key]==='number'&&Number.isFinite(v[key]))a[key]=Math.max(0,Math.min(d.max,v[key]));
      if(Object.keys(a).length)(out[k]??={}).spacing=a;
@@ -42,8 +56,9 @@ const PosterTypography=(()=>{
  function withProfile(config,type,draw){const old=[profile,activeType,activeRole];profile=config||{};activeType=type;activeRole='';try{return draw();}finally{[profile,activeType,activeRole]=old;}}
  function withRole(role,draw){const old=activeRole;activeRole=role;try{return draw();}finally{activeRole=old;}}
  function current(role=activeRole){return profile?.[scope(activeType,role)]?.[role]||{};}
+ function lineStyle(key){return profile?.common?.lineStyle?.[key]??lineDefaults[key];}
  function size(role,fallback){
-  const studioDefault=profile&&activeType.startsWith('research:')&&['axis','legend','stackValue'].includes(role)?groups.research[role][1]:null;
+  const studioDefault=profile&&activeType.startsWith('research:')&&['axis','legend','stackValue'].includes(role)?(role==='stackValue'?groups.research[role][1]:lineStyle(role)):null;
   const n=current(role).size??studioDefault;
   return n==null?fallback:n*3;
  }
@@ -51,7 +66,8 @@ const PosterTypography=(()=>{
  function readabilityMin(fallback){return activeRole==='axis'||activeRole==='legend'?size(activeRole,fallback):fallback;}
  function font(size,weight,base,role=activeRole){
   const a=current(role),family=a.family==='sans'?ImageFonts.sans:a.family==='serif'?ImageFonts.serif:a.family==='mono'?ImageFonts.mono:base;
-  return (a.style==='italic'?'italic ':'')+(a.weight??weight)+' '+size+'px '+family;
+  const defaultWeight=profile&&activeType.startsWith('research:')&&['axis','legend'].includes(role)?lineStyle('weight'):weight;
+  return (a.style==='italic'?'italic ':'')+(a.weight??defaultWeight)+' '+size+'px '+family;
  }
  function has(role){return Object.keys(current(role)).length>0;}
  function hasAny(){return !!(profile&&(Object.keys(profile.common||{}).length||Object.keys(profile[activeType]||{}).length));}
@@ -68,7 +84,7 @@ const PosterTypography=(()=>{
   const defaults=Object.fromEntries(Object.entries({common,...groups}).map(([scope,items])=>[scope,Object.fromEntries(Object.entries(items).map(([role,[label,size,weight]])=>[role,{label,size,weight,family:'default',style:'normal',bold:weight>=700}]))]));
   const overrides=clean(config);
   for(const values of Object.values(overrides))for(const v of Object.values(values))if(v.weight!=null)v.bold=v.weight>=700;
-  return {schema_version:1,reference_width:360,unit:'logical_px',defaults,spacing_defaults:Object.fromEntries(Object.entries(spacingFields).map(([k,v])=>[k,v.default])),font_families:families,defaults_note:'Reference defaults; null or geometry-dependent values inherit the original adaptive renderer. Weight determines bold.',override_policy:'missing_property_inherits_original_renderer; common_shared; each_template_or_research_topic_independent',overrides};
+  return {schema_version:1,reference_width:360,unit:'logical_px',defaults,line_style_defaults:lineDefaults,spacing_defaults:Object.fromEntries(Object.entries(spacingFields).map(([k,v])=>[k,v.default])),font_families:families,defaults_note:'Reference defaults; null or geometry-dependent values inherit the original adaptive renderer. Weight determines bold.',override_policy:'missing_property_inherits_original_renderer; common_shared; each_template_or_research_topic_independent',overrides};
  }
  function mount(host,getType,getConfig,setConfig,redraw,download,watermark){
   let selected='title',lastType='';
@@ -83,13 +99,17 @@ const PosterTypography=(()=>{
     el('typoElements').replaceChildren(...Object.entries(all).map(([key,v])=>{const o=document.createElement('option');o.value=key;o.textContent=(isCommon(key)?'公共 · ':'当前图卡 · ')+v[0];return o;}));
    }
    el('typoElements').value=selected;
-   const v=currentValue(),d=all[selected],wm=watermark(),defaultSize=selected==='watermark'?(wm.diagonalEnabled?wm.diagonalSize:wm.centerSize)/3:d[1];
-   const defaultWeight=d[2],value=v.size??defaultSize;
+   const v=currentValue(),d=all[selected],wm=watermark(),sharedLineText=['axis','legend'].includes(selected);
+   const lineStyle=getConfig()?.common?.lineStyle;
+   const defaultSize=selected==='watermark'?(wm.diagonalEnabled?wm.diagonalSize:wm.centerSize)/3:sharedLineText?(lineStyle?.[selected]??lineDefaults[selected]):d[1];
+   const defaultWeight=sharedLineText?(lineStyle?.weight??lineDefaults.weight):d[2],value=v.size??defaultSize;
    el('typoScope').textContent=(isCommon(selected)?'所有图卡共享':'仅当前图卡 / 研究专题')+'；参考默认字号：'+(defaultSize==null?'随布局自动':Number(defaultSize.toFixed(2))+' px')+'，参考默认字重：'+defaultWeight;
    el('typoSize').value=value==null?'':Number(value.toFixed(2));el('typoSize').placeholder='自动';el('typoSizeRange').value=value??12;
    el('typoFamily').value=v.family||'default';el('typoStyle').value=v.style||'normal';
    el('typoWeight').value=v.weight??defaultWeight;el('typoBold').checked=(v.weight??defaultWeight)>=700;
    el('typoWatermarkHint').hidden=selected!=='watermark';
+   el('typoLineStyle').hidden=!t.startsWith('research:');
+   for(const [key,value] of Object.entries(lineDefaults))el('typoLine-'+key).value=lineStyle?.[key]??value;
    el('typoChartSpacing').hidden=!t.startsWith('research:');
    for(const [key,d] of Object.entries(spacingFields)){const input=el('typoSpacing-'+key);input.value=getConfig()?.[t]?.spacing?.[key]??d.default;}
   }
@@ -107,6 +127,22 @@ const PosterTypography=(()=>{
   el('typoWeight').oninput=e=>{const n=Number(e.target.value);if(e.target.value!==''&&n>=100&&n<=900)patch({weight:n});};
   el('typoWeight').onchange=e=>patch({weight:e.target.value===''?null:Number(e.target.value)});
   el('typoBold').onchange=e=>patch({weight:e.target.checked?700:400});
+  function patchLineStyle(patch){
+   const config=clean(getConfig());
+   (config.common??={}).lineStyle=patch;
+   setConfig(clean(config));sync();redraw();
+  }
+  for(const [key,[,min,max]] of Object.entries(lineFields)){
+   const input=el('typoLine-'+key);
+   input.oninput=()=>{
+    const value=input.valueAsNumber;
+    if(Number.isFinite(value)&&value>=min&&value<=max)
+     patchLineStyle({...getConfig()?.common?.lineStyle,[key]:value});
+   };
+   input.onchange=sync;
+  }
+  el('typoLine-shape').onchange=e=>patchLineStyle({...getConfig()?.common?.lineStyle,shape:e.target.value});
+  el('typoLineReset').onclick=()=>patchLineStyle({});
   function patchSpacing(key,value){
    const c=clean(getConfig()),k=type();if(!k.startsWith('research:'))return;
    const v={...c[k]?.spacing,[key]:value};(c[k]??={}).spacing=v;setConfig(clean(c));sync();redraw();
@@ -121,5 +157,5 @@ const PosterTypography=(()=>{
   el('typoExport').onclick=()=>download(new Blob([JSON.stringify(exportConfig(getConfig()),null,2)],{type:'application/json;charset=utf-8'}),'module3-typography.json');
   sync();return sync;
  }
- return Object.freeze({clean,withProfile,withRole,size,spacing,readabilityMin,font,has,hasAny,audits,auditText,exportConfig,mount});
+ return Object.freeze({clean,withProfile,withRole,size,spacing,lineStyle,readabilityMin,font,has,hasAny,audits,auditText,exportConfig,mount});
 })();

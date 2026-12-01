@@ -420,6 +420,20 @@
     </div>
     <p id="typoWatermarkHint" class="copy-mini" hidden>水印需先启用；本处设置字号后优先于原水印字号，单项重置恢复原水印控件。</p>
     <p class="copy-mini">部分研究元素仅在相应图表类型出现；自动字号和字重会随布局变化。字号过大时可能出现空间不足或局部适配，请结合预览检查。实际字形及可用字重取决于系统字体。</p>
+    <div id="typoLineStyle" hidden style="margin-top:12px">
+      <h4>折线与数据点</h4>
+      <p class="copy-mini">所有研究折线共享。尺寸以 360 宽为基准。专题单独设置的图例和轴刻度排版优先。</p>
+      <div class="copy-two">
+        <div><label class="lbl" for="typoLine-line">折线线宽</label><input id="typoLine-line" class="field ui-field" type="number" min="0.2" max="3" step="0.1"></div>
+        <div><label class="lbl" for="typoLine-radius">数据点半径</label><input id="typoLine-radius" class="field ui-field" type="number" min="0.3" max="4" step="0.1"></div>
+        <div><label class="lbl" for="typoLine-stroke">点描边</label><input id="typoLine-stroke" class="field ui-field" type="number" min="0" max="2" step="0.1"></div>
+        <div><label class="lbl" for="typoLine-legend">图例默认字号</label><input id="typoLine-legend" class="field ui-field" type="number" min="4" max="60" step="0.5"></div>
+        <div><label class="lbl" for="typoLine-axis">轴刻度默认字号</label><input id="typoLine-axis" class="field ui-field" type="number" min="4" max="60" step="0.5"></div>
+        <div><label class="lbl" for="typoLine-weight">图例与轴刻度默认字重</label><input id="typoLine-weight" class="field ui-field" type="number" min="100" max="900" step="1"></div>
+        <div><label class="lbl" for="typoLine-shape">数据点形状</label><select id="typoLine-shape" class="field ui-field"><option value="mixed">混合点形</option><option value="circle">统一圆形</option></select></div>
+      </div>
+      <button id="typoLineReset" class="secondary" type="button">恢复折线默认</button>
+    </div>
     <div id="typoChartSpacing" hidden style="margin-top:12px">
       <h4>图表间距</h4>
       <p class="copy-mini">仅当前研究专题 · 实际字形与轴线净距（360px 逻辑宽度）。没有坐标轴或下方图例的图表不应用相应设置。</p>

@@ -59,7 +59,7 @@
    });
   }
 
-  async function exportResearchChartPNG(snapshot,{palette,watermark,width}){
+  async function exportResearchChartPNG(snapshot,{palette,watermark,width,typography}){
    const title=researchPosterTitleLimit(snapshot.key)===null?snapshot.title:publicResearchCopy(snapshot).title;
    await PosterExport.waitForFonts();
    let outputWidth=0,warnings=[];
@@ -77,7 +77,13 @@
     ctx.scale(scale,scale);ctx.fillStyle=p.panel||'#ffffff';ctx.fillRect(0,0,logicalW,logicalH);
     let yy=15;headings.forEach(h=>{yy+=h.size;if(h.size===T.caption)salesPosterLayout.posterCaption(ctx,h.v,padding,yy,p.sub,'left',geometry.width);else salesPosterLayout.posterFitText(ctx,h.v,padding,yy,h.size,h.weight==='700'?p.ink:p.sub,h.weight,'left',geometry.width);yy+=h.size*.3;});
      const box={left:padding,right:logicalW-padding,top:headerH,bottom:headerH+geometry.height,width:geometry.width,height:geometry.height};
-    salesPosterLayout.withPosterBody(ctx,()=>{if(snapshot.chart)drawResearchChartContent(ctx,p,{...snapshot,chartNote:''},box);
+    salesPosterLayout.withPosterBody(ctx,()=>{if(snapshot.chart){
+     const kind=snapshot.chart.kind;
+     const lineChart=!kind||['line','trackerBoth','trackerRank','boardFlow','generationDualAxis','coverageTrend','coverageLayers','brandGrowth'].includes(kind);
+     const draw=()=>drawResearchChartContent(ctx,p,{...snapshot,chartNote:''},box);
+     if(lineChart)PosterTypography.withProfile(typography,'research:'+snapshot.key,draw);
+     else draw();
+    }
     else if(snapshot.table)drawDirectResearchTable(ctx,p,snapshot.table,box);});
     notes.forEach((line,i)=>salesPosterLayout.posterCaption(ctx,line,padding,box.bottom+salesPosterLayout.POSTER_SPACE.sm+noteBlock.y+i*noteBlock.step,p.sub,'left',geometry.width));
     drawImageWatermark(ctx,logicalW,logicalH,0,0,watermark,{safeEnabled:false},p);

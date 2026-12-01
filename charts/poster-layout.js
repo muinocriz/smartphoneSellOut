@@ -7,10 +7,10 @@
   const posterAudits=PosterTypography.audits;
   // Reference coordinates preserve export sizes: 1080 units = 360 logical design units.
   // 360 logical design units; preserve the existing 1080-coordinate rendering API.
-  const POSTER_DESIGN=Object.freeze({baseWidth:360,referenceWidth:1080,spacing:Object.freeze({xs:4,sm:8,md:12,lg:16,xl:24,xxl:32}),type:Object.freeze({title:24,subtitle:14,body:13,label:13,value:12,stackValue:10,stackValueMin:8,rank:12,axis:12,axisTitle:13,legend:10,note:12,caption:8,min:12}),weight:Object.freeze({body:'500',stackValue:'400',axis:'400',axisTitle:'500',legend:'400',caption:'400'}),chart:Object.freeze({line:1.2,highlightLine:1.8,marker:1.2,markerStroke:.4,grid:.5,axisGap:4,xAxisGap:8,yAxisGap:4,axisLegendGap:8,maxWeekTicks:5,legendLine:15})});
+  const POSTER_DESIGN=Object.freeze({baseWidth:360,referenceWidth:1080,spacing:Object.freeze({xs:4,sm:8,md:12,lg:16,xl:24,xxl:32}),type:Object.freeze({title:24,subtitle:14,body:13,label:13,value:12,stackValue:10,stackValueMin:8,rank:12,axis:12,axisTitle:13,legend:10,note:12,caption:8,min:12}),weight:Object.freeze({body:'500',stackValue:'400',axis:'400',axisTitle:'500',legend:'400',caption:'400'}),chart:Object.freeze({highlightLine:1.8,grid:.5,axisGap:4,xAxisGap:8,yAxisGap:4,axisLegendGap:8,maxWeekTicks:5,legendLine:15})});
   const posterDp=v=>v*POSTER_DESIGN.referenceWidth/POSTER_DESIGN.baseWidth;
   const POSTER_SPACE=Object.freeze(Object.fromEntries(Object.entries(POSTER_DESIGN.spacing).map(([k,v])=>[k,posterDp(v)])));
-  const MOBILE_POSTER_TYPE=Object.freeze(Object.defineProperties({line:posterDp(POSTER_DESIGN.chart.line),marker:posterDp(POSTER_DESIGN.chart.marker)},Object.fromEntries(Object.entries(POSTER_DESIGN.type).map(([k,v])=>[k,{enumerable:true,get:()=>posterTypeSize(({caption:'chartNote',label:'chartLabel',value:'chartValue'})[k]||k,posterDp(v))}]))));
+  const MOBILE_POSTER_TYPE=Object.freeze(Object.defineProperties({get line(){return posterDp(PosterTypography.lineStyle('line'));},get marker(){return posterDp(PosterTypography.lineStyle('radius'));}},Object.fromEntries(Object.entries(POSTER_DESIGN.type).map(([k,v])=>[k,{enumerable:true,get:()=>posterTypeSize(({caption:'chartNote',label:'chartLabel',value:'chartValue'})[k]||k,posterDp(v))}]))));
   function posterBlock(ctx,lines,size,weight,top){
    let ascent=size*.85,descent=size*.15;
    ctx.save();
@@ -103,10 +103,13 @@
    }
 
   function canvasMarker(ctx,marker,x,y,r,color,estimated=false){
-    const {hollow,vertices}=markerGeometry(marker,x,y,r);
+    const mobile=mobilePosterActive(ctx);
+    const shape=mobile&&PosterTypography.lineStyle('shape')==='circle'
+      ? (markerGeometry(marker,x,y,r).hollow?'○':'●') : marker;
+    const {hollow,vertices}=markerGeometry(shape,x,y,r);
     ctx.save();ctx.beginPath();
     if(vertices){vertices.forEach(([a,b],i)=>i?ctx.lineTo(a,b):ctx.moveTo(a,b));ctx.closePath();}else ctx.arc(x,y,r,0,Math.PI*2);
-    ctx.fillStyle=estimated||hollow?'#ffffff':color;ctx.strokeStyle=color;ctx.lineWidth=mobilePosterActive(ctx)?posterDp(POSTER_DESIGN.chart.markerStroke):1.8;ctx.fill();ctx.stroke();ctx.restore();
+    ctx.fillStyle=estimated||hollow?'#ffffff':color;ctx.strokeStyle=color;const stroke=mobile?posterDp(PosterTypography.lineStyle('stroke')):1.8;ctx.fill();if(stroke>0){ctx.lineWidth=stroke;ctx.stroke();}ctx.restore();
    }
 
   namespace.posterLayout = Object.freeze({

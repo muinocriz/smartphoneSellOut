@@ -64,7 +64,7 @@
      ctx.restore();
     }
     points(chart,scale,p=>{if(p.previous){ctx.save();ctx.strokeStyle=p.color;ctx.lineWidth=researchPosterLayout.mobilePosterActive(ctx)?researchPosterLayout.MOBILE_POSTER_TYPE.line:4;ctx.setLineDash(p.previous.dashed?[11,8]:[]);ctx.beginPath();ctx.moveTo(p.previous.x,p.previous.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();}
-     researchPosterLayout.canvasMarker(ctx,p.marker,p.x,p.y,researchPosterLayout.mobilePosterActive(ctx)?researchPosterLayout.MOBILE_POSTER_TYPE.marker:(chart.periods.length>35?3.5:5),p.color,p.estimated);
+     researchPosterLayout.canvasMarker(ctx,p.marker,p.x,p.y,researchPosterLayout.mobilePosterActive(ctx)?researchPosterLayout.MOBILE_POSTER_TYPE.marker:5,p.color,p.estimated);
     });
     if(chart.alerts&&chart.lines[1])chart.alerts.forEach((level,i)=>{
      const v=chart.lines[1].values[i];
@@ -147,7 +147,7 @@
     if(i>0&&Number.isFinite(rate.values[i-1]))rule(x(i-1),yp(rate.values[i-1]),x(i),yp(v),rateColor,preview?2.8*f:researchPosterLayout.MOBILE_POSTER_TYPE.line,rate.imputed?.[i]||rate.imputed?.[i-1]?[7*f,5*f]:[]);
    });
    rate.values.forEach((v,i)=>{
-    if(Number.isFinite(v))researchPosterLayout.canvasMarker(ctx,'○',x(i),yp(v),Math.min(preview?4.4*f:researchPosterLayout.MOBILE_POSTER_TYPE.marker,slot*.23),rateColor,!!rate.imputed?.[i]);
+    if(Number.isFinite(v))researchPosterLayout.canvasMarker(ctx,'○',x(i),yp(v),preview?Math.min(4.4*f,slot*.23):researchPosterLayout.MOBILE_POSTER_TYPE.marker,rateColor,!!rate.imputed?.[i]);
    });
    if(!preview){researchPosterChartLayout.posterWeekTicks(ctx,periods,x,y1,left,right,p);return;}
    const tickCount=Math.max(2,Math.floor((x1-x0)/Math.max(76*f,axis.period*4.8))),stride=Math.max(1,Math.ceil((n-1)/(tickCount-1)));

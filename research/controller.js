@@ -1027,9 +1027,10 @@
     if(!snapshot){notify('当前专题没有可导出的有效图表或表格，请检查统计区间及筛选条件。');return;}
     // Capture the exact current result and export options before any asynchronous font loading.
     const palette=socialPalettes[socialState.theme],watermark={...watermarkState},width=PosterExport.widthOf($('posterExportWidth').value);
+    const typography=PosterTypography.clean(posterTypographyConfig);
     researchPNGBusy=true;syncResearchPNGButton();researchPNG.textContent='正在导出 PNG…';
     try{
-      const result=await exportResearchChartPNG(snapshot,{palette,watermark,width});
+      const result=await exportResearchChartPNG(snapshot,{palette,watermark,width,typography});
       const name=[snapshot.title,snapshot.displayMetric,snapshot.range].join('-').replace(/[\\/:*?"<>|\s]+/g,'_');
       PosterExport.downloadBlob(result.blob,name+'.png');
       notify((result.width<width?'图表 PNG 已生成（超长图按画布安全限制缩放至 '+result.width+'px）':'图表 PNG 已生成')+(result.warnings?.length?'；可读性提示：'+result.warnings.join('；') : ''));

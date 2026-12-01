@@ -7,6 +7,7 @@
 
 | 范围 | 已提交状态或已知问题 | 对应提交 / 核对点 |
 | --- | --- | --- |
+| 热销机型与榜单研究模块 · 生命周期专题拆分 | 专题导航与发布选择器共用注册信息，生命周期计算和控件渲染已拆到专题文件。待核对原榜与扩展样本的 W4/W8 快照。 | 随本次改动，`research/registry.js`、`research/topics/lifecycle-health.js` |
 | 热销机型与榜单研究模块 · 重构阶段 1 | 已迁移研究控制器并接入页面与发布清单。待维护者验收四个页签、故障隔离及 15 个专题的输出对照。 | `research/controller.js` / `archiveBridge`，随本次改动 |
 | 热销机型与榜单研究模块 · 重构阶段 0 | 已准备静态构建的子目录复制，锁定基线提交、输入校验值及兼容接口。待维护者采集 15 个专题的基线输出并验收构建、静态资源与访问路径。 | 基线 `21db80a`；`scripts/build-cloudflare.mjs`，`b754dc5`；[重构方案](../MODULE3_REFACTOR_PLAN.md#阶段-0-实施记录) |
 | 销量增量追踪模块与热销机型与榜单研究模块 · 开源出图字体 | 统一使用固定版本 Noto Sans SC、Noto Serif SC、IBM Plex Mono（精简为 400–700 字重），已校验并封装为带短哈希的 WOFF2 与 OFL 许可、字形清单一起随仓库提交（`image-fonts/`），构建直接复用并写入 `_headers` 不可变缓存；前端首屏预热小体积 IBM Plex Mono（约 160 KB），中文字体保持导出按需加载 + Cache Storage 本地持久化缓存（命中缓存时零流量预热），导出加载失败或字符不支持时阻止下载。待用户验收构建发布、桌面/手机 PNG、专题直出、图卡及 ZIP、衬线/等宽配置、二次访问缓存复用与异常字符。 | `35d6787`、`ce60379`、`a0969fe`；`875d1aa`，`ImageFonts.prepare` / `prepareImageFonts` |

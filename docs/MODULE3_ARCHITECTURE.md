@@ -4,7 +4,9 @@
 - `research/registry.js` 集中维护专题元数据和能力。15 个专题的主要渲染逻辑分布在 `research/topics/`。控制器仍统一协调控件、作用域和发布参数。跨市场区间计算位于 `research/shared/market-model.js`，版本 2 发布快照由 `research/snapshot.js` 序列化。
 - `charts/poster-layout.js` 负责画布排版、字体测量、标记与布局审计，`charts/poster-chart-layout.js` 负责坐标轴、图例与堆叠数值布局。两个脚本在研究图表之前加载。
 - research-charts.js：折线比例与点段数据共享，SVG 预览保留 tooltip，Canvas 导出；堆叠、流向、柱状及散点共用 Canvas 渲染。
-- sales-poster.js：海报几何、模板、水印、布局审计；sales-studio.js：发布操作及冻结快照。
+- `sales-poster.js` 保留海报入口和整体布局。具体榜单模板、研究模板和研究直出 PNG 位于 `charts/`。
+- `sales-studio.js` 管理工作台状态和界面入口。`studio/` 内的独立脚本负责图卡文案、微博草稿、冻结快照、导出和发布偏好，共用工作台提供的状态接口。
+- `product-research.js` 聚合属性统计和生命周期兼容接口。生命周期评级由 `research/shared/lifecycle-model.js` 提供。
 - studio-preferences.js：版本化本地配置；不存原始 CSV、身份凭证或研究数据快照。研究参数与分组自动保存，可清除；视觉偏好自动保存；发布方案显式保存/恢复，数据变化时不复用旧统计文案。
 - studio-assets.mjs：Cloudflare 静态资源发布清单。当前三个模块及已发布 CSV 公开访问；热销机型与榜单研究模块原始榜单历史、融合引擎与衍生生成物在 `/studio/` 下。长表和主数据另有公开根路径副本；`market-share.csv` 和 `market-share-data.js` 保留根路径及 `/studio/` 副本，供热销机型与榜单研究模块跨市场研究。
 - poster-export.js / poster-watermark.js / poster-themes.js：公共导出作业、分辨率、下载、水印与主题组件，热销机型与榜单研究模块保留原有 Canvas 业务渲染。

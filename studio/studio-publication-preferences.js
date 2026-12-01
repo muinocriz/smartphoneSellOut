@@ -34,10 +34,11 @@
   async function restorePublicationScheme(){
    const saved=StudioPref.read('publication');if(!saved.template){notify('没有已保存的发布方案');return;}
    if(publicationJob.busy)return;
+   window.SalesEstimateArchive?.advanceResearchIntent();
    if(namespace.studioContext.isResearchTemplate(saved.template)){
     const key=saved.template.slice(9);
     if(!Object.prototype.hasOwnProperty.call(publicResearchHeadings,key)){notify('已保存的研究专题不再提供，请选择现有专题并重新保存发布方案');return;}
-    if(!window.SalesEstimateArchive||!await window.SalesEstimateArchive.sendResearchToStudio(key)){notify('当前数据无法重建已保存的专题，请检查历史数据');return;}
+    if(!window.SalesEstimateArchive||!await window.SalesEstimateArchive.sendResearchToStudio(key))return;
    }else if(['top','versus','brands','leader'].includes(saved.template)){namespace.studioContext.leaveResearchStudio(saved.template);namespace.studioContext.updateSocial();}else return;
    setVisualPreferences(saved.visual);
    const same=publicationIdentity()===saved.signature;

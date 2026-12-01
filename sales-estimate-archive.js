@@ -179,9 +179,10 @@
   const moduleButtons=Object.fromEntries(Object.keys(modulePanes).map(id=>[id,$('module3-tab-'+id)]));
   const moduleTabKey='phoneSales.studioTab';
   const historyChoiceKey='phoneSales.studioHistoryChoice';
-  let activeModuleTab;
+  let activeModuleTab, research=null;
   function activateModuleTab(key){
     if(!Object.hasOwn(modulePanes,key))return;
+    if(activeModuleTab!==key)research?.advanceIntent();
     activeModuleTab=key;
     SalesSite.sessionWrite(moduleTabKey,key);
     for(const [id,pane] of Object.entries(modulePanes)){
@@ -206,7 +207,6 @@
   // Shared history presentation helpers must not depend on research initialization.
   function classifyBoardBrand(row){const m=masterCatalog?.resolve(row[col.model]);return window.BrandUtils.classify(m?.model_name||row[col.model],m?.brand_group||row[col.brand_group]);}
   function historyDisplayWan(value){return Number.isFinite(value)?value.toLocaleString('zh-CN',{minimumFractionDigits:1,maximumFractionDigits:1, style:'decimal'}):'待标定';}
-  let research = null;
   function reportConsumerError(area, err) {
     console.error('[Module 3] ' + area, err);
   }
@@ -250,6 +250,7 @@
 
   // Keep live archive data available across history imports and master-data refreshes.
   const archiveBridge = Object.freeze({
+    get activeModuleTab() { return activeModuleTab; },
     get history() { return history; },
     get loaded() { return loaded; },
     get masterCatalog() { return masterCatalog; },
@@ -358,7 +359,7 @@
         JSON.stringify(socialArchiveDataset.archiveRows) !== JSON.stringify(list)) setSocialArchiveDataset(studioDataset(list));
     if (scroll) { if(researchStudioActive()){leaveResearchStudio('top');updateSocial();} activateModuleTab('social'); $('socialStudio').scrollIntoView({behavior:'smooth',block:'start'}); }
   }
-  $('archiveSelect').onchange = () => { showHistoryRows(); bindSelectedHistory(); };
+  $('archiveSelect').onchange = () => { research?.advanceIntent(); showHistoryRows(); bindSelectedHistory(); };
   $('archiveUseStudio').onclick = () => bindSelectedHistory(true);
   $('archiveImport').onclick = () => $('archiveFile').click();
   $('archiveFile').onchange = async ev => {
@@ -410,7 +411,7 @@
     activateModuleTab(key);
     modulePanes[key].scrollIntoView({behavior:'smooth',block:'start'});
   }
-  window.SalesEstimateArchive = Object.freeze({buildRows,sendResearchToStudio,returnToStudioSource,updateControls,syncTrackingCalibrations,clearTrackingCalibrations,header:HEADER.slice()});
+  window.SalesEstimateArchive = Object.freeze({buildRows,sendResearchToStudio,advanceResearchIntent:()=>research?.advanceIntent(),returnToStudioSource,updateControls,syncTrackingCalibrations,clearTrackingCalibrations,header:HEADER.slice()});
   async function loadRepository(selectedId) {
     const read = beginHistoryRead();
     let message;

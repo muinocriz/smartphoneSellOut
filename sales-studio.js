@@ -113,6 +113,7 @@ function renderInsightSummary(o){if(!o.models.length)return '<p>尚无数据。<
 function studioExportLabel(o=socialData()){return researchStudioActive()?socialResearchSnapshot.range:o.d.label;}
 function markStudioTemplate(){document.querySelectorAll('.studio-controls [data-template]').forEach(b=>b.classList.toggle('active',b.dataset.template===socialState.template));}
 function leaveResearchStudio(next='top'){
+ window.SalesEstimateArchive?.advanceResearchIntent();
  if(researchStudioActive()&&savedResearchHeader){
   for(const k of researchContentFields){socialCopyState[k]=savedResearchHeader[k].value;socialCopyDirty[k]=savedResearchHeader[k].dirty;}
  }
@@ -205,7 +206,7 @@ function initSocial(){PosterWatermark.mount(()=>watermarkState,()=>updateSocial(
   else {delete viewport.dataset.phonePreview;viewport.style.removeProperty('--phone-preview-width');}
  };
  $('studioReturnSource').onclick=()=>window.SalesEstimateArchive?.returnToStudioSource();
- $('studioUseCurrent').onclick=()=>{if(researchStudioActive())leaveResearchStudio('top');setSocialArchiveDataset(null);};
+ $('studioUseCurrent').onclick=()=>{if(researchStudioActive())leaveResearchStudio('top');else window.SalesEstimateArchive?.advanceResearchIntent();setSocialArchiveDataset(null);};
  $('socialStudio').addEventListener('click',ev=>{const b=ev.target.closest('[data-template]');if(!b)return;if(isResearchTemplate(b.dataset.template)){window.SalesEstimateArchive?.sendResearchToStudio(b.dataset.template.slice(9));return;}leaveResearchStudio(b.dataset.template);updateSocial()});
  updatePosterExportOptions();
  $('posterRatio').onchange=ev=>{socialState.ratio=ev.target.value;updatePosterExportOptions();updateSocial()};

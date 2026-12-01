@@ -127,6 +127,23 @@
   for(const n of Object.values(productControls))n.onchange=onProductFilterChange;
   $('productFilterReset').onclick=()=>{for(const n of Object.values(productControls))n.value='';onProductFilterChange();};
   const researchControlIds=['trackerCoverage','trackerCoverageBase','trackerDataMode','trackerImputeRule','trackerMaxGap','trackerMissingBoard','trackerTrailing','trackerMode','trackerTrendView','researchTailAge','researchTailCount','researchTailWindow','researchTailRecent','researchTailStatus','researchTailWhisker','lifecycleHorizon','lifecycleView','lifecycleCurveMetric','lifecycleShowP0','lifecycleRatioEnabled','lifecycleRatioMinWeek','lifecycleRatioMaxWidth','lifecycleSW4','lifecycleSW8','lifecycleAW4','lifecycleAW8','lifecycleBW4','lifecycleBW8','lifecycleCW4','lifecycleCW8','dualView','dualBase','dualCompare','coverageView','coverageSkuEnabled','coverageMissingSku','coverageTrendEnabled','coverageTrendTolerance','brandView','brandMetric','brandCon','researchGroupField','researchGroupMode','researchGenerationLevel','trackerAxis','researchTailView','researchNewWeeks','priceCuts','priceView','priceMetric','priceBrandLevel','positionView','positionAxis','positionBrandLevel','positionHigh','chipDimension','chipView','chipMetric','chipLimit','ageView','ageMetric','ageBrandLevel','crossRow','crossColumn','crossMetric','crossRange','crossLimit','crossPriceCuts',...filterIds];
+  const intentControls=new Set([...researchControlIds,
+    'trackerScope','trackerStart','trackerEnd','trackerSampleMode','trackerFilter',
+    'researchGenerationPair','researchPairFocus','researchTopMode','researchTopK',
+    'brandBase','brandCompare'
+  ]);
+  const intentButtons='#trackerResetParams,#productFilterReset,#researchGroupPreset,#researchAddGroup,'+
+    '#researchPairPreset,#researchAddPair,#crossSwap,#priceResetCuts,#crossResetCuts,#lifecycleResetThresholds,#lifecycleSelectAll,#lifecycleClearAll';
+  function recordControlIntent(event){
+    if(intentControls.has(event.target.id)||event.target.matches('input,select')&&
+      event.target.closest('#researchPairEditor,#trackerModels,#lifecycleModelList,[data-research-group-input]')){
+      researchContext.advanceIntent();
+    }
+  }
+  for(const event of ['input','change'])tracker.addEventListener(event,recordControlIntent,true);
+  tracker.addEventListener('click',event=>{
+    if(event.target.closest(intentButtons))researchContext.advanceIntent();
+  },true);
   const safeEntries=value=>Array.isArray(value)?value.filter(v=>Array.isArray(v)&&v.length===2&&typeof v[0]==='string'):[];
   let catalog=[],activeScopeId='',restoringScope=false,activeExpanded=false,trackingLoading=false;
   let preferredSampleMode='original';
@@ -474,10 +491,10 @@
   const metricNode=$('trackerMode').parentElement,axisNode=$('trackerAxis').parentElement;
   function visible(node,show){if(!node)return;node.hidden=!show;node.style.display=show?(node.dataset.researchDisplay||''):'none';}
   for(const n of [...modelNodes,productPanel,metricNode,axisNode,researchPanel,$('researchGroupControls'),$('researchTierControls'),$('researchTopControls'),$('researchBrandControls'),$('researchCoverageControls'),$('researchDualControls'),$('researchLifecycleControls'),$('researchTailControls'),$('researchPriceControls'),$('researchPositionControls'),$('researchChipControls'),$('researchAgeControls'),$('researchCrossControls')])if(n)n.dataset.researchDisplay=n.style.display||'';
-  function setResearchView(key){
+  function setResearchView(key,{userIntent=true}={}){
     const calendarChanged=isCrossMarket(researchView)!==isCrossMarket(key);
     if (researchView!==key) {
-      researchContext.advance();
+      if(userIntent)researchContext.advanceIntent();
       result=namespace.researchUI.createResult(key);
     }
     researchView=key;
@@ -592,7 +609,7 @@
     return pairStates.get(scopeKey(scope.id));
   }
   function labeledControl(label,control){const wrap=document.createElement('label');wrap.className='lbl';wrap.textContent=label;wrap.append(control);return wrap;}
-  function smallButton(label,action){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=action;return b;}
+  function smallButton(label,action){const b=document.createElement('button');b.type='button';b.className='secondary';b.textContent=label;b.onclick=()=>{researchContext.advanceIntent();action();};return b;}
   function inputField(value,placeholder){const input=document.createElement('input');input.className='field ui-field';input.value=value;input.placeholder=placeholder;return input;}
   function editorCard(){const d=document.createElement('div');d.style.cssText='border:1px solid var(--ui-border,#dbe2ea);border-radius:10px;padding:12px;margin:8px 0';return d;}
   function renderGroupEditor(scope){
@@ -601,7 +618,7 @@
     if(observedGroups(researchView))return;
     groups.forEach((g,index)=>{
       const box=editorCard(),head=document.createElement('div'),name=inputField(g.name,'分组名称');
-      head.style.cssText='display:flex;gap:8px;align-items:center';name.setAttribute('aria-label','分组名称 '+(index+1));
+      head.style.cssText='display:flex;gap:8px;align-items:center';name.setAttribute('aria-label','分组名称 '+(index+1));name.dataset.researchGroupInput='';
       name.onchange=()=>{g.name=name.value.trim();renderResearch();};
       head.append(name,smallButton('删除',()=>{groups.splice(index,1);renderGroupEditor(scope);renderResearch();}));box.append(head);
       const chosen=document.createElement('div');chosen.style.cssText='display:flex;gap:6px;flex-wrap:wrap;margin:8px 0';
@@ -617,7 +634,7 @@
         const entries=[...known].filter(([k,name])=>matchesAttributes(k)&&matchesModel(k,name,q)).sort((a,b)=>a[1].localeCompare(b[1],'zh-CN'));
         for(const [k,display] of entries){
           const label=document.createElement('label'),cb=document.createElement('input');
-          cb.type='checkbox';cb.checked=g.keys.includes(k);
+          cb.type='checkbox';cb.checked=g.keys.includes(k);cb.dataset.researchGroupInput='';
           const other=groups.find(h=>h!==g&&h.keys.includes(k));
           cb.disabled=!cb.checked&&(!!other||!eligible.has(k));
           cb.onchange=()=>{if(cb.checked&&!groups.some(h=>h!==g&&h.keys.includes(k)))g.keys.push(k);else g.keys=g.keys.filter(v=>v!==k);renderGroupEditor(scope);renderResearch();};
@@ -1021,7 +1038,7 @@
   };
   function researchSnapshot(key,{direct=false}={}){
     if(!Object.prototype.hasOwnProperty.call(researchViews,key)||!researchContext.ready)return null;
-    if(!direct||key!==researchView)setResearchView(key);
+    if(!direct||key!==researchView)setResearchView(key,{userIntent:false});
     const scope=currentScope();if(!scope||!scope.weeks.length)return null;
     return namespace.snapshot.compose({
       key,direct,scope,p:readTrackerParams(),result,trackerPublicationChart,trackerPublicationRank,trackerView,
@@ -1030,32 +1047,39 @@
       $, researchViews, researchSubtitles, isRawResearch, lifeMode, lifeMetric, researchChartHasData, notify, usesTopK, topKValue, capabilities, tailSettings, activePairs, filters, observedGroups, attributeSettings, modelExportRows, sourceTotals, activeGroups, matchesAttributes, coverageCheckOptions, lifecycleSettings
     });
   }
-  let researchSendBusy=false;
+  let researchSendRequest=null;
   async function sendResearchToStudio(key=researchView){
-    if(researchSendBusy){notify('正在生成研究图卡，请勿重复点击。');return false;}
     if(archiveBridge.masterLoading||!archiveBridge.loaded){notify('历史销量或机型主数据尚在加载，请读取完成后再生成专题。');return false;}
-    const request = researchContext.mark();
-    researchSendBusy=true;
+    const request={intent:researchContext.advanceIntent(),tab:archiveBridge.activeModuleTab};
+    researchSendRequest=request;
     researchSend.disabled=true;researchSend.setAttribute('aria-busy','true');researchSend.textContent='正在生成图卡…';
     try{
       if(isCrossMarket(key)&&!marketCache){
         await ensureMarketData();
-        if(!researchContext.isCurrent(request))return false;
       }
+      if(!researchContext.isCurrent(request.intent))return false;
       const s=researchSnapshot(key);
       if(!s){notify('当前专题没有可发布的研究结果；请检查区间、机型及分组。');return false;}
       if(!applyResearchTopicToStudio(s)){notify('当前专题无法导入图文工作台，请重新选择专题。');return false;}
-      activateModuleTab('social');$('socialStudio').scrollIntoView({behavior:'smooth',block:'start'});return true;
+      if(request.tab!=='social'){
+        activateModuleTab('social');
+        $('socialStudio').scrollIntoView({behavior:'smooth',block:'start'});
+      }
+      return true;
     }catch(err){
+      if(!researchContext.isCurrent(request.intent))return false;
       reportConsumerError('专题图卡生成',err);
       const message='专题图卡生成失败：'+(err?.message||String(err));
       notify(message);
       const status=$('posterLayoutQuality');
       if(status){status.hidden=false;status.className='msg studio-layout-warning bad';status.textContent=message;}
-      for(const id of ['downloadCard','downloadVersions','downloadAllCards']){const button=$(id);if(button)button.disabled=true;}
+      for(const id of ['downloadCard','copyCardToClipboard','downloadVersions','downloadAllCards']){const button=$(id);if(button)button.disabled=true;}
       return false;
     }finally{
-      researchSendBusy=false;researchSend.disabled=false;researchSend.removeAttribute('aria-busy');researchSend.textContent='用当前专题生成图卡';
+      if(researchSendRequest===request){
+        researchSendRequest=null;researchSend.disabled=false;
+        researchSend.removeAttribute('aria-busy');researchSend.textContent='用当前专题生成图卡';
+      }
     }
   }
   const researchChooser=$('researchTemplateChooser');
@@ -1077,7 +1101,7 @@
     // Preserve current-version preferences at initial load; discard provisional state only after failure.
     if(masterError){for(const n of Object.values(productControls))n.value='';selectedByScope.clear();groupStates.clear();pairStates.clear();pairFocusStates.clear();trackerSelected.clear();}
   }
-  return {refreshTracker,sendResearchToStudio,resetIdentities};
+  return {refreshTracker,sendResearchToStudio,resetIdentities,advanceIntent:researchContext.advanceIntent};
   }
 
   namespace.controller = Object.freeze({ initResearch });

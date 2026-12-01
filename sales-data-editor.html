@@ -124,7 +124,7 @@ const {COLUMNS:LONG,META_COLUMNS:META,METRICS,numberText}=SalesLongData;
 const classes={'<':'lt','>=':'ge','≈':'ap'}, signs={'<':'<','>=':'≥','≈':'≈','=':''};
 let state={rows:[],weeks:[],ready:false},dirty=false,serial=0,activeCell=null,metric="cumulative";
 // Imported source baselines are independent of the existing "not yet exported" flags.
-let sourceSales=null,sourceMaster=null;
+let sourceSales=null,sourceMaster=null,snapshotRestoreVersion=0;
 const adminEditor = document.documentElement.dataset.salesAdmin === 'true';
 const draftReads = {
  tracking:{operationId:0, draftRevision:0, phase:'idle'},
@@ -355,7 +355,7 @@ function createMasterId(brand,name){
  if(!n)return '';const base=b+'-'+n,used=new Set(master.rows.map(m=>m.model_id));let id=base,i=2;while(used.has(id))id=base+'-'+i++;return id;
 }
 let masterAutofillSeq=0,masterAutofillBusy=false;
-function openMaster(i,r=null){if(!master)return;masterEdit=i;masterAutofillSeq++;masterAutofillBusy=false;const m=i>=0?master.rows[i]:{},series=/系列$/.test(r?.model||'');const draft=i>=0?m:r?{brand:brandNorm(r.brand)==='OSTA'?'OSTA':({'苹果':'Apple'}[r.brand]||r.brand),...(brandNorm(r.brand)==='OSTA'?{brand_group:'华为'}:{}),model_name:series?'':r.brand+' '+r.model,series:series?r.model.replace(/系列$/,''):'',tracking_group:series?r.model:'',sale_start_date:r.date}:{};const fields=$('masterFields');fields.replaceChildren(...master.head.map(k=>{const box=node('div',undefined,'field'),lab=node('label',MASTER_LABELS[k]||k),input=node('input');input.name=k;input.id='master-field-'+k;lab.htmlFor=input.id;input.placeholder=MASTER_HINTS[k]||'';input.value=draft[k]||'';if(k==='model_id')input.readOnly=true;input.addEventListener('input',()=>input.classList.remove('is-autofilled'));const choices=k==='predecessor_id'?master.rows.filter((_,j)=>j!==i).map(x=>[x.model_id,x.model_name]):['brand','brand_group','series','tracking_group','variant','form_factor','chip_vendor','chip_model'].includes(k)?[...new Set([...master.rows.map(x=>x[k]).filter(Boolean),...(k==='brand'?['OSTA']:k==='brand_group'?['华为']:[])])].sort().map(x=>[x,k==='brand'&&brandNorm(x)==='OSTA'?'OSTA 星芒':k==='brand_group'&&x==='华为'?'华为系':x]):[];if(choices.length){const list=node('datalist');list.id='master-options-'+k;for(const [v,t] of choices){const opt=node('option');opt.value=v;opt.label=t;list.append(opt);}input.setAttribute('list',list.id);box.append(lab,input,list);}else box.append(lab,input);return box;}));const field=k=>fields.querySelector('[name="'+k+'"]');if(i<0){const sync=()=>{field('model_id').value=createMasterId(field('brand').value,field('model_name').value);};field('brand').addEventListener('input',sync);field('model_name').addEventListener('input',sync);sync();}$('masterAutofill').hidden=!adminEditor;$('masterAutofill').disabled=false;$('masterAutofill').textContent='DeepSeek 一键填入';$('masterAutofillStatus').textContent='';$('masterError').textContent='';$('masterDialog').showModal();}
+function openMaster(i,r=null){if(!master)return;draftReads.models.draftRevision++;masterEdit=i;masterAutofillSeq++;masterAutofillBusy=false;const m=i>=0?master.rows[i]:{},series=/系列$/.test(r?.model||'');const draft=i>=0?m:r?{brand:brandNorm(r.brand)==='OSTA'?'OSTA':({'苹果':'Apple'}[r.brand]||r.brand),...(brandNorm(r.brand)==='OSTA'?{brand_group:'华为'}:{}),model_name:series?'':r.brand+' '+r.model,series:series?r.model.replace(/系列$/,''):'',tracking_group:series?r.model:'',sale_start_date:r.date}:{};const fields=$('masterFields');fields.replaceChildren(...master.head.map(k=>{const box=node('div',undefined,'field'),lab=node('label',MASTER_LABELS[k]||k),input=node('input');input.name=k;input.id='master-field-'+k;lab.htmlFor=input.id;input.placeholder=MASTER_HINTS[k]||'';input.value=draft[k]||'';if(k==='model_id')input.readOnly=true;input.addEventListener('input',()=>input.classList.remove('is-autofilled'));const choices=k==='predecessor_id'?master.rows.filter((_,j)=>j!==i).map(x=>[x.model_id,x.model_name]):['brand','brand_group','series','tracking_group','variant','form_factor','chip_vendor','chip_model'].includes(k)?[...new Set([...master.rows.map(x=>x[k]).filter(Boolean),...(k==='brand'?['OSTA']:k==='brand_group'?['华为']:[])])].sort().map(x=>[x,k==='brand'&&brandNorm(x)==='OSTA'?'OSTA 星芒':k==='brand_group'&&x==='华为'?'华为系':x]):[];if(choices.length){const list=node('datalist');list.id='master-options-'+k;for(const [v,t] of choices){const opt=node('option');opt.value=v;opt.label=t;list.append(opt);}input.setAttribute('list',list.id);box.append(lab,input,list);}else box.append(lab,input);return box;}));const field=k=>fields.querySelector('[name="'+k+'"]');if(i<0){const sync=()=>{field('model_id').value=createMasterId(field('brand').value,field('model_name').value);};field('brand').addEventListener('input',sync);field('model_name').addEventListener('input',sync);sync();}$('masterAutofill').hidden=!adminEditor;$('masterAutofill').disabled=false;$('masterAutofill').textContent='DeepSeek 一键填入';$('masterAutofillStatus').textContent='';$('masterError').textContent='';$('masterDialog').showModal();}
 $('masterAutofill').onclick=async()=>{
  if(!adminEditor||masterAutofillBusy)return;
  const fields=$('masterFields'),field=k=>fields.querySelector('[name="'+k+'"]');
@@ -432,7 +432,7 @@ function snapshot(){return JSON.stringify({state:{...state,rows:state.rows.map(r
 function updateHistory(){ $('undoBtn').disabled=!undoStack.length; $('redoBtn').disabled=!redoStack.length; }
 function persistDraft(snap){updateExportStyles();if(restoring||!$('autoDraft').checked)return false;try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,snapshot:snap??snapshot(),metric,dirty,masterDirty,...(adminEditor?{databaseRevision}:{}),savedAt:new Date().toISOString()}));$('draftStatus').textContent='草稿已保存 '+new Date().toLocaleTimeString();return true;}catch(e){$('draftStatus').textContent='无法保存本地草稿（浏览器限制或容量不足），请导出 CSV。';}}
 function captureChange(){if(restoring)return;const next=snapshot();if(lastSnapshot!==null&&next!==lastSnapshot){undoStack.push(lastSnapshot);if(undoStack.length>40)undoStack.shift();redoStack=[];}lastSnapshot=next;updateHistory();persistDraft(next);}
-function restoreSnapshot(raw,mode=metric){const data=JSON.parse(raw);if(!data.state||!Array.isArray(data.state.rows)||!Array.isArray(data.state.weeks))throw Error('草稿格式无效');const restoredRows=data.state.rows.map(r=>({...r,values:new Map(r.values),weekly:new Map(r.weekly)}));restoring=true;try{draftReads.tracking.draftRevision++;draftReads.models.draftRevision++;state={...data.state,rows:restoredRows};delete state.removed;master=data.master;marketRows=Array.isArray(data.marketRows)?data.marketRows:null;sourceMarket=data.sourceMarket??null;rankingDraftEdits=data.rankingDraftEdits&&typeof data.rankingDraftEdits==='object'&&!Array.isArray(data.rankingDraftEdits)?{...data.rankingDraftEdits}:{};serial=data.serial;sourceSales=typeof data.sourceSales==='string'?data.sourceSales:null;sourceMaster=typeof data.sourceMaster==='string'?data.sourceMaster:null;metric=mode==='weekly'?'weekly':'cumulative';activeCell=null;dirty=true;masterDirty=!!master;$('search').value='';updateMode();renderGrid();renderMaster();if(adminEditor){renderMarketGrid();renderRankingGrid();}updateSummary();runChecks();lastSnapshot=snapshot();}finally{restoring=false;}updateHistory();updateExportStyles();}
+function restoreSnapshot(raw,mode=metric){const data=JSON.parse(raw);if(!data.state||!Array.isArray(data.state.rows)||!Array.isArray(data.state.weeks))throw Error('草稿格式无效');const restoredRows=data.state.rows.map(r=>({...r,values:new Map(r.values),weekly:new Map(r.weekly)}));restoring=true;try{snapshotRestoreVersion++;draftReads.tracking.draftRevision++;draftReads.models.draftRevision++;state={...data.state,rows:restoredRows};delete state.removed;master=data.master;marketRows=Array.isArray(data.marketRows)?data.marketRows:null;sourceMarket=data.sourceMarket??null;rankingDraftEdits=data.rankingDraftEdits&&typeof data.rankingDraftEdits==='object'&&!Array.isArray(data.rankingDraftEdits)?{...data.rankingDraftEdits}:{};serial=data.serial;sourceSales=typeof data.sourceSales==='string'?data.sourceSales:null;sourceMaster=typeof data.sourceMaster==='string'?data.sourceMaster:null;metric=mode==='weekly'?'weekly':'cumulative';activeCell=null;dirty=true;masterDirty=!!master;$('search').value='';updateMode();renderGrid();renderMaster();if(adminEditor){renderMarketGrid();renderRankingGrid();}updateSummary();runChecks();lastSnapshot=snapshot();}finally{restoring=false;}updateHistory();updateExportStyles();}
 function travelHistory(back){try{flush();captureChange();const from=back?undoStack:redoStack,to=back?redoStack:undoStack;if(!from.length)return;const old=from.pop();to.push(snapshot());restoreSnapshot(old);persistDraft();status(back?'已撤销上一次修改。':'已重做上一次修改。');}catch(e){status(e.message,true);}}
 $('undoBtn').onclick=()=>travelHistory(true);$('redoBtn').onclick=()=>travelHistory(false);
 $('autoDraft').onchange=()=>{if($('autoDraft').checked)persistDraft();else $('draftStatus').textContent='自动保存已关闭；原有草稿仍保留。';};
@@ -479,6 +479,7 @@ function renderDatabaseMaster(body,list){
    const input=node('input',undefined,'cell');
    input.value=m[field]??'';
    input.setAttribute('aria-label',m.model_name+' · '+(MASTER_LABELS[field]||field));
+   input.addEventListener('input',()=>{draftReads.models.draftRevision++;});
    input.addEventListener('change',()=>{
     if(editMasterCells([[m,field,input.value.trim()]])){
      input.value=m[field];
@@ -606,13 +607,13 @@ function readMarketRows(data){
 async function loadMarketShares(initial=false){
  const button=$('projectMarket');
  if(button.disabled)return;
- const current=marketContent();
+ const current=marketContent(),restored=snapshotRestoreVersion;
  if(!initial&&current!==sourceMarket&&!confirm('重新读取会替换市场份额草稿。继续吗？'))return;
  button.disabled=true;
  updateExportStyles();
  try{
   const data=await readDatabase('market-share',MARKET_COLUMNS);
-  if(current!==marketContent())throw Error('读取期间草稿有新改动，已保留草稿。');
+  if(restored!==snapshotRestoreVersion||current!==marketContent())throw Error('读取期间草稿有新改动，已保留草稿。');
   databaseRevision['market-share']=data.revision;
   readMarketRows(data);
   if(initial)lastSnapshot=snapshot();
@@ -936,9 +937,9 @@ async function loadRankings(initial=false){
  button.disabled=true;
  updateExportStyles();
  try{
-  const before=JSON.stringify(rankingDraftEdits);
+  const before=JSON.stringify(rankingDraftEdits),restored=snapshotRestoreVersion;
   const data=await readDatabase('rankings',RANKING_COLUMNS);
-  if(before!==JSON.stringify(rankingDraftEdits))throw Error('读取期间草稿有新改动，已保留草稿。');
+  if(restored!==snapshotRestoreVersion||before!==JSON.stringify(rankingDraftEdits))throw Error('读取期间草稿有新改动，已保留草稿。');
   const keepEdits=initial&&hasEdits;
   const revisionChanged=keepEdits&&databaseRevision.rankings!==null&&databaseRevision.rankings!==data.revision;
   if(!keepEdits||databaseRevision.rankings===null)databaseRevision.rankings=data.revision;
@@ -1016,7 +1017,7 @@ async function reviewDatabase(sheet){
   const rows=isRankings?null:isTracking?longRows():isMarket
    ? marketRows.map(([period,...shares])=>[parsePeriod(period,NaN),...shares])
    : master.rows.map(record=>MASTER_HEADER.map(field=>record[field]??''));
-  pending={sheet,name,content:sheetContent(sheet),rows,edits,revision:databaseRevision[sheet]};
+  pending={sheet,name,content:sheetContent(sheet),rows,edits,revision:databaseRevision[sheet],restored:snapshotRestoreVersion};
   databaseSave=pending;
   $('databaseTitle').textContent='保存'+name;
   $('databaseReview').textContent='正在核对当前表格与数据库的差异…';
@@ -1026,7 +1027,7 @@ async function reviewDatabase(sheet){
   const result=await databaseRequest(sheet,databasePayload(pending,'review'));
   if(databaseSave!==pending||!databaseDialog.open)return;
   if(isTracking)flush();
-  if(pending.content!==sheetContent(sheet)){
+  if(pending.restored!==snapshotRestoreVersion||pending.content!==sheetContent(sheet)){
    setDatabasePhase(pending,'expired','核对期间草稿已修改，请关闭后重新核对。');
    return;
   }
@@ -1070,7 +1071,7 @@ $('databaseForm').onsubmit=async event=>{
  const verifying=pending.phase==='verify_needed';
  try{
   if(isTracking)flush();
-  if(content!==sheetContent(sheet))throw Error('草稿在核对后发生变化，请关闭后重新核对。');
+  if(pending.restored!==snapshotRestoreVersion||content!==sheetContent(sheet))throw Error('草稿在核对后发生变化，请关闭后重新核对。');
  }catch(error){
   setDatabasePhase(pending,'expired',error.message);
   return;
@@ -1093,7 +1094,8 @@ $('databaseForm').onsubmit=async event=>{
   }
   setDatabasePhase(pending,'saved_reloading');
   databaseRevision[sheet]=result.revision;
-  const sameDraft=content===sheetContent(sheet);
+  const sameDraft=pending.restored===snapshotRestoreVersion&&content===sheetContent(sheet);
+  const reloadRevision=draftReads[sheet]?.draftRevision;
   if(isTracking){sourceSales=content;dirty=!sameDraft;}
   else if(isMarket)sourceMarket=content;
   else if(!isRankings){sourceMaster=content;masterDirty=!sameDraft;}
@@ -1104,7 +1106,8 @@ $('databaseForm').onsubmit=async event=>{
   try{
    const data=await readDatabase(sheet,isTracking?LONG:isMarket?MARKET_COLUMNS:isRankings?RANKING_COLUMNS:MASTER_HEADER);
    if(isTracking)flush();
-   if(sameDraft&&content===sheetContent(sheet)&&databaseRevision[sheet]===result.revision){
+   if(sameDraft&&pending.restored===snapshotRestoreVersion&&content===sheetContent(sheet)&&
+      draftReads[sheet]?.draftRevision===reloadRevision&&databaseRevision[sheet]===result.revision){
     if(isTracking){
      state=parseFile(data.text);
      draftReads.tracking.draftRevision++;
@@ -1201,7 +1204,7 @@ function buildSyncPlan(incomingTable){
  for(const r of state.rows){const k=nkey(r);if(!normalized.has(k))normalized.set(k,[]);normalized.get(k).push(r);}
  const sourceNames=new Map();
  for(const r of incomingTable.rows){const k=nkey(r);sourceNames.set(k,(sourceNames.get(k)||0)+1);}
- const plan={items:[],same:0,add:0,conflict:0,blocked:0,base:salesSnapshot(),isLong};
+ const plan={items:[],same:0,add:0,conflict:0,blocked:0,base:salesSnapshot(),revision:draftReads.tracking.draftRevision,isLong};
  function item(kind,source,period,old,incoming,reason,recordMetric){
   plan.items.push({kind,source,period,old,incoming,reason,metric:recordMetric,chosen:false});
   plan[kind]++;
@@ -1402,7 +1405,7 @@ $('syncFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';
 $('syncApply').onclick=()=>{
  const plan=pendingSync;if(!plan)return;
  try{
-  flush();if(plan.base!==salesSnapshot())throw Error('当前销量数据已变化，请取消后重新同步。');
+  flush();if(plan.revision!==draftReads.tracking.draftRevision||plan.base!==salesSnapshot())throw Error('当前销量数据已变化，请取消后重新同步。');
   const edits=plan.items.filter(x=>x.kind==='add'&&(!plan.weibo||x.chosen)||x.kind==='conflict'&&x.chosen);if(!edits.length)return;
   captureChange();const rows=new Map(state.rows.map(r=>[rowKey(r.brand,r.model),r]));
   for(const item of edits){const m=item.source,k=rowKey(m.brand,m.model);let row=rows.get(k);if(!row){row=newRow(META.map(field=>m[field]));rows.set(k,row);state.rows.push(row);}records(row,item.metric).set(item.period,{...item.incoming});addWeek(item.period);}

@@ -50,26 +50,26 @@
    return null;
   }
 
-  let weiboBusy=false,weiboDraftData='';
+  const state={phase:'idle',jobId:0,draftCardKey:'',message:'',loginRequired:false};
 
   function syncWeiboDraft(o){
    if(!SalesSite.projectSupportsAdmin||!namespace.studioContext.studioCopyConfig?.deepseek.templates.length)return;
-   const data=weiboCardData(o),stale=weiboDraftData&&weiboDraftData!==JSON.stringify(data);
-   $('generateWeiboDraft').disabled=weiboBusy||!data;
-   $('copyWeiboDraft').disabled=!$('weiboDraft').value.trim();
+   const data=weiboCardData(o);
+   const stale=state.draftCardKey&&state.draftCardKey!==JSON.stringify(data);
+   const showStale=stale&&['ready','idle'].includes(state.phase);
    const status=$('weiboDraftStatus');
-   if(!weiboBusy&&stale&&status.dataset.state!=='error'){
-    status.dataset.state='stale';status.textContent='当前图卡已变化，草稿仍对应原图卡。';
-   }else if(status.dataset.state==='stale'&&!stale){
-    status.dataset.state='';status.textContent='';
-   }
+   $('generateWeiboDraft').disabled=state.phase==='generating'||!data;
+   $('copyWeiboDraft').disabled=!$('weiboDraft').value.trim();
+   $('weiboAdminLogin').hidden=!state.loginRequired;
+   status.dataset.state=showStale?'stale':state.phase;
+   status.textContent=showStale?'当前图卡已变化，草稿仍对应原图卡。':state.message;
   }
 
   function initWeiboDraft(){
    if(!SalesSite.projectSupportsAdmin)return;
    $('weiboDraftPanel').hidden=false;
    const prompt=$('weiboPrompt'),draft=$('weiboDraft'),status=$('weiboDraftStatus');
-   const login=$('weiboAdminLogin'),generate=$('generateWeiboDraft');
+   const generate=$('generateWeiboDraft');
    const switches=$('weiboStyleOptions'),options=switches.querySelector('div');
    const configured=namespace.studioContext.studioCopyConfig.deepseek.templates;
    options.replaceChildren();
@@ -110,46 +110,62 @@
     prompt.value=defaultWeiboPrompts[selectedStyle];
     savePrompt();
    };
-   draft.oninput=()=>{$('copyWeiboDraft').disabled=!draft.value.trim();};
+   const effectivePrompt=()=>prompt.value.trim()||defaultWeiboPrompts[selectedStyle];
+   const refresh=()=>syncWeiboDraft(namespace.studioContext.socialData());
+   function transition(phase,message,loginRequired=false){
+    Object.assign(state,{phase,message,loginRequired});
+    refresh();
+   }
+   draft.oninput=refresh;
    $('copyWeiboDraft').onclick=async()=>{
     try{await navigator.clipboard.writeText(draft.value);notify('微博文案已复制');}
     catch{draft.focus();draft.select();notify('已选中文案，可手动复制');}
    };
    generate.onclick=async()=>{
-    if(weiboBusy)return;
+    if(state.phase==='generating')return;
     const data=weiboCardData(namespace.studioContext.socialData());
     if(!data)return;
-    const source=JSON.stringify(data);
+    const job={
+     id:++state.jobId,cardKey:JSON.stringify(data),styleId:selectedStyle,
+     prompt:effectivePrompt(),draftText:draft.value
+    };
     const styleLabel=switches.querySelector('input:checked').labels[0].textContent.trim();
-    const body=JSON.stringify({style:prompt.value.trim()||defaultWeiboPrompts[selectedStyle],data});
-    login.hidden=true;
+    const body=JSON.stringify({style:job.prompt,data});
     if(new TextEncoder().encode(body).byteLength>96*1024){
-     status.dataset.state='error';status.textContent='图卡数据超过大小限制，请缩短研究区间后重新生成图卡。';return;
+     transition('error','图卡数据超过大小限制，请缩短研究区间后重新生成图卡。');
+     return;
     }
-    const startedWith=draft.value;
-    weiboBusy=true;generate.disabled=true;
-    status.dataset.state='';status.textContent='正在生成'+styleLabel+'文案…';
+    function expirationReason(){
+     if(JSON.stringify(weiboCardData(namespace.studioContext.socialData()))!==job.cardKey)return '图卡已变化';
+     if(draft.value!==job.draftText)return '草稿已被编辑';
+     if(selectedStyle!==job.styleId)return '生成风格已切换';
+     if(effectivePrompt()!==job.prompt)return '提示词已修改';
+     return '';
+    }
+    transition('generating','正在生成'+styleLabel+'文案…');
     try{
      const response=await fetch('/admin/api/weibo-draft',{
       method:'POST',headers:{'Content-Type':'application/json'},credentials:'same-origin',redirect:'manual',body
      });
      if(response.type==='opaqueredirect'||[401,403].includes(response.status)){
-      login.hidden=false;throw Error('请先登录管理员，再返回这里生成文案。');
+      throw Object.assign(new Error('请先登录管理员，再返回这里生成文案。'),{loginRequired:true});
      }
      const result=await response.json().catch(()=>null);
      if(!response.ok||typeof result?.draft!=='string')throw Error(result?.message||'暂时无法生成文案，请稍后重试。');
-     if(JSON.stringify(weiboCardData(namespace.studioContext.socialData()))!==source){
-      status.dataset.state='error';status.textContent='图卡在生成期间已变化，请使用当前图卡重新生成。';return;
+     if(job.id!==state.jobId)return;
+     const reason=expirationReason();
+     if(reason){
+      transition('expired',reason+'，本次生成结果已过期，当前草稿已保留。');
+      return;
      }
-     if(draft.value!==startedWith){
-      status.dataset.state='error';status.textContent='草稿在生成期间已被编辑，已保留你的修改。';return;
-     }
-     draft.value=result.draft;weiboDraftData=source;
-     status.textContent='已生成「'+styleLabel+'」草稿，请核对后发布。';
+     draft.value=result.draft;
+     state.draftCardKey=job.cardKey;
+     transition('ready','已生成「'+styleLabel+'」草稿，请核对后发布。');
     }catch(error){
-     status.dataset.state='error';status.textContent=error.message;
-    }finally{
-     weiboBusy=false;syncWeiboDraft(namespace.studioContext.socialData());
+     if(job.id!==state.jobId)return;
+     const reason=expirationReason();
+     if(reason)transition('expired',reason+'，本次生成结果已过期，当前草稿已保留。');
+     else transition('error',error.message,Boolean(error.loginRequired));
     }
    };
   }

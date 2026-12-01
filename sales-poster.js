@@ -4,15 +4,13 @@ const salesPosterChartLayout = window.SalesResearch.posterChartLayout;
 
 function posterHeading(...args){return window.SalesResearch.rankingPoster.posterHeading(...args);}
 function drawPosterBackdrop(...args){return window.SalesResearch.posterFrame.drawPosterBackdrop(...args);}
-// Inner cards use the same white surface and themed border as the retired Market Share page.
-function drawDataCard(...args){return window.SalesResearch.posterFrame.drawDataCard(...args);}
 
 /* Independent-axis poster layout. All geometry remains in original 1080px
  * design coordinates; only output pixel density changes the Canvas transform.
  * Right reserve sets width, bottom reserve sets height independently. */
 const BRAND_FOOTER_NOTE='品牌合并：华为/OSTA · 小米/REDMI · OPPO/一加/realme · vivo/iQOO';
 function auditPosterGeometry(ctx,L,type,research){
- if(!salesPosterLayout.auditPlot(ctx,L.cardWidth,L.bodyHeight,'主体内容区',420,360))return false;
+ if(!salesPosterLayout.auditPlot(ctx,L.width,L.bodyHeight,'主体内容区',420,360))return false;
  if(L.footerY<0||L.bodyBottom<=L.bodyTop){salesPosterLayout.auditIssue(ctx,'附注占用过多空间，主体或页脚无法完整排布',true);return false;}
  if(L.footerLines.length>5)salesPosterLayout.auditIssue(ctx,'免责附注超过5行，建议精简');
  if(L.footerLines.length&&L.footSize<16)salesPosterLayout.auditIssue(ctx,'附注字号偏小');
@@ -34,7 +32,6 @@ function getPosterLayout(ctx,W,H,type,o,right,bottom,copy=getPosterCopy(type,o))
  const safeRight=W-Math.round(W*right),safeBottom=H-Math.round(H*bottom),S=salesPosterLayout.POSTER_SPACE,T=salesPosterLayout.MOBILE_POSTER_TYPE;
  const inset=Math.round(W*PosterThemes.layout.outerInsetRatio)+S.md;
  const left=inset,rightEdge=Math.min(W-inset,safeRight-S.sm),width=rightEdge-left;
- const cardX=left,cardRight=rightEdge;
  const footSize=salesPosterLayout.posterTypeSize('footer',salesPosterLayout.posterDp(salesPosterLayout.POSTER_DESIGN.type.caption));
  const disclaimer=String(copy.disclaimer??'').trim();
  const footerCopy=['top','versus','brands','leader'].includes(type)&&!disclaimer.includes('万台')?'销量单位：万台'+(disclaimer?' · '+disclaimer:''):disclaimer;
@@ -46,22 +43,29 @@ function getPosterLayout(ctx,W,H,type,o,right,bottom,copy=getPosterCopy(type,o))
  const footerY=footerEnd-footerBlock.height-(footerBlock.height?S.xs:0);
  let cursor=inset;
  const titleLines=salesPosterLayout.posterRoleWrap(ctx,'title',copy.title,width,T.title,'750'),subtitleLines=salesPosterLayout.posterRoleWrap(ctx,'subtitle',copy.subtitle,width,T.subtitle,'500');
- const tagLines=salesPosterLayout.posterRoleWrap(ctx,'tag',copy.tagLabel,width-S.md,T.note,'650');
+ const tagHasBackground=isResearchTemplate(type);
+ const tagLines=salesPosterLayout.posterRoleWrap(ctx,'tag',copy.tagLabel,width-(tagHasBackground?S.md:0),T.note,'650');
  const titleBlock=salesPosterLayout.posterRoleBlock(ctx,'title',titleLines,T.title,'750',cursor);cursor+=titleBlock.height+(titleLines.length?S.sm:0);
  const subtitleBlock=salesPosterLayout.posterRoleBlock(ctx,'subtitle',subtitleLines,T.subtitle,'500',cursor);cursor+=subtitleBlock.height+(subtitleLines.length?S.xs:0);
- const tagTop=cursor,tagBlock=salesPosterLayout.posterRoleBlock(ctx,'tag',tagLines,T.note,'650',tagTop+S.xs);
- if(tagLines.length)cursor+=tagBlock.height+2*S.xs;
+ const tagTop=cursor,tagInset=tagHasBackground?S.xs:0;
+ const tagBlock=salesPosterLayout.posterRoleBlock(ctx,'tag',tagLines,T.note,'650',tagTop+tagInset);
+ if(tagLines.length)cursor+=tagBlock.height+2*tagInset;
  const ruleY=cursor+S.xs,bodyTop=ruleY+S.sm,bodyBottom=footerY-S.sm;
- return {W,H,safeRight,safeBottom,left,right:rightEdge,width,cardX,cardRight,cardWidth:cardRight-cardX,bodyTop,bodyBottom,bodyHeight:bodyBottom-bodyTop,footerY,footerLines,brandNote,brandLines,footSize,copy,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,ruleY,footerBlock};
+ return {W,H,safeRight,safeBottom,left,right:rightEdge,width,bodyTop,bodyBottom,bodyHeight:bodyBottom-bodyTop,footerY,footerLines,brandNote,brandLines,footSize,copy,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,tagHasBackground,ruleY,footerBlock};
 }
-function posterFrame(ctx,L,o,p){
- const {left,right,width,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,ruleY}=L,T=salesPosterLayout.MOBILE_POSTER_TYPE,S=salesPosterLayout.POSTER_SPACE;
+function posterFrame(ctx,L,p){
+ const {left,right,width,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,tagHasBackground,ruleY}=L,T=salesPosterLayout.MOBILE_POSTER_TYPE,S=salesPosterLayout.POSTER_SPACE;
  titleLines.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'title',v,left,titleBlock.y+i*titleBlock.step,T.title,p.ink,'750','left',width));
  subtitleLines.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'subtitle',v,left,subtitleBlock.y+i*subtitleBlock.step,T.subtitle,p.sub,'500','left',width));
  if(tagLines.length){
-  const tagW=Math.min(width,Math.max(...tagLines.map(v=>salesPosterLayout.posterRoleMeasure(ctx,'tag',v,T.note,'650').width))+S.md);
-  salesPosterLayout.rounded(ctx,left,tagTop,tagW,tagBlock.height+2*S.xs,salesPosterLayout.posterDp(6),p.panel2);
-  tagLines.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'tag',v,left+S.md/2,tagBlock.y+i*tagBlock.step,T.note,p.accent,'650','left',tagW-S.md));
+  let tagX=left,tagWidth=width;
+  if(tagHasBackground){
+   const boxWidth=Math.min(width,Math.max(...tagLines.map(v=>salesPosterLayout.posterRoleMeasure(ctx,'tag',v,T.note,'650').width))+S.md);
+   salesPosterLayout.rounded(ctx,left,tagTop,boxWidth,tagBlock.height+2*S.xs,salesPosterLayout.posterDp(6),p.panel2);
+   tagX+=S.md/2;
+   tagWidth=boxWidth-S.md;
+  }
+  tagLines.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'tag',v,tagX,tagBlock.y+i*tagBlock.step,T.note,p.accent,'650','left',tagWidth));
  }
  posterRule(ctx,left,right,ruleY,p);
 }
@@ -74,7 +78,6 @@ function drawPosterFooter(ctx,L,p){
  try{[...brandLines,...footerLines].forEach((line,i)=>salesPosterLayout.posterRoleFit(ctx,'footer',line,left,footerY+salesPosterLayout.POSTER_SPACE.xs+footerBlock.y+i*footerBlock.step,footSize,p.sub,'400','left',width));}
  finally{if(audit){if(previous===undefined)delete audit.minTextSize;else audit.minTextSize=previous;}}
 }
-function paintBar(...args){return window.SalesResearch.rankingPoster.paintBar(...args);}
 // TOP10 approved design, in 360 logical units. At zero safety reserve,
 // the rank and name columns start at approximately x=36 and x=66.
 
@@ -84,7 +87,7 @@ function drawDuel(...args){return window.SalesResearch.rankingPoster.drawDuel(..
 function drawBrands(...args){return window.SalesResearch.rankingPoster.drawBrands(...args);}
 function drawLeader(...args){return window.SalesResearch.rankingPoster.drawLeader(...args);}
 
-function drawSafeGuides(ctx,W,H,p){if(!socialState.safeEnabled||!socialState.safeGuides)return;const right=Math.max(0,Math.min(.35,socialState.safeRight/100)),bottom=Math.max(0,Math.min(.35,socialState.safeBottom/100));const rw=W*right,bh=H*bottom;ctx.save();ctx.fillStyle='rgba(255,80,110,0.12)';if(rw>0)ctx.fillRect(W-rw,0,rw,H);ctx.fillStyle='rgba(255,179,37,0.13)';if(bh>0)ctx.fillRect(0,H-bh,W,bh);ctx.setLineDash([12,10]);ctx.lineWidth=3;if(rw>0){ctx.strokeStyle='rgba(255,88,124,0.92)';ctx.beginPath();ctx.moveTo(W-rw,0);ctx.lineTo(W-rw,H);ctx.stroke();}if(bh>0){ctx.strokeStyle='rgba(255,176,31,0.95)';ctx.beginPath();ctx.moveTo(0,H-bh);ctx.lineTo(W,H-bh);ctx.stroke();}ctx.setLineDash([]);if(rw>0){salesPosterLayout.rounded(ctx,W-rw-248,32,220,42,14,'rgba(255,88,124,0.92)');salesPosterLayout.canvasText(ctx,'右侧交互安全区 '+Math.round(right*100)+'%',W-rw-138,60,20,'#ffffff','800','center',200)}if(bh>0){salesPosterLayout.rounded(ctx,34,H-bh-56,236,42,14,'rgba(255,176,31,0.96)');salesPosterLayout.canvasText(ctx,'底部文案安全区 '+Math.round(bottom*100)+'%',152,H-bh-28,20,'#12202f','900','center',220)}ctx.restore()}
+function drawSafeGuides(ctx,W,H,labelRadius){if(!socialState.safeEnabled||!socialState.safeGuides)return;const right=Math.max(0,Math.min(.35,socialState.safeRight/100)),bottom=Math.max(0,Math.min(.35,socialState.safeBottom/100));const rw=W*right,bh=H*bottom;ctx.save();ctx.fillStyle='rgba(255,80,110,0.12)';if(rw>0)ctx.fillRect(W-rw,0,rw,H);ctx.fillStyle='rgba(255,179,37,0.13)';if(bh>0)ctx.fillRect(0,H-bh,W,bh);ctx.setLineDash([12,10]);ctx.lineWidth=3;if(rw>0){ctx.strokeStyle='rgba(255,88,124,0.92)';ctx.beginPath();ctx.moveTo(W-rw,0);ctx.lineTo(W-rw,H);ctx.stroke();}if(bh>0){ctx.strokeStyle='rgba(255,176,31,0.95)';ctx.beginPath();ctx.moveTo(0,H-bh);ctx.lineTo(W,H-bh);ctx.stroke();}ctx.setLineDash([]);if(rw>0){salesPosterLayout.rounded(ctx,W-rw-248,32,220,42,labelRadius,'rgba(255,88,124,0.92)');salesPosterLayout.canvasText(ctx,'右侧交互安全区 '+Math.round(right*100)+'%',W-rw-138,60,20,'#ffffff','800','center',200)}if(bh>0){salesPosterLayout.rounded(ctx,34,H-bh-56,236,42,labelRadius,'rgba(255,176,31,0.96)');salesPosterLayout.canvasText(ctx,'底部文案安全区 '+Math.round(bottom*100)+'%',152,H-bh-28,20,'#12202f','900','center',220)}ctx.restore()}
 
 function drawImageWatermark(...args){return window.SalesResearch.posterFrame.drawImageWatermark(...args);}
 
@@ -93,6 +96,7 @@ function drawPoster(type,canvas,o=socialData(),showGuides=false,pixelRatio=1,pub
 }
 function drawPosterWithTypography(type,canvas,o,showGuides,pixelRatio,publication){
  const state=publication?.state||socialState,research=publication?publication.research:socialResearchSnapshot;
+ const researchTemplate=isResearchTemplate(type);
  const H=state.ratio==='9:16'?1920:1440,W=1080;
  canvas.width=Math.round(W*pixelRatio);canvas.height=Math.round(H*pixelRatio);
  const ctx=canvas.getContext('2d',{alpha:false});
@@ -103,18 +107,18 @@ function drawPosterWithTypography(type,canvas,o,showGuides,pixelRatio,publicatio
  const audit={errors:new Set(),warnings:new Set()};salesPosterLayout.posterAudits.set(ctx,audit);
  const L=getPosterLayout(ctx,W,H,type,o,right,bottom,publication?.copy||getPosterCopy(type,o));
  audit.safeRight=L.safeRight;audit.safeBottom=L.safeBottom;
- const layoutOK=auditPosterGeometry(ctx,L,type,isResearchTemplate(type)?research:null);
+ const layoutOK=auditPosterGeometry(ctx,L,type,researchTemplate?research:null);
  drawPosterBackdrop(ctx,W,H,p);
  ctx.save();
  // Clip content (not background) to independently computed safe boundaries.
  ctx.beginPath();ctx.rect(0,0,L.safeRight,L.safeBottom);ctx.clip();
- posterFrame(ctx,L,o,p);
+ posterFrame(ctx,L,p);
  if(layoutOK){
  salesPosterLayout.withPosterBody(ctx,()=>{
  if(type==='top')drawTop(ctx,L,o,p);
  else if(type==='versus')drawDuel(ctx,L,o,p,state);
  else if(type==='brands')drawBrands(ctx,L,o,p);
- else if(isResearchTemplate(type)){const copy=publication?.copy||getPosterCopy(type,o);drawResearchPosterContent(ctx,L,p,{...research,chartNote:copy.chartNote??research?.chartNote??''});}
+ else if(researchTemplate){const copy=publication?.copy||getPosterCopy(type,o);drawResearchPosterContent(ctx,L,p,{...research,chartNote:copy.chartNote??research?.chartNote??''});}
  else drawLeader(ctx,L,o,p);
  });
  drawPosterFooter(ctx,L,p);
@@ -122,21 +126,21 @@ function drawPosterWithTypography(type,canvas,o,showGuides,pixelRatio,publicatio
  if(!layoutOK){salesPosterLayout.posterFitText(ctx,'布局空间不足，请调整留白或附注',L.left,Math.min(L.safeBottom-20,360),32,p.warn,'800','left',L.width);}
  if(layoutOK&&!(publication?publication.ready:canDownloadSocial(o,type))){
   ctx.save();ctx.translate(L.left+L.width/2,L.bodyTop+L.bodyHeight/2);ctx.rotate(-.18);
-  salesPosterLayout.rounded(ctx,-L.width*.46,-58,L.width*.92,120,15,'#dfe7ef');ctx.globalAlpha=.96;
-  salesPosterLayout.posterFitText(ctx,isResearchTemplate(type)?'当前专题无可发布数据':o.canPublish?'名称待补全 · 暂勿发布':o.fit.k?'标定冲突 · 请核对':'待标定 · 不可发布',0,19,59,p.warn,'900','center',L.width*.85);
+  salesPosterLayout.rounded(ctx,-L.width*.46,-58,L.width*.92,120,researchTemplate?15:0,'#dfe7ef');ctx.globalAlpha=.96;
+  salesPosterLayout.posterFitText(ctx,researchTemplate?'当前专题无可发布数据':o.canPublish?'名称待补全 · 暂勿发布':o.fit.k?'标定冲突 · 请核对':'待标定 · 不可发布',0,19,59,p.warn,'900','center',L.width*.85);
   ctx.restore();
  }
  ctx.restore();
  drawImageWatermark(ctx,W,H,right,bottom,publication?.watermark||watermarkState,state,p);
  salesPosterLayout.posterAudits.delete(ctx);
- if(showGuides)drawSafeGuides(ctx,W,H,p);
+ if(showGuides)drawSafeGuides(ctx,W,H,researchTemplate?14:0);
  if(showGuides&&!publication){
   showPosterAudit(audit);
   const unavailable=publicationJob.busy||audit.errors.size>0;
   const singleDisabled=unavailable||!canDownloadSocial(o,type);
   $('downloadCard').disabled=singleDisabled;
   $('downloadVersions').disabled=singleDisabled||!socialState.safeEnabled;
-  $('downloadAllCards').disabled=unavailable||!canDownloadSocial(o,isResearchTemplate(type)?type:'bundle');
+  $('downloadAllCards').disabled=unavailable||!canDownloadSocial(o,researchTemplate?type:'bundle');
  }
  return {errors:[...audit.errors],warnings:[...audit.warnings]};
 }

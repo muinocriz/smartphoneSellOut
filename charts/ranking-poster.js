@@ -1,34 +1,35 @@
 (function (root) {
   'use strict';
   const namespace = root.SalesResearch;
-  const { drawDataCard, posterRule } = namespace.posterFrame;
+  const { posterRule } = namespace.posterFrame;
   const salesPosterLayout = namespace.posterLayout;
 
   function posterHeading(type){const titles={top:'热销机型 TOP10',versus:'同榜机型 销量 PK',brands:'品牌上榜实力',leader:'榜首究竟有多强？'};const subs={top:'本榜单前十名 · 销量估算',versus:'同一榜单 · 销量差距',brands:'各品牌入榜销量与占比',leader:'榜首差距与样本销量占比'};return {title:titles[type],sub:subs[type]}}
 
   function paintBar(ctx,x,y,w,h,ratio,p,highlight=false,brandColor=null){
    if(w<=0||h<=0)return;
-   salesPosterLayout.rounded(ctx,x,y,w,h,h/2,p.track);
-   salesPosterLayout.rounded(ctx,x,y,Math.max(ratio>0?2:0,w*Math.min(1,Math.max(0,Number(ratio)||0))),h,h/2,brandColor||(highlight?p.bar2:p.bar));
+   const valueWidth=Math.max(ratio>0?2:0,w*Math.min(1,Math.max(0,Number(ratio)||0)));
+   ctx.fillStyle=p.track;
+   ctx.fillRect(x,y,w,h);
+   ctx.fillStyle=brandColor||(highlight?p.bar2:p.bar);
+   ctx.fillRect(x,y,valueWidth,h);
   }
 
   const TOP10_DESIGN=Object.freeze({rank:salesPosterLayout.POSTER_DESIGN.type.rank,name:salesPosterLayout.POSTER_DESIGN.type.label,value:salesPosterLayout.POSTER_DESIGN.type.value,weight:salesPosterLayout.POSTER_DESIGN.weight.body,inset:16,rankColumn:30,valueGap:8,bar:4});
 
   function drawTop(ctx,L,o,p){
    const entries=o.models.slice(0,10);if(!entries.length)return;
-   const {cardX,cardRight,cardWidth,bodyTop,bodyBottom}=L,D=TOP10_DESIGN,S=salesPosterLayout.POSTER_SPACE;
+   const {left:bodyLeft,right:bodyRight,bodyTop,bodyBottom}=L,D=TOP10_DESIGN,S=salesPosterLayout.POSTER_SPACE;
    const rankSize=salesPosterLayout.posterTypeSize('rank',salesPosterLayout.posterDp(D.rank)),nameSize=salesPosterLayout.posterTypeSize('model',salesPosterLayout.posterDp(D.name)),valueSize=salesPosterLayout.posterTypeSize('sale',salesPosterLayout.posterDp(D.value)),weight=D.weight;
-   const left=cardX+salesPosterLayout.posterDp(D.inset),right=cardRight-salesPosterLayout.posterDp(D.inset),rankW=salesPosterLayout.posterDp(D.rankColumn),nameX=left+rankW;
+   const left=bodyLeft+salesPosterLayout.posterDp(D.inset),right=bodyRight-salesPosterLayout.posterDp(D.inset),rankW=salesPosterLayout.posterDp(D.rankColumn),nameX=left+rankW;
    const values=entries.map(m=>o.fit.k===null?'待标定':displayWan(m.sale));
    const saleW=Math.max(...values.map(v=>salesPosterLayout.posterRoleMeasure(ctx,'sale',v,valueSize,weight).width))+salesPosterLayout.posterDp(1);
    const nameW=right-nameX-saleW-salesPosterLayout.posterDp(D.valueGap);
    const step=(bodyBottom-bodyTop-2*S.sm)/entries.length,max=entries[0].pixels||1;
    if(!salesPosterLayout.auditPlot(ctx,nameW,step,'榜单行',salesPosterLayout.posterDp(70),salesPosterLayout.posterDp(24)))return;
    if(step<Math.max(salesPosterLayout.posterDp(22),Math.max(rankSize,nameSize,valueSize)*1.6)){salesPosterLayout.auditIssue(ctx,'TOP10 行高不足以容纳文字及进度条，请精简文案或调整安全区',true);return;}
-   drawDataCard(ctx,cardX,bodyTop,cardWidth,bodyBottom-bodyTop,p);
    entries.forEach((m,i)=>{
     const y=bodyTop+S.sm+i*step,base=y+step*.55,barH=salesPosterLayout.posterDp(D.bar);
-    if(i===0)salesPosterLayout.rounded(ctx,cardX+S.xs,y,cardWidth-2*S.xs,step-salesPosterLayout.posterDp(1),salesPosterLayout.posterDp(4),p.panel2);
     const ink=i===0?p.bar2:p.ink;
     salesPosterLayout.posterRoleFit(ctx,'rank',String(m.rank).padStart(2,'0'),left,base,rankSize,p.accent,weight,'left',rankW-S.xs);
     salesPosterLayout.posterRoleFit(ctx,'model',m.name,nameX,base,nameSize,ink,weight,'left',nameW);
@@ -53,7 +54,6 @@
    const gap=salesPosterLayout.POSTER_SPACE.sm,w=(width-gap)/2,panelH=bodyHeight*.56,y=bodyTop,T=salesPosterLayout.MOBILE_POSTER_TYPE;
    [[a,0],[b,1]].forEach(([m,i])=>{
     const x=left+i*(w+gap),ix=x+salesPosterLayout.POSTER_SPACE.sm,iw=w-2*salesPosterLayout.POSTER_SPACE.sm,seriesColor=i===0?p.bar2:p.bar;
-    drawDataCard(ctx,x,y,w,panelH,p);
     salesPosterLayout.posterRoleFit(ctx,'rank',(i?'对比机型':'参考机型')+' · 第 '+m.rank+' 名',ix,y+panelH*.13,Math.min(T.value,panelH*.105),seriesColor,'500','left',iw);
     const model=chooseDuelModelLabel(ctx,m.name,iw,Math.min(T.label,panelH*.12));
     salesPosterLayout.posterRoleFitBounded(ctx,'model',model.text,ix,y+panelH*.32,model.size,p.ink,'500','left',iw);
@@ -73,8 +73,8 @@
 
   function drawBrands(ctx,L,o,p){
    const brands=o.brands.slice(0,7);if(!brands.length)return;
-   const {cardX,cardRight,cardWidth,bodyTop,bodyBottom}=L,T=salesPosterLayout.MOBILE_POSTER_TYPE,S=salesPosterLayout.POSTER_SPACE;
-   const left=cardX+S.md,right=cardRight-S.md,width=right-left,n=brands.length,first=brands[0].pixels||1;
+   const {left:bodyLeft,right:bodyRight,bodyTop,bodyBottom}=L,T=salesPosterLayout.MOBILE_POSTER_TYPE,S=salesPosterLayout.POSTER_SPACE;
+   const left=bodyLeft+S.md,right=bodyRight-S.md,width=right-left,n=brands.length,first=brands[0].pixels||1;
    const heading=salesPosterLayout.posterRoleWrap(ctx,'metric',`品牌系列榜 · ${n} 组｜上榜合计 ${o.models.length} 条`,width,T.note,'500');
    const head=salesPosterLayout.posterRoleBlock(ctx,'metric',heading,T.note,'500',bodyTop+S.md);
    const top=bodyTop+S.md+head.height+S.xs;
@@ -89,7 +89,6 @@
    });
    const totalNeeded=rows.reduce((sum,r)=>sum+r.needed,0),available=bodyBottom-S.md-top;
    if(available<totalNeeded){salesPosterLayout.auditIssue(ctx,'品牌榜当前文案、安全区及行数无法同时满足手机字号与留白，请精简重复说明或减少安全区；必要时使用9:16',true);return;}
-   drawDataCard(ctx,cardX,bodyTop,cardWidth,bodyBottom-bodyTop,p);
    heading.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'metric',v,left,head.y+i*head.step,T.note,p.sub,'500','left',width));
    let rowTop=top;const extraGap=(available-totalNeeded)/n;
    rows.forEach(({b,name,sale,stacked,hero,heroBlock,needed},i)=>{
@@ -107,7 +106,6 @@
    const a=o.models[0],b=o.models[1];if(!a||!b)return;
    const {left,right,width,bodyTop:y,bodyHeight:h}=L;
    const heroH=h*.32,innerX=left+28,innerW=width-56;
-   drawDataCard(ctx,left,y,width,heroH,p);
    salesPosterLayout.posterRoleFit(ctx,'rank','本榜第一名',innerX,y+heroH*.22,Math.min(28,heroH*.14),p.accent,'750','left',innerW);
    salesPosterLayout.posterRoleFit(ctx,'model',a.name,innerX,y+heroH*.51,Math.min(salesPosterLayout.MOBILE_POSTER_TYPE.label,heroH*.24),p.ink,'500','left',innerW);
    salesPosterLayout.posterRoleFit(ctx,'sale',o.fit.k===null?'待标定':displayWan(a.sale),innerX,y+heroH*.87,Math.min(83,heroH*.32),p.ink,'850','left',innerW);
@@ -128,7 +126,7 @@
   }
 
   namespace.rankingPoster = Object.freeze({
-    posterHeading, paintBar, TOP10_DESIGN, drawTop, chooseDuelModelLabel, drawDuel, drawBrands,
+    posterHeading, TOP10_DESIGN, drawTop, chooseDuelModelLabel, drawDuel, drawBrands,
     drawLeader
 
   });

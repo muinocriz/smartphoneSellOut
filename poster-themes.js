@@ -165,10 +165,9 @@
         }
       };
 
-  // Poster edge spacing and inner data card radius, relative to design width.
+  // Poster edge spacing relative to design width.
   const layout = Object.freeze({
-    outerInsetRatio:0.0213,
-    innerRadiusRatio:0.020
+    outerInsetRatio:0.0213
   });
   // Keep numeric-only eligibility format-specific; share the actual token splitting.
   const NUMERIC_TOKEN=/[+\-−]?\d+(?:[.,:/–-]\d+)*(?:[%％×]|pp)?/g;

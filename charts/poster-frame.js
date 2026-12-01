@@ -11,16 +11,6 @@
    ctx.restore();
   }
 
-  function drawDataCard(ctx,x,y,w,h,p,r=Math.round(1080*window.PosterThemes.layout.innerRadiusRatio)){
-   ctx.save();
-   const pixelRatio=ctx.getTransform().a;
-   ctx.shadowColor='rgba(34,60,96,0.065)';ctx.shadowBlur=13*pixelRatio;ctx.shadowOffsetY=5*pixelRatio;
-   salesPosterLayout.rounded(ctx,x,y,w,h,r,'#ffffff');
-   ctx.restore();
-   ctx.strokeStyle=p.hair;ctx.lineWidth=1.6;
-   ctx.beginPath();ctx.roundRect(x+.8,y+.8,w-1.6,h-1.6,r);ctx.stroke();
-  }
-
   function posterRule(ctx,x1,x2,y,p){
    ctx.strokeStyle=p.hair;ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(x1,y);ctx.lineTo(x2,y);ctx.stroke();
   }
@@ -50,6 +40,6 @@
   }
 
   namespace.posterFrame = Object.freeze({
-    drawPosterBackdrop, drawDataCard, posterRule, drawImageWatermark
+    drawPosterBackdrop, posterRule, drawImageWatermark
   });
 })(window);

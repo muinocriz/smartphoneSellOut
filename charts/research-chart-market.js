@@ -49,9 +49,6 @@
     researchPosterLayout.posterRoleFit(ctx,role,s,x,y,size,color,weight,align,max);
    function drawPanel(panel,y){
     const x=left,w=width,h=panelH;
-    researchPosterLayout.rounded(ctx,x+1,y+1,w-2,h-2,Math.max(6,10*f),'#ffffff');
-    ctx.save();ctx.strokeStyle=p.hair;ctx.lineWidth=Math.max(1,1.2*f);
-    ctx.beginPath();ctx.roundRect(x+1,y+1,w-2,h-2,Math.max(6,10*f));ctx.stroke();ctx.restore();
     const chipW=Math.max(68,84*f),chipX=x+Math.max(9,17*f),chipY=y+Math.max(9,12*f),
           chipH=Math.max(21,28*f);
     researchPosterLayout.rounded(ctx,chipX,chipY,chipW,chipH,chipH/2,'#3b82f6');
@@ -234,9 +231,6 @@
    }
    function drawOne(panel,boxY){
     const x=left,y=boxY,w=width,h=panelH;
-    researchPosterLayout.rounded(ctx,x+1,y+1,w-2,h-2,Math.max(6,11*f),'#ffffff');
-    ctx.save();ctx.strokeStyle=p.hair;ctx.lineWidth=Math.max(1,1.3*f);
-    ctx.beginPath();ctx.roundRect(x+1,y+1,w-2,h-2,Math.max(6,11*f));ctx.stroke();ctx.restore();
     researchPosterLayout.rounded(ctx,x+Math.max(12,20*f),y+Math.max(10,14*f),Math.max(70,84*f),Math.max(22,29*f),16,'#3b82f6');
     drawText('axisTitle',panel.key==='top'?'TOP30':'全市场',x+Math.max(47,62*f),y+Math.max(28,34*f),labelSize,'#ffffff','800','center',Math.max(61,75*f));
     drawText('axisTitle',panel.title||'',x+Math.max(102,120*f),y+Math.max(29,35*f),headingSize,p.ink,'800','left',w-Math.max(130,155*f));

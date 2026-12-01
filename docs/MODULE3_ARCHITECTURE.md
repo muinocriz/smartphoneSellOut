@@ -1,6 +1,6 @@
 # 热销机型与榜单研究模块架构与派生数据
 - sales-estimator.html：页面结构；sales-estimator.js：标定及原始榜单 UI。
-- sales-estimate-archive.js：历史存档、研究交互与专题指标；内部使用 initEstimateArchive()、initResearch() 分隔初始化；sales-series.js：纯 CSV 校验和周序列计算，浏览器及 Node 共用。
+- `sales-estimate-archive.js` 负责历史存档、榜单标定和发布，通过 `archiveBridge` 向 `research/controller.js` 提供实时榜单、机型主数据及共享读取入口。研究控制器负责专题交互、指标与发布快照。`sales-series.js` 提供浏览器及 Node 共用的 CSV 校验和周序列计算。
 - research-charts.js：折线比例与点段数据共享，SVG 预览保留 tooltip，Canvas 导出；堆叠、流向、柱状及散点共用 Canvas 渲染。
 - sales-poster.js：海报几何、模板、水印、布局审计；sales-studio.js：发布操作及冻结快照。
 - studio-preferences.js：版本化本地配置；不存原始 CSV、身份凭证或研究数据快照。研究参数与分组自动保存，可清除；视觉偏好自动保存；发布方案显式保存/恢复，数据变化时不复用旧统计文案。
@@ -23,7 +23,7 @@
 - 先提供 SalesEstimateArchive API，再启动 loadRepository()；估算存档初始化和研究初始化分别包在异常处理内。CSV 请求及解析错误单独记录，研究初始化失败不应阻止历史读取。
 - 历史状态更新先刷新历史列表及状态，再分别同步图文工作台、估算控件和研究数据。研究通过内部返回的 refreshTracker / sendResearchToStudio 接口取得更新；异常写入控制台，研究状态显示失败，不把研究异常当成 CSV 解析失败。
 - 删除了已移除提示元素 trackerParameterHint 和 tracker .panel-desc 的引用；研究导航在 `initResearch` 中按研究容器定位。未来移除 HTML 时应同时检查 DOM 查询、事件绑定及布局锚点。
-- 这是同文件内功能级隔离：history、loaded 等状态仍共享，脚本加载顺序及公共接口仍存在依赖，未拆分为独立数据仓储或 ES 模块，不宣称任意错误均被隔离。相关提交 e55eded / 2cb2c2f 尚未运行测试。
+- 这是使用经典脚本。控制器在历史存档入口之前加载，并通过只读访问器获取历史和主数据的最新状态。控制器加载或初始化失败时，存档入口沿用专题错误提示，历史与标定照常启动。
 
 ## 双版本出图
 
@@ -82,7 +82,7 @@
 
 ## 机型追踪多视图及发布（2026-11-22）
 
-- `sales-estimate-archive.js` 维护销量 `trackerPublicationChart` 和原始排名 `trackerPublicationRank`；两者共享当前选择及时间轴（自然周或完整销售周）。排名按原榜单 sequence_id 对应观测获取，筛选不重排，不插补；缺榜与无记录保持缺失并保存状态、原始自然周及榜单规模。纵轴按实际观测名次范围适配，名次越高越靠上。双图可联动查看同周数据，矩阵区分“× 榜单缺失”和“— 无排名记录”。
+- `research/controller.js` 维护销量 `trackerPublicationChart` 和原始排名 `trackerPublicationRank`；两者共享当前选择及时间轴（自然周或完整销售周）。排名按原榜单 sequence_id 对应观测获取，筛选不重排，不插补；缺榜与无记录保持缺失并保存状态、原始自然周及榜单规模。纵轴按实际观测名次范围适配，名次越高越靠上。双图可联动查看同周数据，矩阵区分“× 榜单缺失”和“— 无排名记录”。
 - 四种视图（销量、原始排名、双图、排名矩阵）可冻结到工作台；`trackerBoth`、`trackerRank`、`trackerMatrix` 由 `sales-poster.js` 处理，单销量沿用通用折线。组合图 CSV 包含两种指标及单位，发布清单记录图种和指标；缺失仍为空，排名不因销量插补产生。独立 PNG 已统一为全14专题的共享 Canvas 导出器：`researchSnapshot(key,{direct:true})` 冻结当前图表与统计口径，`exportResearchChartPNG()` 根据图种动态计算画布，复用 `drawResearchChartContent()`（发布图卡同样调用）及主题、水印和分辨率。不截图、不应用安全区，超长图按16000px高/4000万像素上限等比缩放并提示；纯表格型长尾导出完整统计表。原机型追踪独立 SVG 导出逻辑已移除，发布图卡仍保留原布局及曲线限制。
 - `trackerBrandColors` 按 BrandUtils 母品牌固定色和已知机型身份排序分配12档深浅，当前勾选变化不改变同一机型颜色（目录变化可能影响排序）。`ResearchCharts.markerAt` 按当前选择顺序分配18种标记，循环使用；销量与排名共享 marker 字段并随快照保留。SVG 与 Canvas 使用相同圆形/多边形几何，图例同步。标记不是永久身份，改变筛选可重新分配；空心既可能是机型标记，也可能是估算点，虚线才是含插补的主要视觉依据。
 - 已知待维护事项：`sales-studio.js` 的含插补默认图内附注仍含“虚线 / 空心点”旧说法；机型图例与插补语义需在后续源码改动及视觉验收中核对。超过18款标记重复，工作台仍有24条曲线限制。
@@ -143,5 +143,5 @@
 - **字体及布局接口**：`posterAxisMeasure()` / `posterAxisText()` 显式统一数字、百分号及自然周的 IBM Plex Mono/12/400，中文分类刻度使用正文字体；`researchPosterAxisText()` 读取公共坐标轴参数。 `posterAxisGutter()` 测量最长刻度，`posterValueAxis()` / `posterRankAxis()` 生成友好刻度，`posterYTicks()` 避免标签碰撞；`posterWeekLabel()` 同年输出WXX，跨年保留年份；`posterWeekTicks()` 当前按文字宽度避碰且最多5个。常规折线1.2、点半径1.7、描边0.8、网格0.5（均为逻辑单位）。追踪双图、榜单流动、市场规模/销量分层共享底部横轴；兼容品牌增长子图底排至多3个周次。
 - **图例与附注**：`posterLineLegend()` 实测10/400标签宽度后流动排布，保护英文单词；`posterCompactLegendText()` 用于独立专题局部图例。 `posterAxisLegendDistance()` 为底置图例计算至少8逻辑单位净距；普通图例行高15，`posterCaption()` 及公共页脚为8/400。公开文案仍由工作台管理，来源与样本声明不得因字号缩小而省略。TOP10等四类基础海报的销量单位在渲染页脚补充，不改 CSV、标定单位或默认文案状态。
 - **专题路径**：`drawBrandComposition()` 的常规时间/分类堆叠图接入公共纵轴；自然周接入公共横轴。 `drawMobileResearchHeatmap()` 按实测最长行标签+4单位分配空间（最多34%），列标签按词换行，行列标签12/400，数值12/500，色阶图例10/400。 `posterStackValueMetrics()` / `posterStackValueText()` 使用10/400 IBM Plex Mono绘制整个百分数；`posterStackBarWidth()` 扩展普通及多周流向柱宽至槽宽90%以内，`posterStackSegmentValue()` 在空间不足时减内边距、局部适配8–10号，低于8才省略标签并提示。 `drawPosterRibbon()` 保留单个双周流向的引导标注，已有无数字的销量分层不增加标签。数据、色带关系及原始分母不变。
-- **故障处理**：`sales-estimate-archive.js` 的 `sendResearchToStudio()` 增加忙碌状态、try/catch/finally、异常提示和失败导出保护。公共图例行高 `rows.reduce(...,0)` 修复此前未定义 `sum` 的 ReferenceError。仍需用户确认生成、切换、导出及失败后恢复状态。
+- **故障处理**：`research/controller.js` 的 `sendResearchToStudio()` 使用忙碌状态、try/catch/finally、异常提示和失败导出保护。公共图例行高 `rows.reduce(...,0)` 修复此前未定义 `sum` 的 ReferenceError。仍需用户确认生成、切换、导出及失败后恢复状态。
 - **待办（未实现）**：公共周次抽样改为固定整数周步长，避免 W40/W42/W43/W45/W46 这类不等间隔（期待 W40/W42/W44/W46），跨年按ISO自然周连续计算，不强制凑满5个标签、不强制追加末周。其他密集矩阵、多面板及局部布局尚非全面统一；用户验收关注窄柱内部数值、长名称、边界刻度、底置图例间距、3:4/9:16及独立PNG。未执行测试、构建或部署验收。

@@ -10,7 +10,17 @@
   const metaByDataset = new WeakMap();
   let history = [];
   let loaded = false;
-  let loading = true;
+  const historyRead = {phase:'idle', operationId:0, draftRevision:0};
+  function beginHistoryRead() {
+    historyRead.phase = 'loading';
+    return {id:++historyRead.operationId, revision:historyRead.draftRevision};
+  }
+  function finishHistoryRead(read, phase, message, selectedId) {
+    if (read.id !== historyRead.operationId) return;
+    historyRead.phase = phase;
+    showHistory(message, selectedId);
+  }
+  const historyLoading = () => historyRead.phase === 'loading';
   let origin = '';
   let pending = false;
   let publishing = false, reviewedRanking = null;
@@ -230,7 +240,7 @@
       // A retry after provisional research must not persist or reuse provisional identities.
       research?.resetIdentities(masterError);masterError='';
     }catch(err){masterCatalog=null;masterError=err?.message||String(err);reportConsumerError('机型主数据',err);}
-    finally{masterLoading=false;updateMasterStatus();if(!loading)refreshResearch();if(ds().bars.length)renderAll(false);}
+    finally{masterLoading=false;updateMasterStatus();if(!historyLoading())refreshResearch();if(ds().bars.length)renderAll(false);}
   }
   async function sendResearchToStudio(key) {
     if (!research) { notify('专题研究暂不可用，请刷新页面后重试。'); return false; }
@@ -299,8 +309,8 @@
     const o = derivedData();
     let ready = false;
     try { buildRows(o); ready = true; } catch (_) {}
-    $('archiveMerge').disabled = !loaded || loading || !ready;
-    $('archivePublish').disabled = !ready || loading || publishing;
+    $('archiveMerge').disabled = !loaded || historyLoading() || !ready;
+    $('archivePublish').disabled = !ready || historyLoading() || publishing;
     $('exportCsv').disabled = !ready;
   }
   function showHistory(message, selectedId) {
@@ -312,19 +322,18 @@
     }
     if (map.has(old)) select.value = old;
     if (!map.size) {
-      const option = document.createElement('option'); option.value = ''; option.textContent = loading ? '正在加载历史榜单…' : loaded ? '仓库暂无历史榜单' : '历史加载失败，请查看上方提示'; select.append(option);
+      const option = document.createElement('option'); option.value = ''; option.textContent = historyLoading() ? '正在加载历史榜单…' : loaded ? '仓库暂无历史榜单' : '历史加载失败，请查看上方提示'; select.append(option);
     }
     select.disabled = !map.size;
     $('archiveUseStudio').disabled = !map.size;
-    $('archiveReload').disabled = loading;
+    $('archiveReload').disabled = historyLoading();
     $('archiveHistoryStatus').className = 'msg' + (!loaded || pending ? ' warn' : ' good');
     $('archiveHistoryStatus').textContent = message || (loaded ?
       origin + ' · ' + map.size + ' 期榜单 / ' + history.length + ' 条记录' + (pending ? ' · 含本会话尚待提交的数据' : '') :
       '尚未加载历史 CSV；为防止覆盖历史，请先导入完整历史文件。');
-    $('archiveImport').disabled = loading;
     showHistoryRows();
     // Optional downstream consumers cannot prevent the history UI or other consumers updating.
-    if (!loading) {
+    if (!historyLoading()) {
       try {
         if (socialArchiveDataset) {
           const selected = map.get(select.value);
@@ -336,11 +345,11 @@
     }
     try { updateControls(); }
     catch (err) { reportConsumerError('榜单估算', err); }
-    if (!loading) refreshResearch();
+    if (!historyLoading()) refreshResearch();
   }
   function showHistoryRows() {
     const list = groups(history).get($('archiveSelect').value) || [];
-    $('archiveRows').innerHTML = list.length ? list.map(r => '<tr><td>'+e(r[col.rank])+'</td><td>'+e(r[col.model])+'</td><td>'+e(window.BrandUtils.groupLabel(classifyBoardBrand(r))||'未识别品牌')+'</td><td class="num">'+e(historyDisplayWan(Number(r[col.estimated_units])/10000))+'</td></tr>').join('') : '<tr><td colspan="4" class="empty">'+(loading ? '正在加载历史销量…' : loaded ? '尚无历史销量记录' : '历史加载失败，请查看上方提示')+'</td></tr>';
+    $('archiveRows').innerHTML = list.length ? list.map(r => '<tr><td>'+e(r[col.rank])+'</td><td>'+e(r[col.model])+'</td><td>'+e(window.BrandUtils.groupLabel(classifyBoardBrand(r))||'未识别品牌')+'</td><td class="num">'+e(historyDisplayWan(Number(r[col.estimated_units])/10000))+'</td></tr>').join('') : '<tr><td colspan="4" class="empty">'+(historyLoading() ? '正在加载历史销量…' : loaded ? '尚无历史销量记录' : '历史加载失败，请查看上方提示')+'</td></tr>';
   }
   function bindSelectedHistory(scroll = false) {
     const list = groups(history).get($('archiveSelect').value);
@@ -353,15 +362,30 @@
   $('archiveUseStudio').onclick = () => bindSelectedHistory(true);
   $('archiveImport').onclick = () => $('archiveFile').click();
   $('archiveFile').onchange = async ev => {
-    const file = ev.target.files[0]; ev.target.value = ''; if (!file || loading) return;
+    const file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
+    const read = beginHistoryRead();
+    let message;
+    let phase = 'idle';
+    showHistory('正在读取本地历史 CSV…');
     try {
       const incoming = parseCSV(await file.text());
+      if (read.id !== historyRead.operationId) return;
+      if (read.revision !== historyRead.draftRevision) {
+        message = '读取期间历史已修改，已保留当前数据，请重新选择文件。';
+        return;
+      }
       if (!loaded && !window.confirm('仓库历史未能加载。确定此文件包含需要保留的完整历史数据？')) return;
       const merged = mergeRows(history,incoming); if (!merged) return;
       history = merged.rows; pending = pending || merged.changed || !loaded;
+      historyRead.draftRevision++;
       loaded = true; origin = '已读取本地 CSV 并合并';
-      showHistory(); notify('历史数据已导入');
-    } catch (err) { notify('导入失败：' + err.message); }
+      notify('历史数据已导入');
+    } catch (err) {
+      phase = 'error';
+      message = '导入失败：' + err.message;
+    } finally {
+      finishHistoryRead(read, phase, message);
+    }
   };
   function singleName(rows) {
     const r = rows[0];
@@ -369,11 +393,12 @@
   }
   $('archiveMerge').onclick = () => {
     try {
-      if (!loaded || loading) fail('请先加载完整历史 CSV。');
+      if (!loaded || historyLoading()) fail('请先加载完整历史 CSV。');
       const rows = buildRows(), merged = mergeRows(history,rows);
       if (!merged) return;
       exportCSVBlob([HEADER,...merged.rows],FILE);
       history = merged.rows; pending = pending || merged.changed;
+      if (merged.changed) historyRead.draftRevision++;
       showHistory(); notify('完整历史 CSV 已导出，请提交到 GitHub');
     } catch (err) { notify('导出失败：' + err.message); }
   };
@@ -387,24 +412,33 @@
   }
   window.SalesEstimateArchive = Object.freeze({buildRows,sendResearchToStudio,returnToStudioSource,updateControls,syncTrackingCalibrations,clearTrackingCalibrations,header:HEADER.slice()});
   async function loadRepository(selectedId) {
-    loading = true;
+    const read = beginHistoryRead();
+    let message;
+    let phase = 'idle';
     showHistory('正在读取仓库历史数据…');
     try {
-      history = parseCSV(await window.SalesSite.readProject(FILE));
+      const rows = parseCSV(await window.SalesSite.readProject(FILE));
+      if (read.id !== historyRead.operationId) return 'superseded';
+      if (read.revision !== historyRead.draftRevision) {
+        message = '读取期间历史已有本地改动，已保留当前数据。';
+        return 'preserved';
+      }
+      history = rows;
+      historyRead.draftRevision++;
       loaded = true; pending = false;
       origin = (window.SalesSite.projectUsesDatabase ? '数据库' : '仓库') + '历史数据已加载';
+      return 'updated';
     } catch (err) {
-      // Keep already loaded rows visible, but require a successful reload or an explicit import before merging.
-      origin = ''; loaded = false;
-      loading = false;
-      showHistory('读取仓库历史失败（' + err.message + '）。请刷新仓库历史，或导入完整历史 CSV 后再合并，避免丢失历史记录。');
-      return false;
+      if (read.id !== historyRead.operationId) return 'superseded';
+      phase = 'error';
+      message = '读取仓库历史失败（' + err.message + '）。请重试或导入完整历史 CSV。';
+      return 'failed';
+    } finally {
+      finishHistoryRead(read, phase, message, selectedId);
     }
-    loading = false; showHistory(undefined, selectedId);
-    return true;
   }
   $('archiveReload').onclick = () => {
-    if (loading) return;
+    if (historyLoading()) return;
     if (pending && !window.confirm('刷新仓库历史将替换当前会话的未提交数据。请确认已导出备份，是否继续？')) return;
     loadRepository();
   };
@@ -447,7 +481,7 @@
     $('archiveReload').textContent = '刷新数据库历史';
   }
   $('archivePublish').onclick = async () => {
-    if (publishing || loading) return;
+    if (publishing || historyLoading()) return;
     let rows;
     try { rows = buildRows(); }
     catch (error) { notify(error.message); return; }
@@ -492,6 +526,7 @@
     event.preventDefault();
     if (!reviewedRanking || publishing) return;
     const {rows, revision} = reviewedRanking;
+    const historyRevision = historyRead.draftRevision;
     const confirm = $('archivePublishConfirm');
     confirm.disabled = true;
     $('archivePublishError').textContent = '';
@@ -500,11 +535,13 @@
       await requestRanking({action:'save', rows, revision});
       publishDialog.close();
       let message = labelOf(rows[0]) + ' 已保存到数据库。';
-      if (pending) {
+      if (pending || historyLoading() || historyRevision !== historyRead.draftRevision) {
         message += '当前历史包含尚未提交的 CSV 改动，已保留。导出备份后可刷新数据库历史。';
       } else {
         const refreshed = await loadRepository(rows[0][col.dataset_id]);
-        message += refreshed ? '历史榜单已更新。' : '历史读取失败，请稍后刷新数据库历史。';
+        if (refreshed === 'updated') message += '历史榜单已更新。';
+        else if (refreshed === 'failed') message += '历史读取失败，请稍后刷新数据库历史。';
+        else message += '已保留当前历史操作，请按需刷新数据库历史。';
       }
       $('archivePublishStatus').textContent = message;
     } catch (error) {

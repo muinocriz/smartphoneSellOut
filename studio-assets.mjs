@@ -9,6 +9,6 @@ export const publicFiles=Object.freeze([
 ]);
 export const studioFiles=Object.freeze([
  'market-share.csv','market-share-data.js','csv-utils.js','sales-long-data.js',
- 'sales-estimator.html','sales-estimates.csv','model-master.csv','model-master.js','sales-long.csv','sales-tracking.js','sales-fusion.js','product-research.js','research/registry.js','research/topics/lifecycle-health.js','research/controller.js','sales-estimate-archive.js','poster-themes.js','poster-watermark.js','poster-export.js','studio-ui.css','iso-sales-week.js','brand-utils.js',
+ 'sales-estimator.html','sales-estimates.csv','model-master.csv','model-master.js','sales-long.csv','sales-tracking.js','sales-fusion.js','product-research.js','research/registry.js','research/topics/lifecycle-health.js','research/shared/market-model.js','research/controller.js','sales-estimate-archive.js','poster-themes.js','poster-watermark.js','poster-export.js','studio-ui.css','iso-sales-week.js','brand-utils.js',
  'sales-series.js','studio-preferences.js','studio-copy.js','studio-copy.json','sales-chart-layout.js','poster-typography.js','research-charts.js','sales-poster.js','sales-estimator.js','sales-studio.js','studio-panel-layout.js'
 ]);

@@ -1,19 +1,31 @@
 (function(root){
 'use strict';
-const versions=Object.freeze({research:8,visual:3,publication:11,weiboPrompt:1,panelLayout:1}),prefix='smartphoneSellOut.module3.';
+const versions=Object.freeze({research:8,visual:4,publication:12,weiboPrompt:1,panelLayout:1}),prefix='smartphoneSellOut.module3.';
 // Drop retired publishing-text fields from older saved schemes, retaining the
 // chart's visual settings, editable in-image copy and selected data/template.
 function selectFields(obj,keys){return Object.fromEntries(keys.filter(k=>Object.prototype.hasOwnProperty.call(obj||{},k)).map(k=>[k,obj[k]]));}
-function migrateVisual(data){const out=selectFields(data,['state','controls','watermark','typography']);out.controls=selectFields(out.controls,['posterExportWidth']);return out;}
-function migratePublication(data){const out=selectFields(data,['visual','template','signature','copy','dirty','duel']);out.visual=migrateVisual(out.visual);return out;}
+function migrateVisual(data){
+ const out=selectFields(data,['state','controls','watermark','typography']);
+ out.controls=selectFields(out.controls,['posterExportWidth']);
+ out.typography=PosterTypography.clean(out.typography);
+ return out;
+}
+function migratePublication(data){
+ const out=selectFields(data,['visual','template','signature','copy','dirty','duel']);
+ const copyFields=['title','subtitle','tagLabel','disclaimer','chartNote','chartHeader','chartSubheader'];
+ out.visual=migrateVisual(out.visual);
+ out.copy=selectFields(out.copy,copyFields);
+ out.dirty=selectFields(out.dirty,copyFields);
+ return out;
+}
 function read(name,fallback={}){
  try{
   const x=JSON.parse(localStorage.getItem(prefix+name)||'null');
   if(!x?.data||typeof x.data!=='object')return fallback;
   if(x.version===versions[name])return x.data;
   let migrated;
-  if(name==='visual'&&x.version===2)migrated=migrateVisual(x.data);
-  else if(name==='publication'&&x.version===10)migrated=migratePublication(x.data);
+  if(name==='visual'&&[2,3].includes(x.version))migrated=migrateVisual(x.data);
+  else if(name==='publication'&&[10,11].includes(x.version))migrated=migratePublication(x.data);
   else return fallback;
   write(name,migrated);return migrated;
  }catch(_){return fallback;}

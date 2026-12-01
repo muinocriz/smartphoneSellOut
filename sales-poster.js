@@ -46,11 +46,7 @@ function getPosterLayout(ctx,W,H,type,o,right,bottom,copy=getPosterCopy(type,o))
  const footerBlock=salesPosterLayout.posterRoleBlock(ctx,'footer',[...brandLines,...footerLines],footSize,'400',0);
  const footerEnd=Math.min(outer.y+outer.height-S.md,safeBottom-S.sm);
  const footerY=footerEnd-footerBlock.height-(footerBlock.height?S.xs:0);
- const markLeft=String(copy.markLeft??'').trim(),markRight=String(copy.markRight??'').trim();
  let cursor=outer.y+S.md;
- const markLeftBlock=salesPosterLayout.posterRoleBlock(ctx,'markLeft',markLeft?[markLeft]:[],T.note,'600',cursor),markRightBlock=salesPosterLayout.posterRoleBlock(ctx,'markRight',markRight?[markRight]:[],T.note,'600',cursor);
- const markBlock={y:Math.max(markLeft?markLeftBlock.y:cursor,markRight?markRightBlock.y:cursor)};
- if(markLeft||markRight)cursor+=(PosterTypography.has('markLeft')||PosterTypography.has('markRight')?Math.max(markLeft?markLeftBlock.height:0,markRight?markRightBlock.height:0):T.note)+S.xs;
  const titleLines=salesPosterLayout.posterRoleWrap(ctx,'title',copy.title,width,T.title,'750'),subtitleLines=salesPosterLayout.posterRoleWrap(ctx,'subtitle',copy.subtitle,width,T.subtitle,'500');
  const tagLines=salesPosterLayout.posterRoleWrap(ctx,'tag',copy.tagLabel,width-S.md,T.note,'650');
  const titleBlock=salesPosterLayout.posterRoleBlock(ctx,'title',titleLines,T.title,'750',cursor);cursor+=titleBlock.height+(titleLines.length?S.sm:0);
@@ -58,12 +54,10 @@ function getPosterLayout(ctx,W,H,type,o,right,bottom,copy=getPosterCopy(type,o))
  const tagTop=cursor,tagBlock=salesPosterLayout.posterRoleBlock(ctx,'tag',tagLines,T.note,'650',tagTop+S.xs);
  if(tagLines.length)cursor+=tagBlock.height+2*S.xs;
  const ruleY=cursor+S.xs,bodyTop=ruleY+S.sm,bodyBottom=footerY-S.sm;
- return {W,H,safeRight,safeBottom,left,right:rightEdge,width,cardX,cardRight,cardWidth:cardRight-cardX,bodyTop,bodyBottom,bodyHeight:bodyBottom-bodyTop,footerY,footerLines,brandNote,brandLines,footSize,copy,markLeft,markRight,markBlock,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,ruleY,footerBlock};
+ return {W,H,safeRight,safeBottom,left,right:rightEdge,width,cardX,cardRight,cardWidth:cardRight-cardX,bodyTop,bodyBottom,bodyHeight:bodyBottom-bodyTop,footerY,footerLines,brandNote,brandLines,footSize,copy,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,ruleY,footerBlock};
 }
 function posterFrame(ctx,L,o,p){
- const {left,right,width,markLeft,markRight,titleLines,subtitleLines,tagLines,markBlock,titleBlock,subtitleBlock,tagBlock,tagTop,ruleY}=L,T=salesPosterLayout.MOBILE_POSTER_TYPE,S=salesPosterLayout.POSTER_SPACE;
- if(markLeft)salesPosterLayout.posterRoleFit(ctx,'markLeft',markLeft,left,markBlock.y,T.note,p.accent,'600','left',width*.47);
- if(markRight)salesPosterLayout.posterRoleFit(ctx,'markRight',markRight,right,markBlock.y,T.note,p.sub,'600','right',width*.47);
+ const {left,right,width,titleLines,subtitleLines,tagLines,titleBlock,subtitleBlock,tagBlock,tagTop,ruleY}=L,T=salesPosterLayout.MOBILE_POSTER_TYPE,S=salesPosterLayout.POSTER_SPACE;
  titleLines.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'title',v,left,titleBlock.y+i*titleBlock.step,T.title,p.ink,'750','left',width));
  subtitleLines.forEach((v,i)=>salesPosterLayout.posterRoleFit(ctx,'subtitle',v,left,subtitleBlock.y+i*subtitleBlock.step,T.subtitle,p.sub,'500','left',width));
  if(tagLines.length){

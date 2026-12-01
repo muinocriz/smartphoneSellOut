@@ -106,11 +106,9 @@
   }
 
   function posterCopyDefaults(type,o){
-   if(namespace.studioContext.isResearchTemplate(type)&&namespace.studioContext.socialResearchSnapshot)return {
-    ...publicResearchCopy(namespace.studioContext.socialResearchSnapshot),markLeft:'',markRight:''
-   };
+   if(namespace.studioContext.isResearchTemplate(type)&&namespace.studioContext.socialResearchSnapshot)return publicResearchCopy(namespace.studioContext.socialResearchSnapshot);
    const hd=posterHeading(type);
-   return {title:hd.title,subtitle:hd.sub,tagLabel:defaultPosterTag(o),markLeft:'',markRight:'',
+   return {title:hd.title,subtitle:hd.sub,tagLabel:defaultPosterTag(o),
     disclaimer:namespace.studioContext.studioCopyConfig?.salesEstimator.disclaimer??''};
   }
 
@@ -119,7 +117,7 @@
    const limit=namespace.studioContext.isResearchTemplate(type)?researchPosterTitleLimit(namespace.studioContext.socialResearchSnapshot?.key):null;
    const titleInput=$('copyTitle');
    if(limit===null)titleInput.removeAttribute('maxlength');else titleInput.maxLength=limit;
-   const bind={title:'copyTitle',subtitle:'copySubtitle',tagLabel:'copyTagLabel',markLeft:'copyMarkLeft',markRight:'copyMarkRight',disclaimer:'copyDisclaimer',chartNote:'copyChartNote',chartHeader:'copyChartHeader',chartSubheader:'copyChartSubheader'};
+   const bind={title:'copyTitle',subtitle:'copySubtitle',tagLabel:'copyTagLabel',disclaimer:'copyDisclaimer',chartNote:'copyChartNote',chartHeader:'copyChartHeader',chartSubheader:'copyChartSubheader'};
    for(const [key,id] of Object.entries(bind)){
     if(force||!namespace.studioContext.socialCopyDirty[key])namespace.studioContext.socialCopyState[key]=defs[key]??'';
     if(key==='title'&&limit!==null&&namespace.studioContext.socialCopyState.title.length>limit){
@@ -130,7 +128,7 @@
    }
   }
 
-  function getPosterCopy(type,o){const defs=posterCopyDefaults(type,o);const copy={title:namespace.studioContext.socialCopyDirty.title?namespace.studioContext.socialCopyState.title:defs.title,subtitle:namespace.studioContext.socialCopyDirty.subtitle?namespace.studioContext.socialCopyState.subtitle:defs.subtitle,tagLabel:namespace.studioContext.socialCopyDirty.tagLabel?namespace.studioContext.socialCopyState.tagLabel:defs.tagLabel,markLeft:namespace.studioContext.socialCopyDirty.markLeft?namespace.studioContext.socialCopyState.markLeft:defs.markLeft,markRight:namespace.studioContext.socialCopyDirty.markRight?namespace.studioContext.socialCopyState.markRight:defs.markRight,disclaimer:namespace.studioContext.socialCopyDirty.disclaimer?namespace.studioContext.socialCopyState.disclaimer:defs.disclaimer};for(const k of ['chartNote'])copy[k]=namespace.studioContext.socialCopyDirty[k]?namespace.studioContext.socialCopyState[k]:(defs[k]??'');return copy;}
+  function getPosterCopy(type,o){const defs=posterCopyDefaults(type,o);const copy={title:namespace.studioContext.socialCopyDirty.title?namespace.studioContext.socialCopyState.title:defs.title,subtitle:namespace.studioContext.socialCopyDirty.subtitle?namespace.studioContext.socialCopyState.subtitle:defs.subtitle,tagLabel:namespace.studioContext.socialCopyDirty.tagLabel?namespace.studioContext.socialCopyState.tagLabel:defs.tagLabel,disclaimer:namespace.studioContext.socialCopyDirty.disclaimer?namespace.studioContext.socialCopyState.disclaimer:defs.disclaimer};for(const k of ['chartNote'])copy[k]=namespace.studioContext.socialCopyDirty[k]?namespace.studioContext.socialCopyState[k]:(defs[k]??'');return copy;}
 
   function resetPosterCopy(force=false){if(namespace.studioContext.researchStudioActive()){for(const k of namespace.studioContext.researchContentFields)namespace.studioContext.socialCopyDirty[k]=false;syncPosterCopyUI(namespace.studioContext.socialState.template,namespace.studioContext.socialData());if(!force)namespace.studioContext.updateSocial();return;}for(const k of Object.keys(namespace.studioContext.socialCopyDirty))namespace.studioContext.socialCopyDirty[k]=false;const o=namespace.studioContext.socialData();syncPosterCopyUI(namespace.studioContext.socialState.template,o,true);if(!force)namespace.studioContext.updateSocial()}
 

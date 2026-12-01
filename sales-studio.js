@@ -4,8 +4,8 @@ let posterTypographyConfig={},syncTypographyControls=()=>{};
 let studioCopyConfig=null,studioCopyLoadMessage='文案配置加载中，暂不能导出图卡。';
 const watermarkDefaults=PosterWatermark.defaults;
 const watermarkState={...watermarkDefaults};
-const socialCopyState={title:'',subtitle:'',tagLabel:'',markLeft:'',markRight:'',disclaimer:'',chartNote:''};
-const socialCopyDirty={title:false,subtitle:false,tagLabel:false,markLeft:false,markRight:false,disclaimer:false,chartNote:false};
+const socialCopyState={title:'',subtitle:'',tagLabel:'',disclaimer:'',chartNote:''};
+const socialCopyDirty={title:false,subtitle:false,tagLabel:false,disclaimer:false,chartNote:false};
 // Shared poster theme tokens for the estimator Canvas.
 const socialPalettes=window.PosterThemes.estimatorPalettes;
 function derivedData(){return deriveDataset(ds(),getFit())}
@@ -216,7 +216,7 @@ function initSocial(){PosterWatermark.mount(()=>watermarkState,()=>updateSocial(
  $('safeRight').oninput=ev=>{socialState.safeRight=Number(ev.target.value);redrawSafeAreaPreview()};
  $('safeBottom').oninput=ev=>{socialState.safeBottom=Number(ev.target.value);redrawSafeAreaPreview()};
  for(const key of ['A','B'])$('duel'+key).onchange=ev=>{socialState['duel'+key]=Number(ev.target.value);if(socialState.duelA===socialState.duelB){notify('请选择两个不同的机型');socialState['duel'+key]=(socialState['duel'+key]+1)%Math.max(2,socialData().models.length);$('duel'+key).value=String(socialState['duel'+key])}updateSocial()};
- [['copyTitle','title'],['copySubtitle','subtitle'],['copyTagLabel','tagLabel'],['copyMarkLeft','markLeft'],['copyMarkRight','markRight'],['copyDisclaimer','disclaimer'],['copyChartNote','chartNote']].forEach(([id,key])=>{$(id).addEventListener('input',ev=>{socialCopyState[key]=ev.target.value;socialCopyDirty[key]=true;updateSocial()})});
+ [['copyTitle','title'],['copySubtitle','subtitle'],['copyTagLabel','tagLabel'],['copyDisclaimer','disclaimer'],['copyChartNote','chartNote']].forEach(([id,key])=>{$(id).addEventListener('input',ev=>{socialCopyState[key]=ev.target.value;socialCopyDirty[key]=true;updateSocial()})});
  $('resetPosterCopy').onclick=()=>{resetPosterCopy();notify('已恢复当前模板默认文案')};
  $('downloadCard').onclick=saveCard;$('copyCardToClipboard').onclick=copyCardToClipboard;$('downloadVersions').onclick=saveCardVersions;$('downloadAllCards').onclick=saveBundle;
  $('exportChartData').onclick=()=>{if(researchStudioActive())exportCSVBlob(researchChartRows(socialResearchSnapshot),slugName(studioExportLabel())+'_图表数据.csv');};
@@ -240,8 +240,10 @@ function restoreStudioSession(){
  if(!saved.research&&['top','versus','brands','leader'].includes(saved.template))leaveResearchStudio(saved.template);
  if(saved.archive)socialArchiveDataset=saved.archive;
  if(saved.research)savedResearchHeader=saved.researchHeader;
- Object.assign(socialCopyState,saved.copy);
- Object.assign(socialCopyDirty,saved.dirty);
+ for(const key of Object.keys(socialCopyState)){
+  if(typeof saved.copy?.[key]==='string')socialCopyState[key]=saved.copy[key];
+  if(typeof saved.dirty?.[key]==='boolean')socialCopyDirty[key]=saved.dirty[key];
+ }
  updateDuelSelects(socialData());
  if(Array.isArray(saved.duel)){
   [socialState.duelA,socialState.duelB]=saved.duel;

@@ -52,11 +52,9 @@
       }
     }
     if(Array.isArray(saved.duel)){namespace.studioContext.socialState.duelA=Number.isInteger(saved.duel[0])?saved.duel[0]:0;namespace.studioContext.socialState.duelB=Number.isInteger(saved.duel[1])?saved.duel[1]:1;namespace.studioContext.updateDuelSelects();}
-   }else{
-    for(const k of ['markLeft','markRight'])if(typeof saved.copy?.[k]==='string'&&saved.dirty?.[k]){namespace.studioContext.socialCopyState[k]=saved.copy[k];namespace.studioContext.socialCopyDirty[k]=true;}
    }
    namespace.studioContext.updateSocial();
-   StudioPref.write('visual',getVisualPreferences());notify(same?'已恢复发布方案及图卡内文字':'当前数据与保存时不同，仅恢复样式、选题和账号水印；图卡内统计说明按当前数据生成');
+   StudioPref.write('visual',getVisualPreferences());notify(same?'已恢复发布方案及图卡内文字':'当前数据与保存时不同，仅恢复样式及选题；图卡内统计说明按当前数据生成');
   }
 
   function initPublicationPreferences(){

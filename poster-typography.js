@@ -1,7 +1,7 @@
 /* Popular Models and Ranking Research poster typography. Overrides are sparse: absence preserves the original adaptive design. */
 const PosterTypography=(()=>{
  const common={
-  title:['主标题',24,750],subtitle:['副标题',14,500],tag:['标签',12,650],footer:['来源及免责声明（页脚）',8,400],watermark:['水印文字',null,700]
+  title:['主标题',24,750],subtitle:['副标题',14,500],tag:['标签',8,650],footer:['来源及免责声明（页脚）',8,400],watermark:['水印文字',null,700]
  };
  const groups={
   top:{rank:['排名',12,500],model:['机型名称',13,500],sale:['销量数值',12,500]},
@@ -63,7 +63,10 @@ const PosterTypography=(()=>{
   return n==null?fallback:n*3;
  }
  function spacing(key,fallback){return current('spacing')[key]??fallback;}
- function readabilityMin(fallback){return activeRole==='axis'||activeRole==='legend'?size(activeRole,fallback):fallback;}
+ function readabilityMin(fallback){
+  if(activeRole==='tag')return size('tag',common.tag[1]*3);
+  return activeRole==='axis'||activeRole==='legend'?size(activeRole,fallback):fallback;
+ }
  function font(size,weight,base,role=activeRole){
   const a=current(role),family=a.family==='sans'?ImageFonts.sans:a.family==='serif'?ImageFonts.serif:a.family==='mono'?ImageFonts.mono:base;
   const defaultWeight=profile&&activeType.startsWith('research:')&&['axis','legend'].includes(role)?lineStyle('weight'):weight;

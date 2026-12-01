@@ -64,7 +64,7 @@
      ctx.restore();
     }
     points(chart,scale,p=>{if(p.previous){ctx.save();ctx.strokeStyle=p.color;ctx.lineWidth=researchPosterLayout.mobilePosterActive(ctx)?researchPosterLayout.MOBILE_POSTER_TYPE.line:4;ctx.setLineDash(p.previous.dashed?[11,8]:[]);ctx.beginPath();ctx.moveTo(p.previous.x,p.previous.y);ctx.lineTo(p.x,p.y);ctx.stroke();ctx.restore();}
-     researchPosterLayout.canvasMarker(ctx,p.marker,p.x,p.y,researchPosterLayout.mobilePosterActive(ctx)?(chart.periods.length>35?researchPosterLayout.posterDp(1.2):researchPosterLayout.MOBILE_POSTER_TYPE.marker):(chart.periods.length>35?3.5:5),p.color,p.estimated);
+     researchPosterLayout.canvasMarker(ctx,p.marker,p.x,p.y,researchPosterLayout.mobilePosterActive(ctx)?researchPosterLayout.MOBILE_POSTER_TYPE.marker:(chart.periods.length>35?3.5:5),p.color,p.estimated);
     });
     if(chart.alerts&&chart.lines[1])chart.alerts.forEach((level,i)=>{
      const v=chart.lines[1].values[i];

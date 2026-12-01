@@ -77,9 +77,10 @@
    const {ticks:yTicks,high:maxY}=SalesChartLayout.integerAxis(0,Math.max(80,...yy));
    const mobile=researchPosterLayout.mobilePosterActive(ctx),xStep=Math.max(20,Math.ceil(maxX/6/20)*20),xTicks=[];
    for(let v=0;v<=maxX;v+=xStep)xTicks.push(v);
-   const xLayout=mobile?researchPosterChartLayout.posterXAxisLayout(ctx,xTicks.map(v=>v+'%')):null;
+   const formatPercentTick=v=>v+'%';
+   const xLayout=mobile?researchPosterChartLayout.posterXAxisLayout(ctx,xTicks.map(formatPercentTick)):null;
    const extra=mobile?Math.max(0,xLayout.height+researchPosterLayout.posterDp(4)+researchPosterLayout.posterTypeSize('axisTitle',font)-40*f):0;
-   const x0=left+(mobile?researchPosterChartLayout.posterAxisGutter(ctx,yTicks.map(v=>v+'%')):64*f),x1=right-24*f,y0=top+44*f,y1=bottom-82*f-extra;
+   const x0=left+(mobile?researchPosterChartLayout.posterAxisGutter(ctx,yTicks,formatPercentTick):64*f),x1=right-24*f,y0=top+44*f,y1=bottom-82*f-extra;
    if(!researchPosterLayout.auditPlot(ctx,x1-x0,y1-y0,'生命周期象限绘图区',260,160))return;
    const x=v=>x0+Math.max(0,Math.min(maxX,v))/maxX*(x1-x0);
    const y=v=>y1-Math.max(0,Math.min(maxY,v))/maxY*(y1-y0);
@@ -95,12 +96,12 @@
    });
    for(const v of yTicks){
     ctx.strokeStyle=p.hair;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x0,y(v));ctx.lineTo(x1,y(v));ctx.stroke();
-    const lb=v+'%';
+    const lb=formatPercentTick(v);
     if(mobile)researchPosterChartLayout.posterYAxisTick(ctx,lb,x0,y(v),p);else researchPosterLayout.posterRoleCanvas(ctx,'axis',lb,x0-8*f,y(v)+4*f,small,p.sub,'500','right');
    }
    for(const v of xTicks){
     ctx.strokeStyle=p.hair;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(x(v),y0);ctx.lineTo(x(v),y1);ctx.stroke();
-    const lb=v+'%';
+    const lb=formatPercentTick(v);
     if(mobile)researchPosterChartLayout.posterXAxisTick(ctx,lb,x(v),y1,xLayout,p);else researchPosterLayout.posterRoleCanvas(ctx,'axis',lb,x(v),y1+20*f,small,p.sub,'500','center');
    }
    // Diagonal W8 = W4 reference line.

@@ -12,6 +12,9 @@
   if (!namespace.marketCoverage || !namespace.marketCompetition) {
     throw new Error('缺少跨市场专题 research/topics/market-coverage.js 或 market-competition.js');
   }
+  if (!namespace.productAggregation || !['price','position','chip','age','cross'].every(id => namespace.attributeTopics?.[id])) {
+    throw new Error('缺少产品属性专题或 research/shared/product-aggregation.js');
+  }
   if (!namespace.snapshot) throw new Error('缺少研究快照适配 research/snapshot.js');
   if (!namespace.lifecycle) throw new Error('缺少生命周期专题 research/topics/lifecycle-health.js');
   const capabilities = id => namespace.registry.capabilities[id];
@@ -1077,23 +1080,6 @@
 
   // Shared attribute-study output. The same frozen chart/table is consumed by the studio.
   let attributePublicationInfo=null;
-  const attributeColors=['#2563eb','#ea580c','#059669','#9333ea','#db2777','#0891b2','#92400e','#64748b','#be123c','#4d7c0f','#0369a1','#7c3aed','#b45309','#0f766e'];
-  const attrColor=(name,i)=>name===Product.UNKNOWN?'#94a3b8':name==='其他已知类别'?'#64748b':window.BrandUtils.color(name)||attributeColors[i%attributeColors.length];
-  function attributeSettings(key){
-    if(key==='price')return {cuts:$('priceCuts').value,view:$('priceView').value,metric:$('priceMetric').value,brandLevel:$('priceBrandLevel').value};
-    if(key==='position'){
-      const view=$('positionView').value;
-      return {view,brandLevel:$('positionBrandLevel').value,high:$('positionHigh').value,...(view==='weighted'?{axis:$('positionAxis').value==='log'?'log':'linear'}:{})};
-    }
-    if(key==='age')return {view:$('ageView').value,metric:$('ageMetric').value,brandLevel:$('ageBrandLevel').value,ageCuts:Product.AGE_CUTS};
-    if(key==='cross')return {row:$('crossRow').value,column:$('crossColumn').value,metric:$('crossMetric').value,range:$('crossRange').value,limit:$('crossLimit').value,ageCuts:Product.AGE_CUTS,priceCuts:$('crossPriceCuts').value};
-    return {dimension:$('chipDimension').value,view:$('chipView').value,metric:$('chipMetric').value,limit:$('chipLimit').value};
-  }
-  const attrMetricLabel=metric=>metric==='marketShare'?'占估算全市场份额':metric==='share'?'样本销量占比':metric==='count'?(activeExpanded?'扩展统计项数':'入榜统计项数'):'样本销量';
-  const attrUnit=metric=>metric==='share'||metric==='marketShare'?'%':metric==='count'?'项':'万台';
-  const pct=(v,total)=>total>0?100*v/total:null;
-  const nonempty=w=>w.valid&&w.count>0;
-  function attrValue(stats,metric,denom){return metric==='share'||metric==='marketShare'?pct(stats?.sales||0,denom):metric==='count'?(stats?.count||0):(stats?.sales||0);}
   function marketCentersByPeriod(scopeId){
     if(!marketCache)return new Map();
     let cfg;
@@ -1103,204 +1089,31 @@
     if(!raw)return new Map();
     return new Map(marketModelRecords({...raw,weeks:raw.fullWeeks,expanded:false},cfg).records.filter(r=>r.interval&&Number.isFinite(r.center)&&r.center>0).map(r=>[r.period,r]));
   }
-  function attrBrand(x,level){return x.model?.[level]?Product.value(x.model,level):(level==='brand_group'?window.BrandUtils.groupLabel(window.BrandUtils.classify('',x.brand))||Product.UNKNOWN:Product.UNKNOWN);}
   function attrPlot(chart,label){researchPublicationChart=chart;if(chart.kind)ResearchCharts.renderComposition($('researchChart'),chart,label);else ResearchCharts.svgLine($('researchChart'),$('researchLegend'),chart,label);}
   function setAttributeInfo(metricLabel,periods,note,detail){
     const adjacent=researchPublicationChart?.kind==='brandStack'&&researchPublicationChart.connectAdjacentBands;
     const ribbonNote=adjacent?'相邻有效周之间使用同类别半透明色带，缺失周断开；色带不是销量迁移。':'';
     attributePublicationInfo={metricLabel,range:periods.length?periods[0]+'—'+periods.at(-1):'',effectivePeriods:periods,note:[note,ribbonNote].filter(Boolean).join('；'),detail};
   }
-  function attrRows(per,labels,classify,knownField){
-    const out=[];
-    for(const w of per){
-      const stats=Product.aggregate(w.entries,classify),unknown=w.entries.filter(x=>knownField(x)===Product.UNKNOWN).reduce((s,x)=>s+x.units,0);
-      for(const name of labels){const a=stats.get(name);out.push([w.period,w.status,w.count??'',numberText(w.total,4),name,w.valid?(a?.count||0):'',w.valid?numberText(a?.sales||0,4):'',w.valid?numberText(pct(a?.sales||0,w.total)):'',w.valid?numberText(unknown,4):'',w.valid?numberText(pct(w.total-unknown,w.total)):'']);}
-    }
-    return out;
-  }
-  const attrHeaders=['周期','样本状态','筛选后入榜统计项数','样本销量/万台','类别','类别入榜统计项数','类别销量/万台','类别销量占比/%','未知属性销量/万台','已知属性销量覆盖率/%'];
-  function attrTrend(per,labels,classify,metric,view,denoms=null){
-    const maps=per.map(w=>Product.aggregate(w.entries,classify)),unit=attrUnit(metric);
-    const denomOf=(w,j)=>denoms?denoms[j]:w.total;
-    const isPct=metric==='share'||metric==='marketShare';
-    return {kind:view==='stack'?'brandStack':undefined,connectAdjacentBands:view==='stack',periods:per.map(w=>w.period),calendarPeriods:per.filter((w,j)=>nonempty(w)&&(!isPct||(denomOf(w,j)>0))).map(w=>w.period),unit,limit:isPct?100:undefined,lines:labels.map((name,i)=>({name,color:attrColor(name,i),values:per.map((w,j)=>{const d=denomOf(w,j);return nonempty(w)&&(!isPct||d>0)?attrValue(maps[j].get(name),metric,d):null;})}))};
-  }
-  function attrMatrix(last,rows,columns,rowOf,colOf,metric,denom=null){
-    const d=denom!==null?denom:last.total,isPct=metric==='share'||metric==='marketShare';
-    const maps=new Map(rows.map(k=>[k,Product.aggregate(last.entries.filter(x=>rowOf(x)===k),colOf)]));
-    const records=rows.flatMap(r=>columns.map(c=>{const a=maps.get(r).get(c);return [last.period,last.status,r,c,a?.count||0,numberText(a?.sales||0,4),numberText(pct(a?.sales||0,d))];}));
-    const chart={kind:'brandStack',periods:rows,calendarPeriods:(!isPct||d>0)?[last.period]:[],unit:attrUnit(metric),limit:isPct?100:undefined,lines:columns.map((name,i)=>({name,color:attrColor(name,i),values:rows.map(k=>(!isPct||d>0)?attrValue(maps.get(k).get(name),metric,d):null)}))};
-    return {records,chart};
-  }
-  function crossHeatmap(matrix,rowLabels,colLabels,metric,effective,rowLabel,colLabel){
-    const unit=metric==='count'?'项次':metric==='volume'?'万台':'%';
-    return {kind:'heatmap',periods:rowLabels,calendarPeriods:effective,unit,rowLabel,colLabel,lines:colLabels.map(name=>({name,values:rowLabels.map(r=>Product.matrixValue(matrix,r,name,metric))}))};
-  }
-  function crossRecords(matrix,rows,cols,range,periods){
-    const cov=[pct(matrix.knownRow,matrix.total),pct(matrix.knownCol,matrix.total),pct(matrix.knownBoth,matrix.total)];
-    return rows.flatMap(r=>cols.map(c=>{const v=matrix.cells.get(r)?.get(c)||{sales:0,count:0};return [range,periods.join(' / '),periods.length,r,c,v.count,numberText(v.sales,4),numberText(Product.matrixValue(matrix,r,c,'share')),numberText(Product.matrixValue(matrix,r,c,'row_share')),numberText(Product.matrixValue(matrix,r,c,'col_share')),numberText(matrix.total,4),...cov.map(x=>numberText(x))];}));
-  }
-  const crossHeaders=['统计区间','有效自然周','有效周数','行类别','列类别','入榜统计项次','样本销量/万台','全样本销量占比/%','行内销量占比/%','列内销量占比/%','全部样本销量/万台','行属性覆盖率/%','列属性覆盖率/%','双属性覆盖率/%'];
-  function renderCrossStudy(per,weeks,cfg,general,sample,ageOf){
-    const notice=$('researchNotice'),fields=new Map(Product.AGE_FIELDS),limit=Number(cfg.limit);
-    const hasPrice=cfg.row==='price_band'||cfg.column==='price_band';
-    visible($('crossPriceWrap'),hasPrice);
-    $('researchDesc').textContent=general+' 可交叉两个不同属性；区间汇总是有效榜单的样本销量之和，不是完整市场累计。同一机型每周入榜计一次；代际年龄以完整主数据中同品牌、同系列、同代际的最早有效正式开售日为起点，按当周计算，后续成员上市不重置。行内/列内占比的分母包含该行/列未知类别。'+(hasPrice&&activeExpanded?' 扩展合计项按全部成员的首发价与当前分界线判断；同带归类，跨带或缺失归未知，不拆分。':'');
-    if(cfg.row===cfg.column||!fields.has(cfg.row)||!fields.has(cfg.column)){notice.textContent='请选择两个不同的有效属性。';return;}
-    if(!Number.isSafeInteger(limit)||limit<1||limit>8){notice.textContent='每轴主要已知类别须为1–8之间的整数。';return;}
-    const cuts=hasPrice?Product.parseCuts(cfg.priceCuts):Product.DEFAULT_CUTS;
-    if(hasPrice&&!cuts){notice.textContent='请输入1–8个严格递增的正整数价格分界线（不超过1000000元）。';return;}
-    const selected=cfg.range==='last'?[per.at(-1)]:per,usable=selected.filter(nonempty),periods=usable.map(w=>w.period);
-    if(!usable.length){notice.textContent=cfg.range==='last'?'所选末周无有效样本，不自动换周。':'所选区间无有效筛选后样本。';return;}
-    const dimension=(entry,field)=>field==='price_band'?Product.priceBand(entry.model,cuts):Product.dimension(entry,field,ageOf);
-    const entries=usable.flatMap(w=>w.entries),rowOf=x=>dimension(x,cfg.row),colOf=x=>dimension(x,cfg.column),matrix=Product.cross(entries,rowOf,colOf);
-    // Keep price bands in numeric order even though non-price attributes are ranked by sales.
-    const priceLabels=Product.bandLabels(cuts),priceIndex=new Map(priceLabels.map((label,i)=>[label,i]));
-    priceIndex.set('其他已知类别（合并）',priceLabels.length);
-    priceIndex.set(Product.UNKNOWN,priceLabels.length+1);
-    const ordered=(keys,field)=>field==='price_band'?[...keys].sort((a,b)=>(priceIndex.get(a)??Infinity)-(priceIndex.get(b)??Infinity)):keys;
-    const rows=ordered(Product.rankedKeys(matrix.rows),cfg.row),cols=ordered(Product.rankedKeys(matrix.cols),cfg.column);
-    const r=Product.displayDimension(matrix.rows,limit),c=Product.displayDimension(matrix.cols,limit);
-    r.labels=ordered(r.labels,cfg.row);c.labels=ordered(c.labels,cfg.column);
-    const collapsed=Product.cross(entries,x=>r.collapse(rowOf(x)),x=>c.collapse(colOf(x))),rowLabel=fields.get(cfg.row),colLabel=fields.get(cfg.column);
-    const range=selected[0].period+'—'+selected.at(-1).period,metricLabel=({volume:'样本销量（万台）',count:activeExpanded?'扩展统计项次':'入榜统计项次',share:'全样本销量占比',row_share:'行内销量占比',col_share:'列内销量占比'})[cfg.metric];
-    researchTable(crossHeaders.map((h,i)=>i===3?rowLabel:i===4?colLabel:h),crossRecords(matrix,rows,cols,range,periods));
-    const chart=crossHeatmap(collapsed,r.labels,c.labels,cfg.metric,periods,rowLabel,colLabel);
-    if(chart.lines.some(l=>l.values.some(Number.isFinite)))attrPlot(chart,rowLabel+' × '+colLabel);
-    const ageDetail=cfg.row==='age_band'||cfg.column==='age_band'?'代际年龄按同品牌、同系列、同代际最早有效正式开售日计算；后发成员不重置；合并项跨年龄区间或无法判断归未知；':'';
-    const coverage=pct(matrix.knownBoth,matrix.total),priceDetail=hasPrice?'价格分界线 '+cuts.join(' / ')+' 元；'+(activeExpanded?'扩展合计项同带归类，跨带或缺失归未知；':''):'';
-    setAttributeInfo(rowLabel+' × '+colLabel+' · '+metricLabel,periods,'未知独立；次要类别合并；颜色按数值统一标尺；非全市场',priceDetail+ageDetail+'所选区间 '+range+'；实际有效 '+periods.length+'/'+selected.length+' 周；完整 '+rows.length+'×'+cols.length+' 矩阵见 CSV；合并后图表 '+r.labels.length+'×'+c.labels.length+'；双属性销量覆盖率 '+(coverage===null?'—':coverage.toFixed(2)+'%')+'；'+general);
-    notice.textContent=sample+' · '+metricLabel+' · '+periods.length+'/'+selected.length+' 周有样本 · 完整 '+rows.length+'×'+cols.length+'，图表 '+r.labels.length+'×'+c.labels.length+' · 双属性覆盖率 '+(coverage===null?'—':coverage.toFixed(2)+'%');
-  }
-  function renderAgeStudy(per,weeks,cfg,general,sample,ageOf){
-    const notice=$('researchNotice'),last=per.at(-1),valid=per.filter(nonempty),classify=ageOf,labels=[...Product.ageLabels(),Product.UNKNOWN],metric=cfg.metric;
-    const brandView=cfg.view==='brand'||cfg.view==='new';
-    visible($('ageBrandWrap'),brandView);visible($('ageMetricWrap'),cfg.view!=='new');
-    $('researchDesc').textContent=general+' 代际年龄以完整主数据中同品牌、同系列、同代际的最早有效正式开售日为起点，按观测自然周计算；后发成员不重置周龄，P0 为不完整首销周。默认 P0–W4、W5–W12、W13–W26、W27–W52、W53及以上；跨代合并项仅在全部成员代际年龄区间一致时归类；其余无法判断的统计项计入未知。新代际为 P0–W4，不以首次上榜代替上市。';
-    const note='按同代最早有效正式开售日计算代际周龄；后发成员不重置；未知计入分母；非全市场';
-    let effective=[],metricLabel='代际年龄'+attrMetricLabel(metric);
-    if(cfg.view==='brand'){
-      if(!nonempty(last)){notice.textContent='所选末周无有效样本，不自动换周。';return;}
-      const brand=x=>Product.value(x.model,cfg.brandLevel),matrix=Product.cross(last.entries,brand,classify),rows=Product.rankedKeys(matrix.rows),r=Product.displayDimension(matrix.rows,8);
-      const collapsed=Product.cross(last.entries,x=>r.collapse(brand(x)),classify);effective=[last.period];
-      researchTable(crossHeaders.map((h,i)=>i===3?'品牌':i===4?'代际年龄':h),crossRecords(matrix,rows,labels,last.period,effective));
-      attrPlot(crossHeatmap(collapsed,r.labels,labels,metric,effective,'品牌','代际年龄'),'品牌 × 代际年龄');
-    }else if(cfg.view==='new'){
-      const brand=x=>Product.value(x.model,cfg.brandLevel),ranked=Product.rankGroups(per,brand),known=ranked.filter(k=>k!==Product.UNKNOWN),major=known.slice(0,8),other='其他已知类别';
-      const shown=[...major,...(known.length>major.length?[other]:[]),...(ranked.includes(Product.UNKNOWN)?[Product.UNKNOWN]:[])],chartBrand=x=>{const k=brand(x);return k===Product.UNKNOWN||major.includes(k)?k:other;};
-      function stats(entries){const total=entries.reduce((s,x)=>s+x.units,0),newSales=entries.filter(x=>classify(x)===labels[0]).reduce((s,x)=>s+x.units,0),unknown=entries.filter(x=>classify(x)===Product.UNKNOWN).reduce((s,x)=>s+x.units,0);return {total,newSales,unknown,share:pct(newSales,total),coverage:pct(total-unknown,total)};}
-      const rows=per.flatMap(w=>ranked.map(k=>{const a=stats(w.entries.filter(x=>brand(x)===k));return [w.period,w.status,k,w.valid?numberText(a.total,4):'',w.valid?numberText(a.newSales,4):'',w.valid?numberText(a.unknown,4):'',w.valid?numberText(a.coverage):'',w.valid?numberText(a.share):''];}));
-      researchTable(['周期','样本状态','品牌','品牌样本销量/万台','新代际销量/万台','未知代际年龄销量/万台','代际年龄覆盖率/%','新代际占品牌样本/%'],rows);
-      const lines=shown.map((name,i)=>({name,color:attrColor(name,i),values:per.map(w=>nonempty(w)?stats(w.entries.filter(x=>chartBrand(x)===name)).share:null)}));
-      effective=per.filter((w,i)=>lines.some(l=>Number.isFinite(l.values[i]))).map(w=>w.period);metricLabel='品牌新代际销量贡献率（P0–W4）';
-      if(effective.length)attrPlot({periods:per.map(w=>w.period),calendarPeriods:effective,unit:'%',limit:100,lines},metricLabel);
-    }else{
-      researchTable(attrHeaders.map((h,i)=>i===4?'代际年龄':i===8?'未知代际年龄销量/万台':i===9?'代际年龄覆盖率/%':h),attrRows(per,labels,classify,classify));
-      const chart=attrTrend(per,labels,classify,metric,cfg.view);effective=chart.calendarPeriods;if(effective.length)attrPlot(chart,metricLabel);
-    }
-    const unknown=last?.entries.filter(x=>classify(x)===Product.UNKNOWN).reduce((s,x)=>s+x.units,0)||0,coverage=last?.total>0?pct(last.total-unknown,last.total):null;
-    setAttributeInfo(metricLabel,effective,note,'代际年龄分组 '+labels.join(' / ')+'；新代际贡献以品牌全部筛选样本为分母；未知年龄计入分母；完整分类见 CSV。');
-    notice.textContent=metricLabel+' · '+sample+' · '+valid.length+'/'+weeks.length+' 周有样本 · 末周代际年龄覆盖率 '+(coverage===null?'—':coverage.toFixed(2)+'%');
+  const attributeAggregation = namespace.productAggregation.create({ numberText, isExpanded: () => activeExpanded });
+  const attributeServices = Object.freeze({
+    $, visible, numberText, researchTable, attrPlot, setAttributeInfo, market: marketData,
+    marketCentersByPeriod, ensureMarketData, aggregation: attributeAggregation
+  });
+  function attributeSettings(key) {
+    return namespace.attributeTopics[key].readSettings($);
   }
   function renderAttributeStudy(scope,weeks){
     const key=researchView,notice=$('researchNotice'),cfg=attributeSettings(key);
-    const per=Product.observed(weeks,scope.expanded?{get:researchModel}:archiveBridge.masterCatalog,col,filters()),last=per.at(-1),valid=per.filter(nonempty),periods=valid.map(w=>w.period);
+    const per=Product.observed(weeks,scope.expanded?{get:researchModel}:archiveBridge.masterCatalog,col,filters()),last=per.at(-1),valid=per.filter(attributeAggregation.nonempty);
     const sample=scope.expanded?'扩展销量样本':topKValue()===null?'原始榜单全量':'固定 TOP'+topKValue();
     const general=scope.expanded?'使用统一去重后的扩展销量，再应用属性筛选；合计项仅采用一致的属性，不拆分销量，未知或跨类别属性保留为未知。占比以筛选后全部扩展样本销量为分母；统计项数量不是SKU数。非全市场，不插补。':'先按原始排名确定有效榜单，再限定属性筛选；仅原始观测，不插补。占比以筛选后全部入榜样本销量为分母，未知属性仍计入分母；非全市场。历史堆叠图相邻有效周以半透明色带连接同一类别，缺失周断连；色带不代表用户或销量转移。';
     const suffix=' · '+sample+' · '+valid.length+'/'+weeks.length+' 周有筛选后样本';
     if(!archiveBridge.masterCatalog){notice.textContent='机型主数据未加载，产品属性专题暂不可用；其他销量研究不受影响。';return;}
-    if(key==='cross'||key==='age'){
-      const ageOf=Product.generationAgeClassifier(archiveBridge.masterCatalog);
-      if(key==='cross')renderCrossStudy(per,weeks,cfg,general,sample,ageOf);
-      else renderAgeStudy(per,weeks,cfg,general,sample,ageOf);
-      return;
-    }
-    if(key==='price'){
-      const cuts=Product.parseCuts(cfg.cuts);visible($('priceBrandWrap'),cfg.view==='matrix');
-      const useMarket=cfg.metric==='marketShare';
-      $('researchDesc').textContent=general+' 首发价为起售价，不是成交价；含其他版本的统计项按主数据代表性首发价归类，不拆分销量。'+(scope.expanded?' 扩展合计项全部成员同属当前价格带时归入该带，跨带或价格缺失归未知。':'')+(useMarket?' 占估算全市场份额以同周市场规模情景中点（SKU约束推导）为分母，无同周全市场份额或无可行区间时留空；顶部留白对应未追踪榜外销量。':'');
-      if(!cuts){notice.textContent='请输入1–8个严格递增的正整数价格分界线（不超过1000000元）。';return;}
-      if(useMarket&&!marketCache&&!marketError){
-        notice.textContent='正在读取全市场品牌份额数据以计算估算全市场规模…';
-        if(!marketPending)ensureMarketData();
-        return;
-      }
-      const marketCenters=useMarket?marketCentersByPeriod(scope.id):null;
-      const denoms=useMarket?per.map(w=>marketCenters.get(w.period)?.center??null):null;
-      const classify=x=>Product.priceBand(x.model,cuts),labels=[...Product.bandLabels(cuts),Product.UNKNOWN],metric=cfg.metric;
-      const metricLabel='首发价格带'+attrMetricLabel(metric),note='首发起售价分组（含版本项用代表价）；'+(scope.expanded?'扩展合计项同带归类，跨带或缺失归未知；':'')+(useMarket?'以同周估算全市场规模中点为分母（条件性估算）；':'未知计入分母；非全市场');
-      if(cfg.view==='matrix'){
-        if(!nonempty(last)){notice.textContent='所选末周无有效样本，不自动改用较早周。';return;}
-        const lastCenter=useMarket?(marketCenters.get(last.period)?.center??null):null;
-        if(useMarket&&!(lastCenter>0)){notice.textContent='所选末周（'+last.period+'）缺少同周全市场份额或可行市场规模区间，无法折算全市场份额。'+(marketError?' '+marketError:'');return;}
-        const colOf=x=>attrBrand(x,cfg.brandLevel),columns=Product.rankGroups([last],colOf);
-        const {records,chart}=attrMatrix(last,labels,columns,classify,colOf,metric,useMarket?lastCenter:null);
-        researchTable(['周期','样本状态','首发价格带','品牌',scope.expanded?'扩展统计项数':'入榜统计项数','销量/万台',useMarket?'占估算全市场份额/%':'占末周筛选样本销量/%'],records);
-        attrPlot(chart,'末周价格带与品牌');setAttributeInfo(metricLabel+' · 品牌矩阵',[last.period],note,useMarket?'矩阵百分比以末周估算全市场规模中点（'+numberText(lastCenter,2)+'万台）为分母。':'矩阵百分比以整个末周筛选样本为分母，而非各价格带内部。');
-      }else{
-        if(useMarket){
-          const mRows=[];
-          per.forEach((w,j)=>{
-            const stats=Product.aggregate(w.entries,classify),unknown=w.entries.filter(x=>classify(x)===Product.UNKNOWN).reduce((s,x)=>s+x.units,0),mc=denoms[j];
-            for(const name of labels){const a=stats.get(name);mRows.push([w.period,w.status,w.count??'',numberText(w.total,4),numberText(mc,4),name,w.valid?(a?.count||0):'',w.valid?numberText(a?.sales||0,4):'',w.valid&&mc>0?numberText(pct(a?.sales||0,mc)):'',w.valid?numberText(pct(a?.sales||0,w.total)):'',w.valid?numberText(unknown,4):'',w.valid?numberText(pct(w.total-unknown,w.total)):'']);}
-          });
-          researchTable(['周期','样本状态',scope.expanded?'筛选后扩展项数':'筛选后入榜统计项数','样本销量/万台','估算全市场规模中点/万台','类别',scope.expanded?'类别扩展项数':'类别入榜统计项数','类别销量/万台','占估算全市场份额/%','占样本销量/%','未知属性销量/万台','已知属性销量覆盖率/%'],mRows);
-        }else researchTable(attrHeaders,attrRows(per,labels,classify,classify));
-        const chart=valid.length?attrTrend(per,labels,classify,metric,cfg.view,denoms):null;
-        if(chart&&chart.calendarPeriods.length)attrPlot(chart,'价格带竞争');
-        setAttributeInfo(metricLabel,chart?chart.calendarPeriods:[],note,'价格分界线：'+cuts.join(' / ')+' 元；'+general);
-      }
-      const cov=last?.total>0?pct(last.entries.reduce((sum,x)=>sum+(classify(x)!==Product.UNKNOWN?x.units:0),0),last.total):null;
-      const mHint=useMarket?' · 同周可折算全市场 '+denoms.filter(v=>v>0).length+'/'+per.length+' 周'+(!scope.expanded?'（建议切换至“扩展销量”以覆盖榜外高端机型）':'')+(marketError?' · '+marketError:''):'';
-      notice.textContent=metricLabel+suffix+' · 末周价格带销量覆盖率 '+(cov===null?'—':cov.toFixed(2)+'%')+mHint;return;
-    }
-    if(key==='position'){
-      const threshold=Number(cfg.high);$('researchDesc').textContent=general+' 加权首发价以价格有效的销量为分母，仅未知或无效价格不参与加权；含其他版本的统计项使用主数据代表性首发价；高价位贡献以筛选样本（含未知价格）为分母，不是成交 ASP。';
-      if(!Number.isSafeInteger(threshold)||threshold<=0||threshold>1000000){notice.textContent='请输入1–1000000元的整数高价门槛。';return;}
-      const classify=x=>attrBrand(x,cfg.brandLevel),labels=Product.rankGroups(per,classify),selected=cfg.view==='scatter'?[last]:per;
-      const byWeek=selected.map(w=>new Map(labels.map(k=>[k,Product.priceStats(w.entries.filter(x=>classify(x)===k),threshold)])));
-      const rows=selected.flatMap((w,i)=>labels.map(k=>{const a=byWeek[i].get(k);return [w.period,w.status,k,w.valid?numberText(a.sales,4):'',w.valid?numberText(a.known,4):'',w.valid?numberText(a.unknown,4):'',w.valid?numberText(a.coverage):'',w.valid?numberText(a.weightedPrice,2):'',w.valid?numberText(a.high,4):'',w.valid?numberText(a.highShare):'',w.valid?numberText(pct(a.high,w.total)):''];}));
-      researchTable(['周期','样本状态','品牌','品牌样本销量/万台','价格有效销量/万台','未知价格销量/万台','价格覆盖率/%','销量加权首发价/元','高价位销量/万台','高价位占品牌样本/%','高价位占全部筛选样本/%'],rows);
-      const note='代表性首发价加权，非 ASP；价格覆盖率见 CSV';
-      let chart,metricLabel,effective;
-      if(cfg.view==='scatter'){
-        const points=labels.map(k=>({k,...byWeek[0].get(k)})).filter(a=>nonempty(last)&&a.weightedPrice!==null&&a.sales>0).slice(0,12);
-        metricLabel='品牌样本销量 × 加权首发价';effective=points.length?[last.period]:[];
-        if(points.length)chart={kind:'scatter',xLabel:'品牌样本销量（万台）',yLabel:'销量加权首发价（元）',periods:points.map(a=>a.k),calendarPeriods:effective,lines:[{name:'样本销量',values:points.map(a=>a.sales)},{name:'加权首发价',values:points.map(a=>a.weightedPrice)}]};
-      }else{
-        const high=cfg.view==='high';metricLabel=high?'品牌高价位销量贡献率（≥'+threshold+'元）':'销量加权首发价（元）';
-        const lines=labels.map((k,i)=>({name:k,color:attrColor(k,i),values:per.map((w,j)=>nonempty(w)?(high?byWeek[j].get(k).highShare:byWeek[j].get(k).weightedPrice):null)}));
-        const logY=cfg.axis==='log';
-        effective=per.filter((w,j)=>lines.some(l=>Number.isFinite(l.values[j])&&(!logY||l.values[j]>0))).map(w=>w.period);
-        if(effective.length)chart={periods:per.map(w=>w.period),calendarPeriods:effective,unit:high?'%':'元',limit:high?100:undefined,logY,lines};
-      }
-      if(chart)attrPlot(chart,metricLabel);
-      setAttributeInfo(metricLabel,effective,note,'高价门槛 '+threshold+' 元；高价贡献率以品牌全部样本销量为分母；散点最多12组，表格保留全部。');
-      notice.textContent=metricLabel+suffix+' · 末周全样本价格覆盖率 '+(last?.total>0?pct(last.knownPrice,last.total).toFixed(2)+'%':'—')+(effective.length?'':' · 无有效图表数据');return;
-    }
-    $('researchDesc').textContent=general+' 芯片供应商、平台遵循主数据人工归类，不恢复移除的变体后缀；平台标识含供应商。';
-    const limit=Number(cfg.limit);if(!Number.isSafeInteger(limit)||limit<1||limit>12){notice.textContent='主要类别数量应为1–12之间的整数。';return;}
-    const classify=x=>Product.value(x.model,cfg.dimension),metric=cfg.metric,one=cfg.view==='rank'||cfg.view==='brand',selected=one?[last]:per;
-    const all=Product.rankGroups(selected,classify),known=all.filter(k=>k!==Product.UNKNOWN),major=known.slice(0,limit),other='其他已知类别';
-    const shown=[...major,...(known.length>major.length?[other]:[]),...(all.includes(Product.UNKNOWN)?[Product.UNKNOWN]:[])],classForChart=x=>{const k=classify(x);return k===Product.UNKNOWN||major.includes(k)?k:other;};
-    const metricLabel=(cfg.dimension==='chip_vendor'?'芯片供应商':'芯片平台')+attrMetricLabel(metric),note='芯片人工归类；仅原始榜单样本；完整类别见 CSV';
-    let effective=[];
-    if(cfg.view==='brand'){
-      if(nonempty(last)){
-        const colOf=x=>attrBrand(x,'brand_group'),columns=Product.rankGroups([last],colOf),full=attrMatrix(last,all,columns,classify,colOf,metric);
-        researchTable(['周期','样本状态','芯片类别','母品牌','入榜统计项数','销量/万台','占末周筛选样本销量/%'],full.records);
-        const display=attrMatrix(last,shown,columns,classForChart,colOf,metric);effective=[last.period];attrPlot(display.chart,'末周芯片与母品牌');
-      }
-    }else{
-      researchTable(attrHeaders,attrRows(selected,all,classify,classify));
-      if(cfg.view==='rank'&&nonempty(last)){
-        const map=Product.aggregate(last.entries,classForChart);effective=[last.period];
-        attrPlot({kind:'bars',periods:shown,calendarPeriods:effective,unit:attrUnit(metric),lines:[{name:metricLabel,color:'#2563eb',values:shown.map(k=>attrValue(map.get(k),metric,last.total))}]},metricLabel);
-      }else if(!one&&valid.length){const chart=attrTrend(per,shown,classForChart,metric,cfg.view);effective=chart.calendarPeriods;attrPlot(chart,metricLabel);}
-    }
-    setAttributeInfo(metricLabel,effective,note,'显示主要已知类别 '+major.length+' 个，其余已知归为其他；未知独立；排名按所选展示区间销量；矩阵百分比以全部末周样本为分母。');
-    const unknown=last?.entries.filter(x=>classify(x)===Product.UNKNOWN).reduce((s,x)=>s+x.units,0)||0;
-    notice.textContent=metricLabel+suffix+' · 末周属性覆盖率 '+(last?.total>0?pct(last.total-unknown,last.total).toFixed(2)+'%':'—')+(one&&!nonempty(last)?' · 末周无有效样本':'')+' · 全部类别 '+all.length+' 个，图表保留 '+shown.length+' 组';
+    const ageOf = key === 'age' || key === 'cross' ? Product.generationAgeClassifier(archiveBridge.masterCatalog) : null;
+    namespace.attributeTopics[key].render({
+      scope, per, weeks, cfg, general, sample, ageOf, last, valid, suffix, notice, expanded: activeExpanded
+    }, attributeServices);
   }
   for(const id of ['priceCuts','priceView','priceMetric','priceBrandLevel','positionView','positionAxis','positionBrandLevel','positionHigh','chipDimension','chipView','chipMetric','chipLimit','ageView','ageMetric','ageBrandLevel','crossRow','crossColumn','crossMetric','crossRange','crossLimit','crossPriceCuts'])$(id).onchange=renderResearch;
   $('crossSwap').onclick=()=>{const a=$('crossRow'),b=$('crossColumn'),v=a.value;a.value=b.value;b.value=v;renderResearch();};

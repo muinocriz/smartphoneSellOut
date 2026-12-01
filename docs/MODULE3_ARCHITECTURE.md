@@ -2,6 +2,7 @@
 - sales-estimator.html：页面结构；sales-estimator.js：标定及原始榜单 UI。
 - `sales-estimate-archive.js` 负责历史存档、榜单标定和发布，通过 `archiveBridge` 向 `research/controller.js` 提供实时榜单、机型主数据及共享读取入口。研究控制器负责专题交互、指标与发布快照。`sales-series.js` 提供浏览器及 Node 共用的 CSV 校验和周序列计算。
 - `research/registry.js` 集中维护专题元数据和能力。生命周期专题位于 `research/topics/lifecycle-health.js`，跨市场区间计算位于 `research/shared/market-model.js`，版本 2 发布快照由 `research/snapshot.js` 序列化。
+- `charts/poster-layout.js` 负责画布排版、字体测量、标记与布局审计，`charts/poster-chart-layout.js` 负责坐标轴、图例与堆叠数值布局。两个脚本在研究图表之前加载。
 - research-charts.js：折线比例与点段数据共享，SVG 预览保留 tooltip，Canvas 导出；堆叠、流向、柱状及散点共用 Canvas 渲染。
 - sales-poster.js：海报几何、模板、水印、布局审计；sales-studio.js：发布操作及冻结快照。
 - studio-preferences.js：版本化本地配置；不存原始 CSV、身份凭证或研究数据快照。研究参数与分组自动保存，可清除；视觉偏好自动保存；发布方案显式保存/恢复，数据变化时不复用旧统计文案。

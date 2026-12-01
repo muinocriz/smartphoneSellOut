@@ -122,11 +122,3 @@ const PosterTypography=(()=>{
  }
  return Object.freeze({clean,withProfile,withRole,size,spacing,readabilityMin,font,has,hasAny,auditText,exportConfig,mount});
 })();
-function posterFont(ctx,size,weight,base,role){return PosterTypography.font(size,weight,base,role);}
-function posterTypeSize(role,size){return PosterTypography.size(role,size);}
-function posterRoleFit(ctx,role,value,x,y,size,...rest){return PosterTypography.withRole(role,()=>posterFitText(ctx,value,x,y,posterTypeSize(role,size),...rest));}
-function posterRoleFitBounded(ctx,role,value,x,y,size,...rest){return PosterTypography.withRole(role,()=>posterFitText(ctx,value,x,y,size,...rest));}
-function posterRoleCanvas(ctx,role,value,x,y,size,...rest){return PosterTypography.withRole(role,()=>canvasText(ctx,value,x,y,posterTypeSize(role,size),...rest));}
-function posterRoleMeasure(ctx,role,value,size,weight){return PosterTypography.withRole(role,()=>measureMixedCanvas(ctx,value,posterTypeSize(role,size),weight));}
-function posterRoleWrap(ctx,role,value,width,size,weight){return PosterTypography.withRole(role,()=>posterWrap(ctx,value,width,posterTypeSize(role,size),weight));}
-function posterRoleBlock(ctx,role,lines,size,weight,top){return PosterTypography.withRole(role,()=>posterBlock(ctx,lines,posterTypeSize(role,size),weight,top));}

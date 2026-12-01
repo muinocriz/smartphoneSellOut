@@ -10,7 +10,22 @@
     {label:'跨模块研究',keys:['coverage','dual']}
   ];
   const researchSubtitles=Object.freeze({model:'重点机型销量走势与排名',generation:'两代合计周增量与新代替代率',structure:'不同产品类型的销量表现',tier:'同价位新旧机型销量对比',lifecycle:'W1 / W4 / W8 销量保持率与双维度试行评级',tail:'哪些老机型仍保持榜单活跃？',flow:'哪些机型进入或退出榜单？',brand:'各品牌上榜表现与集中度',dual:'品牌份额与增长来源',coverage:'市场规模与销量分层',price:'各首发价位的销量表现',position:'品牌首发价位与销量分布',chip:'各芯片平台的上榜表现',age:'新旧代际销量占比',cross:'不同产品属性的销量分布'});
+  const attributeTopics = new Set(['price', 'position', 'chip', 'age', 'cross']);
+  const filterTopics = new Set(['model', 'structure', 'generation', 'tier', 'tail', 'lifecycle', ...attributeTopics]);
+  const expandedTopics = new Set(['model', 'generation', 'structure', 'tier', 'lifecycle', 'price', 'position', 'chip', 'age', 'cross', 'brand', 'coverage', 'dual']);
+  const rawTopics = new Set(['lifecycle', 'tail', 'flow', 'brand', 'coverage', 'dual', ...attributeTopics]);
+  const topKTopics = new Set(['flow', 'brand', ...attributeTopics]);
+  const marketTopics = new Set(['coverage', 'dual']);
+  const capabilities = Object.freeze(Object.fromEntries(Object.keys(researchViews).map(id => [id, Object.freeze({
+    usesAttributes: attributeTopics.has(id),
+    usesAttributeFilters: filterTopics.has(id),
+    supportsExpanded: expandedTopics.has(id),
+    usesRawObservations: rawTopics.has(id),
+    usesTopK: topKTopics.has(id),
+    crossMarket: marketTopics.has(id)
+  })])));
   namespace.registry = Object.freeze({
+    capabilities,
     views: researchViews,
     subtitles: researchSubtitles,
     categories: Object.freeze(researchCategories.map(({label, keys}) =>

@@ -24,8 +24,16 @@
     usesTopK: topKTopics.has(id),
     crossMarket: marketTopics.has(id)
   })])));
+  const panels = Object.freeze(Object.fromEntries(Object.entries({
+    researchGroupControls:['generation','structure'], researchTierControls:['tier'],
+    researchCoverageControls:['coverage'], researchDualControls:['dual'], researchBrandControls:['brand'],
+    researchLifecycleControls:['lifecycle'], researchTailControls:['tail'], researchFlowControls:['flow'],
+    researchPriceControls:['price'], researchPositionControls:['position'], researchChipControls:['chip'],
+    researchAgeControls:['age'], researchCrossControls:['cross'], crossPriceWrap:['cross']
+  }).map(([id, owners]) => [id,Object.freeze(owners)])));
   namespace.registry = Object.freeze({
     capabilities,
+    panels,
     views: researchViews,
     subtitles: researchSubtitles,
     categories: Object.freeze(researchCategories.map(({label, keys}) =>

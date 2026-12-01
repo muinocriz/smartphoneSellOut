@@ -7,7 +7,7 @@ const PosterTypography=(()=>{
   top:{rank:['排名',12,500],model:['机型名称',13,500],sale:['销量数值',12,500]},
   versus:{rank:['参考 / 对比机型及排名',null,500],model:['机型名称',13,500],metric:['指标名称',null,500],sale:['销量数值',null,500],ratio:['销量倍数',null,500],difference:['销量差值',null,500]},
   brands:{metric:['榜单概览',12,500],brand:['品牌名称',13,500],sale:['销量与样本占比',12,500],model:['主力机型',12,500]},
-  leader:{rank:['榜首标识',null,500],model:['榜首机型名称',13,500],sale:['榜首销量',null,500],metric:['指标名称',null,500],ratio:['领先倍数',null,500],difference:['领先销量',null,500],share:['集中度占比',null,500]},
+  leader:{rank:['榜首标识',null,500],model:['榜首机型名称',13,500],sale:['榜首销量',null,500],metric:['指标名称',null,500],ratio:['榜首末名倍数',null,500],share:['集中度占比',null,500],axis:['坐标刻度 / 节点',8,400]},
   research:{axisTitle:['坐标轴 / 子图标题',13,500],axis:['轴刻度 / 周次',8,400],legend:['图例',8,400],chartLabel:['图内名称 / 分类标签',null,500],chartValue:['图内数据标签',null,500],stackLabel:['堆叠 / 流向分组名称',13,500],stackValue:['堆叠区块数值',8,400],tableHead:['表头',null,500],tableBody:['表格内容',null,500],chartNote:['图表说明',8,400]}
  };
  const lineFields={
@@ -65,6 +65,7 @@ const PosterTypography=(()=>{
  function spacing(key,fallback){return current('spacing')[key]??fallback;}
  function readabilityMin(fallback){
   if(activeRole==='tag')return size('tag',common.tag[1]*3);
+  if(activeType==='leader'&&activeRole==='axis')return size('axis',groups.leader.axis[1]*3);
   return activeRole==='axis'||activeRole==='legend'?size(activeRole,fallback):fallback;
  }
  function font(size,weight,base,role=activeRole){
@@ -102,7 +103,7 @@ const PosterTypography=(()=>{
     el('typoElements').replaceChildren(...Object.entries(all).map(([key,v])=>{const o=document.createElement('option');o.value=key;o.textContent=(isCommon(key)?'公共 · ':'当前图卡 · ')+v[0];return o;}));
    }
    el('typoElements').value=selected;
-   const v=currentValue(),d=all[selected],wm=watermark(),sharedLineText=['axis','legend'].includes(selected);
+   const v=currentValue(),d=all[selected],wm=watermark(),sharedLineText=t.startsWith('research:')&&['axis','legend'].includes(selected);
    const lineStyle=getConfig()?.common?.lineStyle;
    const defaultSize=selected==='watermark'?(wm.diagonalEnabled?wm.diagonalSize:wm.centerSize)/3:sharedLineText?(lineStyle?.[selected]??lineDefaults[selected]):d[1];
    const defaultWeight=sharedLineText?(lineStyle?.weight??lineDefaults.weight):d[2],value=v.size??defaultSize;

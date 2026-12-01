@@ -102,32 +102,185 @@
    });
   }
 
+  function leaderCumulativeProfile(models,total){
+   const n=models.length;
+   const sum=total>0?total:models.reduce((acc,m)=>acc+(Number(m.pixels)||0),0);
+   if(n<2||!(sum>0))return null;
+   const shares=[0];let cum=0;
+   for(let i=0;i<n;i++){cum+=Math.max(0,Number(models[i].pixels)||0);shares.push(Math.min(1,cum/sum));}
+   shares[n]=1;
+   const d=Array.from({length:n},(_,i)=>shares[i+1]-shares[i]);
+   const m=new Array(n+1).fill(0);
+   m[0]=d[0];m[n]=d[n-1];
+   for(let i=1;i<n;i++)m[i]=d[i-1]>0&&d[i]>0?(d[i-1]+d[i])/2:0;
+   for(let i=0;i<n;i++){
+    if(!(d[i]>0)){m[i]=0;m[i+1]=0;continue;}
+    const a=m[i]/d[i],b=m[i+1]/d[i],s=a*a+b*b;
+    if(s>9){const tau=3/Math.sqrt(s);m[i]=tau*a*d[i];m[i+1]=tau*b*d[i];}
+   }
+   const segments=Array.from({length:n},(_,i)=>({
+    i,y0:shares[i],c1:shares[i]+m[i]/3,c2:shares[i+1]-m[i+1]/3,y1:shares[i+1]
+   }));
+   const evalY=(seg,u)=>{
+    const t=1-u;
+    return t*t*t*seg.y0+3*t*t*u*seg.c1+3*t*u*u*seg.c2+u*u*u*seg.y1;
+   };
+   const crossing=target=>{
+    for(const seg of segments){
+     if(seg.y1>=target){
+      let lo=0,hi=1;
+      for(let k=0;k<24;k++){const mid=(lo+hi)/2;if(evalY(seg,mid)<target)lo=mid;else hi=mid;}
+      return {rank:seg.i+1,exactRank:seg.i+(lo+hi)/2,share:target};
+     }
+    }
+    return null;
+   };
+   return {n,shares,segments,m50:crossing(.5),m80:crossing(.8)};
+  }
+
   function drawLeader(ctx,L,o,p){
-   const a=o.models[0],b=o.models[1];if(!a||!b)return;
-   const {left,right,width,bodyTop:y,bodyHeight:h}=L;
-   const heroH=h*.32,innerX=left+28,innerW=width-56;
-   salesPosterLayout.posterRoleFit(ctx,'rank','本榜第一名',innerX,y+heroH*.22,Math.min(28,heroH*.14),p.accent,'750','left',innerW);
-   salesPosterLayout.posterRoleFit(ctx,'model',a.name,innerX,y+heroH*.51,Math.min(salesPosterLayout.MOBILE_POSTER_TYPE.label,heroH*.24),p.ink,'500','left',innerW);
-   salesPosterLayout.posterRoleFit(ctx,'sale',o.fit.k===null?'待标定':displayWan(a.sale),innerX,y+heroH*.87,Math.min(83,heroH*.32),p.ink,'850','left',innerW);
-   const midY=y+heroH+18,midH=h*.33-18;
-   salesPosterLayout.posterRoleFit(ctx,'metric','第一名对比第二名',left,midY+midH*.13,Math.min(30,midH*.13),p.sub,'650','left',width);
-   salesPosterLayout.posterRoleFit(ctx,'ratio','约 '+displayTimes(o.ratio),left,midY+midH*.48,Math.min(76,midH*.32),p.accent,'900','left',width);
-   salesPosterLayout.posterRoleFit(ctx,'metric','领先估算销量',left,midY+midH*.67,Math.min(28,midH*.13),p.sub,'650','left',width);
-   salesPosterLayout.posterRoleFit(ctx,'difference',o.fit.k===null?'待标定':displayWan(a.sale-b.sale),left,midY+midH*.95,Math.min(51,midH*.25),p.ink,'780','left',width);
-   const lowY=y+h*.65+8,lowH=h*.35-8;
-   posterRule(ctx,left,right,lowY,p);
-   salesPosterLayout.posterRoleFit(ctx,'metric','样本内销量集中度',left,lowY+lowH*.19,Math.min(32,lowH*.16),p.ink,'760','left',width);
-   [['TOP3占比',o.top3],['TOP5占比',o.top5]].forEach(([label,val],i)=>{
-    const yy=lowY+lowH*(.40+i*.33);
-    salesPosterLayout.posterRoleFit(ctx,'metric',label,left,yy,Math.min(29,lowH*.13),p.sub,'650','left',width*.5);
-    salesPosterLayout.posterRoleFit(ctx,'share',displayPct(val),right,yy,Math.min(38,lowH*.17),p.ink,'830','right',width*.45);
-    paintBar(ctx,left,yy+lowH*.06,width,Math.min(16,lowH*.065),val,p,i===0);
+   const a=o.models[0],last=o.models[o.models.length-1];if(!a||o.models.length<2)return;
+   const {left,right,width,bodyTop:y,bodyHeight:h}=L,S=salesPosterLayout.POSTER_SPACE;
+   const scaleW=Math.min(1,width/920);
+   // 1. 本榜第一名：左侧标识 + 机型名，右侧主销量与机型名共享基线
+   const rankY=y+h*.074,heroBaseY=y+h*.168;
+   const rankSize=salesPosterLayout.posterDp(12);
+   salesPosterLayout.posterRoleFit(ctx,'rank','本榜第一名',left,rankY,rankSize,p.accent,'600','left',width*.55);
+   const saleText=o.fit.k===null?'待标定':displayWan(a.sale);
+   const saleBaseSize=o.fit.k===null?Math.min(54,h*.062):Math.min(114*scaleW,h*.125);
+   const saleMaxW=width*.42;
+   const saleMeasuredW=Math.min(saleMaxW,salesPosterLayout.posterRoleMeasure(ctx,'sale',saleText,saleBaseSize,'700').width);
+   const nameMaxW=Math.max(120,width-saleMeasuredW-S.md);
+   const nameSize=Math.min(64*scaleW,h*.072);
+   salesPosterLayout.posterRoleFit(ctx,'model',a.name,left,heroBaseY,nameSize,p.ink,'700','left',nameMaxW);
+   salesPosterLayout.posterRoleFit(ctx,'sale',saleText,right,heroBaseY,saleBaseSize,p.accent,'700','right',saleMaxW);
+
+   // 2. 双栏核心指标（纯扁平无框线）
+   const colRightX=left+width*.54,colLeftW=width*.50,colRightW=right-colRightX;
+   const metricTitleY=y+h*.322,metricValY=y+h*.428;
+   const metricTitleSize=salesPosterLayout.posterDp(12);
+   const metricValSize=Math.min(76*scaleW,h*.084);
+   salesPosterLayout.posterRoleFit(ctx,'metric','榜单末名对比',left,metricTitleY,metricTitleSize,p.ink,'700','left',colLeftW);
+   salesPosterLayout.posterRoleFit(ctx,'metric','前三名集中度',colRightX,metricTitleY,metricTitleSize,p.ink,'700','left',colRightW);
+   const tailRatio=last&&last.pixels>0?a.pixels/last.pixels:null;
+   if(tailRatio!==null&&Number.isFinite(tailRatio)){
+    const numText=fmt(tailRatio,2);
+    const ratioSize=salesPosterLayout.posterTypeSize('ratio',metricValSize);
+    const xSize=ratioSize*.75,dx=Math.max(2,ratioSize*.035);
+    const numW=salesPosterLayout.posterRoleMeasure(ctx,'ratio',numText,metricValSize,'700').width;
+    const xW=PosterTypography.withRole('ratio',()=>salesPosterLayout.measureMixedCanvas(ctx,'x',xSize,'600').width);
+    const fitScale=numW+dx+xW>colLeftW?colLeftW/(numW+dx+xW):1;
+    salesPosterLayout.posterRoleFitBounded(ctx,'ratio',numText,left,metricValY,ratioSize*fitScale,p.ink,'700','left',colLeftW);
+    salesPosterLayout.posterRoleFitBounded(ctx,'ratio','x',left+(numW+dx)*fitScale,metricValY,xSize*fitScale,p.ink,'600','left',colLeftW);
+   }else{
+    salesPosterLayout.posterRoleFit(ctx,'ratio','—',left,metricValY,metricValSize,p.ink,'700','left',colLeftW);
+   }
+   salesPosterLayout.posterRoleFit(ctx,'share',displayPct(o.top3),colRightX,metricValY,metricValSize,p.ink,'700','left',colRightW);
+
+   // 3. 累计销量占比折线图
+   const chartTitleY=y+h*.568;
+   salesPosterLayout.posterRoleFit(ctx,'metric','累计销量占比',left,chartTitleY,metricTitleSize,p.ink,'700','left',width);
+   const profile=leaderCumulativeProfile(o.models,o.total);
+   if(!profile)return;
+   const axisSize=salesPosterLayout.posterTypeSize('axis',salesPosterLayout.posterDp(8));
+   const yLabelW=Math.max(
+    salesPosterLayout.posterRoleMeasure(ctx,'axis','80%',axisSize,'400').width,
+    salesPosterLayout.posterRoleMeasure(ctx,'axis','50%',axisSize,'400').width
+   );
+   const plotLeft=left+yLabelW+salesPosterLayout.posterDp(6),plotRight=right,plotW=plotRight-plotLeft;
+   const plotTop=y+h*.642,plotBottom=y+h*.896,plotH=plotBottom-plotTop;
+   if(!salesPosterLayout.auditPlot(ctx,plotW,plotH,'累计销量占比图',160,80))return;
+   const xAt=r=>plotLeft+(r/profile.n)*plotW;
+   const yAt=s=>plotBottom-s*plotH;
+
+   // 坐标轴基础线
+   ctx.save();
+   ctx.strokeStyle=p.muted;ctx.globalAlpha=.6;ctx.lineWidth=2;
+   ctx.beginPath();ctx.moveTo(plotLeft,plotTop);ctx.lineTo(plotLeft,plotBottom);ctx.lineTo(plotRight,plotBottom);ctx.stroke();
+   ctx.restore();
+
+   // Y 轴刻度标签（左边缘对齐主基准线 left）
+   for(const [label,val] of [['80%',.8],['50%',.5]]){
+    salesPosterLayout.posterRoleFitBounded(ctx,'axis',label,left,yAt(val)+axisSize*.34,axisSize,p.sub,'400','left',yLabelW+4);
+   }
+
+   // 辅助虚线（水平 + 垂直）
+   const milestones=[profile.m50,profile.m80].filter(Boolean);
+   ctx.save();
+   ctx.strokeStyle=p.muted;ctx.globalAlpha=.55;ctx.lineWidth=1.8;ctx.setLineDash([6,6]);
+   for(const ms of milestones){
+    const mx=xAt(ms.exactRank),my=yAt(ms.share);
+    ctx.beginPath();ctx.moveTo(plotLeft,my);ctx.lineTo(mx,my);ctx.lineTo(mx,plotBottom);ctx.stroke();
+   }
+   ctx.restore();
+
+   const traceCurve=()=>{
+    ctx.beginPath();
+    ctx.moveTo(xAt(0),yAt(0));
+    for(const seg of profile.segments){
+     ctx.bezierCurveTo(
+      xAt(seg.i+1/3),yAt(seg.c1),
+      xAt(seg.i+2/3),yAt(seg.c2),
+      xAt(seg.i+1),yAt(seg.y1)
+     );
+    }
+   };
+
+   // 曲线下方极淡平涂面积
+   ctx.save();
+   traceCurve();
+   ctx.lineTo(plotRight,plotBottom);ctx.closePath();
+   ctx.fillStyle=p.bar;ctx.globalAlpha=.07;ctx.fill();
+   ctx.restore();
+
+   // 累计占比主曲线
+   ctx.save();
+   traceCurve();
+   ctx.strokeStyle=p.bar;ctx.lineWidth=4.2;ctx.lineCap='round';ctx.lineJoin='round';ctx.stroke();
+   ctx.restore();
+
+   // 关键节点圆点
+   const dotR=7.2;
+   for(const ms of milestones){
+    const mx=xAt(ms.exactRank),my=yAt(ms.share);
+    ctx.save();
+    ctx.beginPath();ctx.arc(mx,my,dotR,0,Math.PI*2);
+    ctx.fillStyle=p.bar;ctx.fill();
+    ctx.strokeStyle=p.bgBottom;ctx.lineWidth=3;ctx.stroke();
+    ctx.restore();
+   }
+
+   // X 轴节点标签（防重叠）
+   const xLabelY=Math.min(y+h-4,plotBottom+Math.max(axisSize*1.55,h*.045));
+   const xLabels=[];
+   if(profile.m50&&profile.m80&&profile.m50.rank===profile.m80.rank){
+    xLabels.push({text:`第 ${profile.m50.rank} 名`,x:(xAt(profile.m50.exactRank)+xAt(profile.m80.exactRank))/2});
+   }else{
+    if(profile.m50)xLabels.push({text:`第 ${profile.m50.rank} 名`,x:xAt(profile.m50.exactRank)});
+    if(profile.m80)xLabels.push({text:`第 ${profile.m80.rank} 名`,x:xAt(profile.m80.exactRank)});
+   }
+   const measuredX=xLabels.map(item=>({
+    ...item,w:salesPosterLayout.posterRoleMeasure(ctx,'axis',item.text,axisSize,'400').width
+   }));
+   measuredX.forEach(item=>{
+    item.x=Math.max(plotLeft+item.w/2,Math.min(plotRight-item.w/2,item.x));
    });
+   if(measuredX.length===2){
+    const gap=salesPosterLayout.posterDp(4);
+    const overlap=measuredX[0].x+measuredX[0].w/2+gap-(measuredX[1].x-measuredX[1].w/2);
+    if(overlap>0){
+     measuredX[0].x=Math.max(plotLeft+measuredX[0].w/2,measuredX[0].x-overlap/2);
+     measuredX[1].x=Math.min(plotRight-measuredX[1].w/2,measuredX[1].x+overlap/2);
+    }
+   }
+   for(const item of measuredX){
+    salesPosterLayout.posterRoleFitBounded(ctx,'axis',item.text,item.x,xLabelY,axisSize,p.sub,'400','center',plotW);
+   }
   }
 
   namespace.rankingPoster = Object.freeze({
     posterHeading, TOP10_DESIGN, drawTop, chooseDuelModelLabel, drawDuel, drawBrands,
-    drawLeader
+    leaderCumulativeProfile, drawLeader
 
   });
 })(window);

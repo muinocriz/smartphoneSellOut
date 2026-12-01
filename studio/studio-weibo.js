@@ -43,9 +43,13 @@
      salesRatio:namespace.studioContext.displayTimes(Math.max(a.pixels/b.pixels,b.pixels/a.pixels))};
    }
    if(type==='leader'&&o.models.length>=2){
-    const [a,b]=o.models;
-    return {...base,models:[a,b].map(model),leaderRatio:namespace.studioContext.displayTimes(o.ratio),leadWan:namespace.studioContext.displayWan(a.sale-b.sale),
-     top3SampleSharePct:fmt(o.top3*100,1),top5SampleSharePct:fmt(o.top5*100,1)};
+    const first=o.models[0],last=o.models[o.models.length-1];
+    const tailRatio=last&&last.pixels>0?first.pixels/last.pixels:null;
+    const profile=namespace.rankingPoster?.leaderCumulativeProfile?.(o.models,o.total);
+    return {...base,models:[first,last].map(model),sampleCount:o.models.length,
+     leaderToLastRatio:tailRatio!==null&&Number.isFinite(tailRatio)?fmt(tailRatio,2)+'x':'—',
+     top3SampleSharePct:fmt(o.top3*100,1),
+     rankFor50PctShare:profile?.m50?.rank??null,rankFor80PctShare:profile?.m80?.rank??null};
    }
    return null;
   }

@@ -7,6 +7,7 @@
 
 | 范围 | 已提交状态或已知问题 | 对应提交 / 核对点 |
 | --- | --- | --- |
+| 热销机型与榜单研究模块 · 代际与结构专题 | 已拆分代际替代、同档对比和产品结构，前代识别及双边可比性共用。待比对自然周、完整销售周与扩展样本。 | 随本次改动，`research/shared/generation-pairing.js`、`research/shared/group-summary.js` |
 | 热销机型与榜单研究模块 · 产品属性专题 | 已拆分价格带、品牌定位、芯片平台、代际年龄、多维交叉，属性表格、趋势和矩阵共用聚合逻辑。待比对五个专题及全市场价格带。 | 随本次改动，`research/shared/product-aggregation.js`、`research/topics/` |
 | 热销机型与榜单研究模块 · 跨市场专题 | 覆盖率与双周/多周品牌竞争分别由专题文件渲染，共用市场数据及区间模型。待比对原榜、扩展样本和导出字段。 | 随本次改动，`research/topics/market-coverage.js`、`research/topics/market-competition.js` |
 | 热销机型与榜单研究模块 · 图表与海报排版依赖 | 布局、轴、图例和堆叠原语先于图表及海报加载，两者共用一套画布审计状态。待核对预览、直出 PNG 与两种比例发布图卡。 | 随本次改动，`charts/poster-layout.js`、`charts/poster-chart-layout.js` |

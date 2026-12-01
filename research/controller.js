@@ -8,6 +8,10 @@
   if (!namespace.registry || Object.keys(namespace.registry.views).length !== 15) {
     throw new Error('研究专题注册表不完整，请检查 research/registry.js');
   }
+  if (!namespace.generationPairing || !namespace.groupSummary ||
+      !namespace.generationReplacement || !namespace.productStructure || !namespace.tierComparison) {
+    throw new Error('缺少代际配对或产品结构专题脚本');
+  }
   if (!namespace.marketModel) throw new Error('缺少市场模型 research/shared/market-model.js');
   if (!namespace.marketCoverage || !namespace.marketCompetition) {
     throw new Error('缺少跨市场专题 research/topics/market-coverage.js 或 market-competition.js');
@@ -668,10 +672,7 @@
     if(scope.expanded)return scope.models.map(m=>({key:m.key,model:m.master||null}));
     return raw?[...knownModels(scope).keys()].map(key=>({key,model:archiveBridge.masterCatalog?.get(key)||null})):scope.models.map(m=>({key:m.key,model:m.master||null}));
   }
-  function predecessorPreset(scope,includeFiltered=false){
-    const known=knownModels(scope),covered=scope.expanded?new Set((scope.allModels||scope.models).flatMap(m=>m.member_ids)):null;
-    return (archiveBridge.masterCatalog?.models||[]).filter(m=>m.predecessor_id&&(known.has(m.model_id)||(researchView==='generation'&&covered?.has(m.model_id)))&&m.predecessor_id!==m.model_id&&(includeFiltered||matchesAttributes(m.model_id))).map(m=>({name:m.model_name+' / 上一代',old:m.predecessor_id,next:m.model_id}));
-  }
+  const predecessorPreset = (scope, includeFiltered=false) => namespace.generationPairing.predecessorPreset(scope, { knownModels, catalog: archiveBridge.masterCatalog, researchView, matchesAttributes }, includeFiltered);
   function fillGenerationChoices(scope){
     const select=$('researchGenerationPair'),prior=select.value,key=groupStateKey(scope);
     const savedGroups=JSON.stringify(groupStates.get(key));
@@ -703,15 +704,7 @@
     const pair=predecessorPreset(scope).find(p=>p.next===selected);
     return pair?generationGroups(scope,pair):[];
   }
-  function generationGroups(scope,pair){
-    const a=archiveBridge.masterCatalog?.get(pair.old),b=archiveBridge.masterCatalog?.get(pair.next);
-    if(scope.expanded&&$('researchGenerationLevel').value==='series'&&a&&b&&a.brand===b.brand&&a.series&&b.series&&(a.series!==b.series||a.generation!==b.generation)){const observed=new Set((scope.allModels||scope.models).flatMap(m=>m.member_ids));return [a,b].map(m=>({name:Product.value(m,'series')+(a.series===b.series?' · 第'+m.generation+'代':''),keys:archiveBridge.masterCatalog.getSeries(m.brand,m.series).filter(v=>v.generation===m.generation&&(observed.has(v.model_id)||v.model_id===m.model_id)).map(v=>v.model_id)}));}
-    if($('researchGenerationLevel').value==='series'&&a&&b&&a.brand===b.brand&&a.series&&b.series&&a.series!==b.series){
-      const known=knownModels(scope);
-      return [a,b].map(m=>({name:Product.value(m,'series'),keys:archiveBridge.masterCatalog.getSeries(m.brand,m.series).filter(v=>known.has(v.model_id)||v.model_id===m.model_id).map(v=>v.model_id)}));
-    }
-    return [{name:a?.model_name||pair.old,keys:[pair.old]},{name:b?.model_name||pair.next,keys:[pair.next]}];
-  }
+  const generationGroups = (scope, pair) => namespace.generationPairing.generationGroups(scope, pair, { catalog: archiveBridge.masterCatalog, level: $('researchGenerationLevel').value, knownModels });
   function groupPreset(scope){return researchView==='generation'?generationPreset(scope):Product.groups(entriesFor(scope,observedGroups(researchView)),$('researchGroupField').value,filters());}
   function groupStateKey(scope,view=researchView){return JSON.stringify([scopeKey(scope.id),view]);}
   function activeGroups(scope){
@@ -723,10 +716,7 @@
     }
     return groupStates.get(key);
   }
-  function tierPairPreset(scope){
-    const eligible=new Set(scope.models.map(m=>m.key));
-    return predecessorPreset(scope).filter(({old,next})=>eligible.has(old)&&eligible.has(next));
-  }
+  const tierPairPreset = scope => namespace.generationPairing.tierPairPreset(scope, predecessorPreset(scope));
   function activePairs(scope){
     if(!pairStates.has(scopeKey(scope.id)))pairStates.set(scopeKey(scope.id),tierPairPreset(scope));
     return pairStates.get(scopeKey(scope.id));
@@ -801,21 +791,9 @@
     }
     return rowsByModel;
   }
-  function fixedGroupIds(scope,keys){
-    return scope.expanded?[...new Set(keys.flatMap(k=>window.SalesFusion.memberIds(scope,k)))]:keys;
-  }
-  function fixedGroupValues(scope,c,ids,rowsByModel){
-    if(scope.expanded)return scope.weeks.map(w=>window.SalesFusion.coverageSum(w,ids,true));
-    const series=ids.map(id=>rowsByModel.get(id)||[]);
-    return scope.weeks.map((w,i)=>series.some(rows=>!rows[i]||rows[i][c.weekly_wan]==='')?null:series.reduce((sum,rows)=>sum+Number(rows[i][c.weekly_wan]),0));
-  }
-  function comparableGeneration(scope,c,[old,next],rowsByModel){
-    const oldIds=fixedGroupIds(scope,old.keys),nextIds=fixedGroupIds(scope,next.keys);
-    if(old.name===next.name||!oldIds.length||!nextIds.length||oldIds.some(id=>nextIds.includes(id)))return false;
-    const oldValues=fixedGroupValues(scope,c,oldIds,rowsByModel);
-    const nextValues=fixedGroupValues(scope,c,nextIds,rowsByModel);
-    return oldValues.some((value,i)=>Number.isFinite(value)&&Number.isFinite(nextValues[i])&&value+nextValues[i]>0);
-  }
+  const { fixedGroupIds } = namespace.generationPairing;
+  const { fixedGroupValues } = namespace.generationPairing;
+  const { comparableGeneration } = namespace.generationPairing;
   function researchGroups(scope,c){
     const models=new Map(scope.models.map(m=>[m.key,m])),known=knownModels(scope),used=new Set(),groups=[],issues=[],names=new Set();
     const observed=observedGroups(researchView);
@@ -858,36 +836,12 @@
       return {...w,originalCount:w.count,valid,hasBoard:valid,map:new Map(valid?entries:[]),count:valid?k:null,cutoff:last?Number(last[1][col.estimated_wan]):null,comparisonStatus:valid?'可比较':w.hasBoard?'前 K 名不完整':'无榜单'};
     });
   }
-  function renderTierComparison(scope,c){
-    const weeks=scope.weeks,known=knownModels(scope),pairs=activePairs(scope),metric=$('trackerMode').value,focus=Number($('researchPairFocus').value),life=lifeMode();
-    const metricName=life?lifeMetric(metric):metric==='cumulative_wan'?'区间累计增量':'周销量增量';
-    $('researchDesc').textContent=life?'按各机型正式开售后的完整销售周对齐。P0 排除；累计仅从 W1 连续有效观测起算，允许当前设置下的插补，不向历史前回填。双边缺失不计算比较。':'按相同自然周比较旧代与新代，不推断用户换机；双边有效才计算差值、倍数及贡献率。';
-    const records=[],issues=[],eligible=new Set(scope.models.map(m=>m.key));
-    const series=key=>({key,name:known.get(key)||archiveBridge.masterCatalog?.get(key)?.model_name||key||'未选择',rows:seriesRows(scope,c,key)});
-    pairs.forEach((p,i)=>{
-      const name=p.name.trim()||'档位 '+(i+1),old=series(p.old),next=series(p.next),distinct=p.old&&p.next&&p.old!==p.next&&(!scope.expanded||!window.SalesFusion.memberIds(scope,p.old).some(id=>window.SalesFusion.memberIds(scope,p.next).includes(id)));
-      if(!distinct)issues.push(name+'：请选择不同的新旧代机型');
-      else if(!eligible.has(p.old)||!eligible.has(p.next))issues.push(name+'：部分机型当前无可用序列');
-      let axis,points,chart;
-      if(life){
-        const maps=lifeMaps(scope,[old,next],c,metric);axis=Product.lifecycleAxis(maps);
-        chart=lifeChart([old,next],maps,axis);
-        points=maps.map(m=>axis.map(n=>m.get(n)||{value:null,period:'',imputed:false}));
-        if(!researchModel(p.old)?.sale_start_date||!researchModel(p.next)?.sale_start_date)issues.push(name+'：缺少开售日期');
-      }else{
-        axis=weeks.map(w=>w.period);points=[old,next].map(o=>curvePoints(o.rows,c,metric).map((v,j)=>({...v,period:axis[j]})));
-        chart={periods:axis,unit:'万台',lines:[old,next].map((o,j)=>({name:o.name,color:trackerPalette[j],values:points[j].map(v=>v.value),imputed:points[j].map(v=>v.imputed)}))};
-      }
-      if(i===focus&&distinct){researchPublicationChart=chart;ResearchCharts.svgLine($('researchChart'),$('researchLegend'),chart,researchViews[researchView]);}
-      let comparable=0;
-      axis.forEach((w,j)=>{const a=points[0][j],b=points[1][j],x=a.value,y=b.value,ok=!!distinct&&x!==null&&y!==null;if(ok)comparable++;
-        records.push([name,life?'W'+w:w,old.name,next.name,a.period||'',b.period||'',metricName,numberText(x,4),numberText(y,4),numberText(ok?y-x:null,4),numberText(ok&&x>0?y/x:null,3),numberText(ok&&x+y>0?100*y/(x+y):null),!distinct?'机型未配置或重复':!ok?'缺少可比数据':a.imputed||b.imputed?'含插补':scope.expanded?'扩展观测':'原始观测']);
-      });
-      if(distinct&&!comparable)issues.push(name+'：没有双边有效的'+(life?'完整销售周':'自然周'));
+  function renderTierComparison(scope,c) {
+    namespace.tierComparison.render(scope,c,{
+      $, knownModels, activePairs, lifeMode, lifeMetric, archiveBridge, seriesRows, lifeMaps,
+      lifeChart, researchModel, curvePoints, trackerPalette, numberText, researchTable,
+      setChart: chart => { researchPublicationChart = chart; }
     });
-    $('researchPairInfo').textContent=issues.join('；');
-    researchTable(['档位','周期','旧代机型','新代机型','旧代自然周','新代自然周','统计指标','旧代销量/万台','新代销量/万台','新旧销量差/万台','新代/旧代倍数','新代贡献率/%','数据状态'],records);
-    $('researchNotice').textContent=pairs.length+' 个档位 · '+(life?'完整销售周同期':'自然周同期')+' · 图表展示选定档位；CSV 包含全部档位。空值不代表零。';
   }
 
   // Cross-market analysis uses the shared, validated parent-brand parser.
@@ -1168,22 +1122,12 @@
       const groups=researchGroups(scope,c);
       if(!groups.length){notice.textContent=researchView==='generation'&&$('researchGenerationPair').disabled?'当前条件下没有可分析的前代配对。':'请填写有效分组。';return;}
       if(researchView==='generation'&&groups.length!==2){notice.textContent='代际替代分析需要恰好两个不重叠分组（旧代、新代）。';return;}
-      const totals=weeks.map((w,i)=>groups.some(g=>g.values[i]===null)?null:groups.reduce((s,g)=>s+g.values[i],0));
-      const shares=groups.map(g=>({name:g.name,values:g.values.map((v,i)=>v===null||!totals[i]?null:100*v/totals[i]),imputed:weeks.map((w,i)=>groups.some(g=>g.imputed[i]))}));
-      if(researchView==='generation'){
-        const [old,next]=groups,imputed=shares[1].imputed;
-        researchPublicationChart={kind:'generationDualAxis',axis:'calendar',periods:weeks.map(w=>w.period),unit:'万台',rightUnit:'%',lines:[
-          {name:'合计：'+old.name+' + '+next.name,metric:'两代合计周增量',unit:'万台',color:'#2563eb',values:totals,imputed},
-          {name:'替代率：'+next.name,metric:'替代率',unit:'%',color:'#7c3aed',values:shares[1].values,imputed}
-        ]};
-        ResearchCharts.renderComposition($('researchChart'),researchPublicationChart,researchViews[researchView]);
-        researchTable(['周期',...groups.flatMap((g,j)=>[g.name+' (万台)',g.name+(j===1?' 替代率 (%)':' 占比 (%)')]),'两代合计周增量 (万台)','含插补'],weeks.map((w,i)=>[w.period,...groups.flatMap((g,j)=>[numberText(g.values[i],4),numberText(shares[j].values[i])]),numberText(totals[i],4),imputed[i]?'是':'否']));
-        $('researchDesc').textContent+=' 左轴为旧代与新代合计周增量，右轴为新代占两代合计的比例；合计为零时替代率留空。浅色柱及折线虚线段表示含插补。';
-        notice.textContent='两代合计周增量与新代替代率（周销量占比）；占比变化不证明用户实际换机。';return;
-      }
-      researchPlot(weeks,shares,'样本销量占比 / %',100);
-      researchTable(['周期',...groups.flatMap(g=>[g.name+' (万台)',g.name+' 占比 (%)']),'含插补'],weeks.map((w,i)=>[w.period,...groups.flatMap((g,j)=>[numberText(g.values[i],4),numberText(shares[j].values[i])]),groups.some(g=>g.imputed[i])?'是':'否']));
-      notice.textContent='各组占所选样本总销量的贡献比例，并非整体市场份额。';return;
+      const topic=researchView==='generation'?namespace.generationReplacement:namespace.productStructure;
+      topic.render({ groups, weeks, notice },{
+        $, numberText, researchTable, researchPlot,
+        setChart: chart => { researchPublicationChart = chart; }
+      });
+      return;
     }
     if(researchView==='tail'){
       const t=tailSettings(),end=weeks.at(-1),recent=weeks.slice(-t.window),all=new Map();

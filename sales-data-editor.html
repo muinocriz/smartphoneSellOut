@@ -521,15 +521,19 @@ async function databaseRequest(sheet,input){
   options.headers={'Content-Type':'application/json'};
   options.body=JSON.stringify(input);
  }
- const response=await fetch('/admin/api/'+sheet,options);
- if(response.type==='opaqueredirect'||response.status===401){
-  throw Error('Access 登录已失效。请重新打开数据库录入页面登录。');
+ let response;
+ try{
+  response=await fetch('/admin/api/'+sheet,options);
+ }catch(cause){
+  throw Object.assign(new Error('数据库连接中断。',{cause}),{status:0,network:true});
  }
  const result=await response.json().catch(()=>null);
- if(!result&&response.status===403){
-  throw Error('Access 登录已失效。请重新打开数据库录入页面登录。');
+ const loginRequired=response.type==='opaqueredirect'||[401,403].includes(response.status);
+ if(loginRequired||!response.ok||!result){
+  const message=loginRequired?'请重新打开数据库录入页面，通过 Access 登录并确认管理员权限。':
+   result?.message||'数据库请求失败（HTTP '+response.status+'）。';
+  throw Object.assign(new Error(message),{status:response.status,loginRequired,unknown:response.status>=500||response.ok});
  }
- if(!response.ok||!result)throw Error(result?.message||'数据库请求失败（HTTP '+response.status+'）。');
  return result;
 }
 
@@ -966,6 +970,23 @@ $('rankingExport').onclick=()=>{
 
 let databaseSave=null,savingDatabase=false;
 const databaseDialog=$('databaseDialog');
+function setDatabasePhase(pending,phase,message=''){
+ pending.phase=phase;
+ const button=$('confirmDatabaseSave');
+ button.disabled=phase!=='ready'&&phase!=='verify_needed';
+ button.textContent=phase==='verify_needed'?'核实保存结果':phase==='saving'?'正在保存…':'确认保存';
+ $('databaseError').textContent=message;
+}
+function databaseFailure(pending,error,next){
+ if(error.loginRequired)setDatabasePhase(pending,'auth_required',error.message);
+ else if(error.status===409)setDatabasePhase(pending,'conflict',error.message+' 保存前请重新读取并核对。');
+ else setDatabasePhase(pending,next,error.message);
+}
+function databasePayload(pending,action){
+ const {sheet,rows,edits,revision}=pending;
+ return sheet==='rankings'?{action:action+'-models',edits,revision}:{action,rows,revision};
+}
+const hasDatabaseChanges = ({added,updated,removed}) => Boolean(added||updated||removed);
 function sheetContent(sheet){return sheet==='tracking'?salesContent():sheet==='models'?masterContent():sheet==='rankings'?rankingContent():marketContent();}
 
 async function reviewDatabase(sheet){
@@ -1000,15 +1021,21 @@ async function reviewDatabase(sheet){
   $('databaseTitle').textContent='保存'+name;
   $('databaseReview').textContent='正在核对当前表格与数据库的差异…';
   $('databaseError').textContent='';
-  $('confirmDatabaseSave').disabled=true;
+  setDatabasePhase(pending,'reviewing');
   databaseDialog.showModal();
-  const payload=isRankings
-   ? {action:'review-models',edits,revision:pending.revision}
-   : {action:'review',rows,revision:pending.revision};
-  const result=await databaseRequest(sheet,payload);
-  if(databaseSave!==pending)return;
+  const result=await databaseRequest(sheet,databasePayload(pending,'review'));
+  if(databaseSave!==pending||!databaseDialog.open)return;
+  if(isTracking)flush();
+  if(pending.content!==sheetContent(sheet)){
+   setDatabasePhase(pending,'expired','核对期间草稿已修改，请关闭后重新核对。');
+   return;
+  }
   const {added,updated,removed}=result;
-  if(!added&&!updated&&!removed){
+  if(!hasDatabaseChanges(result)){
+   if(isTracking){sourceSales=pending.content;dirty=false;}
+   else if(isMarket)sourceMarket=pending.content;
+   else if(!isRankings){sourceMaster=pending.content;masterDirty=false;}
+   setDatabasePhase(pending,'synced');
    databaseRevision[sheet]=result.revision;
    persistDraft();
    $('databaseReview').textContent='当前表格已与数据库同步。';
@@ -1018,10 +1045,10 @@ async function reviewDatabase(sheet){
    ? '共修改 '+result.datasets+' 期榜单中的 '+updated+' 条机型名称（母品牌将按规则联动）。确认后立即更新正式数据。'
    : '新增 '+added+' 条，修改 '+updated+' 条，删除 '+removed+
      ' 条。筛选隐藏的记录也参与核对。确认后立即更新正式数据。';
-  $('confirmDatabaseSave').disabled=false;
+  setDatabasePhase(pending,'ready');
  }catch(error){
   if(pending){
-   if(databaseSave===pending&&databaseDialog.open)$('databaseError').textContent=error.message;
+   if(databaseSave===pending&&databaseDialog.open)databaseFailure(pending,error,'review_failed');
   }else if(isMarket)$('marketStatus').textContent=error.message;
   else if(isRankings)$('rankingStatus').textContent=error.message;
   else status(error.message,true);
@@ -1034,43 +1061,53 @@ $('saveDatabaseMarket').onclick=()=>reviewDatabase('market-share');
 $('saveDatabaseRankings').onclick=()=>reviewDatabase('rankings');
 $('cancelDatabaseSave').onclick=()=>databaseDialog.close();
 databaseDialog.addEventListener('cancel',event=>{if(savingDatabase)event.preventDefault();});
-databaseDialog.addEventListener('close',()=>{databaseSave=null;});
+databaseDialog.addEventListener('close',()=>{if(!databaseDialog.open)databaseSave=null;});
 $('databaseForm').onsubmit=async event=>{
  event.preventDefault();
  const pending=databaseSave;
- if(!pending||savingDatabase||$('confirmDatabaseSave').disabled)return;
- const {sheet,name,content,rows,edits,revision}=pending,isTracking=sheet==='tracking',isMarket=sheet==='market-share',isRankings=sheet==='rankings';
- if(content!==sheetContent(sheet)){
-  $('databaseError').textContent='草稿在核对后发生变化，请关闭后重新核对。';
-  $('confirmDatabaseSave').disabled=true;
+ if(!pending||savingDatabase||!['ready','verify_needed'].includes(pending.phase))return;
+ const {sheet,name,content}=pending,isTracking=sheet==='tracking',isMarket=sheet==='market-share',isRankings=sheet==='rankings';
+ const verifying=pending.phase==='verify_needed';
+ try{
+  if(isTracking)flush();
+  if(content!==sheetContent(sheet))throw Error('草稿在核对后发生变化，请关闭后重新核对。');
+ }catch(error){
+  setDatabasePhase(pending,'expired',error.message);
   return;
  }
- const confirmSave=$('confirmDatabaseSave'),cancelSave=$('cancelDatabaseSave');
+ const cancelSave=$('cancelDatabaseSave');
  savingDatabase=true;
- confirmSave.disabled=true;
  cancelSave.disabled=true;
- $('databaseError').textContent='';
- confirmSave.textContent='正在保存…';
+ setDatabasePhase(pending,verifying?'reviewing':'saving');
  try{
-  const payload=isRankings
-   ? {action:'save-models',edits,revision}
-   : {action:'save',rows,revision};
-  const result=await databaseRequest(sheet,payload);
+  const result=await databaseRequest(sheet,databasePayload(pending,verifying?'review':'save'));
+  if(verifying&&hasDatabaseChanges(result)){
+   if(result.revision!==pending.revision){
+    setDatabasePhase(pending,'conflict','数据库已有新版本。请保留草稿，重新读取并核对。');
+   }else if(content!==sheetContent(sheet)){
+    setDatabasePhase(pending,'expired','核实期间草稿已修改，请重新核对。');
+   }else{
+    setDatabasePhase(pending,'ready','数据库尚未包含本次改动，可以确认保存。');
+   }
+   return;
+  }
+  setDatabasePhase(pending,'saved_reloading');
   databaseRevision[sheet]=result.revision;
   const sameDraft=content===sheetContent(sheet);
   if(isTracking){sourceSales=content;dirty=!sameDraft;}
   else if(isMarket)sourceMarket=content;
-  else if(isRankings){if(sameDraft)rankingDraftEdits={};}
-  else{sourceMaster=content;masterDirty=!sameDraft;}
+  else if(!isRankings){sourceMaster=content;masterDirty=!sameDraft;}
   lastSnapshot=snapshot();
   persistDraft();
 
-  let message='已保存'+name+'，数据库版本 '+result.revision+'。';
+  let message=(verifying?'已核实数据库包含当前提交的内容。':'已保存'+name+'。')+'数据库版本 '+result.revision+'。';
   try{
    const data=await readDatabase(sheet,isTracking?LONG:isMarket?MARKET_COLUMNS:isRankings?RANKING_COLUMNS:MASTER_HEADER);
-   if(isRankings?Object.keys(rankingDraftEdits).length===0:content===sheetContent(sheet)){
+   if(isTracking)flush();
+   if(sameDraft&&content===sheetContent(sheet)&&databaseRevision[sheet]===result.revision){
     if(isTracking){
      state=parseFile(data.text);
+     draftReads.tracking.draftRevision++;
      sourceSales=salesContent();
      activeCell=null;
      renderGrid();
@@ -1079,6 +1116,7 @@ $('databaseForm').onsubmit=async event=>{
     else if(isRankings)readRankingRows(data,false);
     else{
      master=parseMasterFile(data.text,'数据库 · 机型表');
+     draftReads.models.draftRevision++;
      sourceMaster=masterContent();
      renderMaster();
     }
@@ -1089,7 +1127,8 @@ $('databaseForm').onsubmit=async event=>{
     message+='已重新读取正式数据。';
    }else message+='保存期间新产生的本地改动仍保留。';
   }catch(error){
-   message+='重新读取失败：'+error.message;
+   setDatabasePhase(pending,'saved_needs_refresh');
+   message+='重新读取失败，请稍后手动刷新：'+error.message;
   }
   databaseDialog.close();
   status(message);
@@ -1098,12 +1137,13 @@ $('databaseForm').onsubmit=async event=>{
   else if(!isTracking)$('masterStatus').textContent=message;
  }catch(error){
   persistDraft();
-  $('databaseError').textContent=error.message;
-  confirmSave.disabled=false;
+  const uncertain=error.network||error.unknown;
+  if(uncertain||verifying&&!error.loginRequired&&error.status!==409){
+   setDatabasePhase(pending,'verify_needed','保存结果待核实。'+error.message);
+  }else databaseFailure(pending,error,'ready');
  }finally{
   savingDatabase=false;
   cancelSave.disabled=false;
-  confirmSave.textContent='确认保存';
  }
 };
 

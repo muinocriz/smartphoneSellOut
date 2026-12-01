@@ -445,20 +445,26 @@
   const publishDialog = $('archivePublishDialog');
 
   async function requestRanking(input) {
-    const response = await fetch('/admin/api/rankings', {
-      method:'POST', credentials:'same-origin', redirect:'manual',
-      headers:{'Content-Type':'application/json'}, body:JSON.stringify(input)
-    });
+    let response;
+    try {
+      response = await fetch('/admin/api/rankings', {
+        method:'POST', credentials:'same-origin', redirect:'manual',
+        headers:{'Content-Type':'application/json'}, body:JSON.stringify(input)
+      });
+    } catch (cause) {
+      throw Object.assign(new Error('数据库连接中断。',{cause}),{status:0,network:true});
+    }
     const result = await response.json().catch(() => null);
-    if (response.type === 'opaqueredirect' || response.status === 401 ||
-        (response.status === 403 && !result?.message)) {
+    if (response.type === 'opaqueredirect' || [401,403].includes(response.status)) {
       const error = new Error('请先通过 Cloudflare Access 登录，再回到此页继续。');
+      error.status = response.status;
       error.loginRequired = true;
       throw error;
     }
     if (!response.ok || !result) {
       const error = new Error(result?.message || '无法访问榜单保存接口（HTTP ' + response.status + '）。');
       error.status = response.status;
+      error.unknown = response.status >= 500 || response.ok;
       throw error;
     }
     return result;
@@ -509,7 +515,7 @@
         $('archivePublishSummary').textContent += '。同一来源、系列和周期已有 ' +
           review.existingCount + ' 条，确认后整期替换为 ' + rows.length + ' 条。';
       }
-      reviewedRanking = {rows, revision:review.revision};
+      reviewedRanking = {rows, revision:review.revision, phase:'ready', confirmation:existing ? '确认替换整期' : '确认保存'};
       $('archivePublishConfirm').textContent = existing ? '确认替换整期' : '确认保存';
       $('archivePublishConfirm').disabled = false;
     } catch (error) {
@@ -524,15 +530,31 @@
   publishDialog.addEventListener('cancel', event => { if (publishing) event.preventDefault(); });
   $('archivePublishForm').onsubmit = async event => {
     event.preventDefault();
-    if (!reviewedRanking || publishing) return;
-    const {rows, revision} = reviewedRanking;
+    const review = reviewedRanking;
+    if (!review || publishing || !['ready','verify_needed'].includes(review.phase)) return;
+    const {rows, revision} = review;
+    const verifying = review.phase === 'verify_needed';
+    review.phase = verifying ? 'reviewing' : 'saving';
     const historyRevision = historyRead.draftRevision;
     const confirm = $('archivePublishConfirm');
     confirm.disabled = true;
     $('archivePublishError').textContent = '';
     publishBusy(true);
     try {
-      await requestRanking({action:'save', rows, revision});
+      const result = await requestRanking({action:verifying?'review':'save', rows, revision});
+      if (verifying && !result.unchanged) {
+        if (result.revision !== revision) {
+          review.phase = 'conflict';
+          publishError(new Error('数据库已有新版本，请关闭后重新核对这期榜单。'));
+        } else {
+          review.phase = 'ready';
+          confirm.textContent = review.confirmation;
+          confirm.disabled = false;
+          publishError(new Error('数据库尚未包含本次改动，可以确认保存。'));
+        }
+        return;
+      }
+      review.phase = 'saved_reloading';
       publishDialog.close();
       let message = labelOf(rows[0]) + ' 已保存到数据库。';
       if (pending || historyLoading() || historyRevision !== historyRead.draftRevision) {
@@ -546,7 +568,18 @@
       $('archivePublishStatus').textContent = message;
     } catch (error) {
       publishError(error);
-      if (!error.loginRequired && error.status !== 409) confirm.disabled = false;
+      if (error.loginRequired || error.status === 409) {
+        review.phase = error.loginRequired ? 'auth_required' : 'conflict';
+      } else if (verifying || error.network || error.unknown) {
+        review.phase = 'verify_needed';
+        $('archivePublishError').textContent = '保存结果待核实。' + error.message;
+        confirm.textContent = '核实保存结果';
+        confirm.disabled = false;
+      } else {
+        review.phase = 'ready';
+        confirm.textContent = review.confirmation;
+        confirm.disabled = false;
+      }
     } finally {
       publishBusy(false);
     }

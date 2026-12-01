@@ -7,6 +7,7 @@
 
 | 范围 | 已提交状态或已知问题 | 对应提交 / 核对点 |
 | --- | --- | --- |
+| 热销机型与榜单研究模块 · 跨市场专题 | 覆盖率与双周/多周品牌竞争分别由专题文件渲染，共用市场数据及区间模型。待比对原榜、扩展样本和导出字段。 | 随本次改动，`research/topics/market-coverage.js`、`research/topics/market-competition.js` |
 | 热销机型与榜单研究模块 · 图表与海报排版依赖 | 布局、轴、图例和堆叠原语先于图表及海报加载，两者共用一套画布审计状态。待核对预览、直出 PNG 与两种比例发布图卡。 | 随本次改动，`charts/poster-layout.js`、`charts/poster-chart-layout.js` |
 | 热销机型与榜单研究模块 · 专题能力与发布快照 | 固定专题能力集中到注册表，控制器按当前控件状态处理动态规则。版本 2 快照及统计 CSV 发布列由独立模块组装，待基线逐字段核对。 | `92136fa`，`research/registry.js`、`research/snapshot.js` |
 | 热销机型与榜单研究模块 · 共享市场模型 | 覆盖率、品牌竞争及价格带读取同一市场区间计算。待核对原始 TOP30、扩展样本及价格带市场份额的基线。 | `0e1bbfc`，`research/shared/market-model.js` |

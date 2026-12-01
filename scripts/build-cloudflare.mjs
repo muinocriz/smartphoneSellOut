@@ -1,6 +1,6 @@
 import { mkdir, rm, copyFile, readFile, writeFile, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
-import { join } from 'node:path';
+import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { publicFiles, studioFiles } from '../studio-assets.mjs';
 import { prepareImageFonts } from './prepare-image-fonts.mjs';
@@ -49,6 +49,7 @@ for (const file of publicFiles) {
 }
 for (const file of studioFiles) {
   const destination = join(dist, 'studio', file);
+  await mkdir(dirname(destination), { recursive: true });
   if(file.endsWith('.html')){
     const html=await readFile(join(root,file),'utf8');
     await writeFile(destination,prepareModulePage(html, '../'));

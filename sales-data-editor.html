@@ -25,6 +25,9 @@
 #masterTable thead th:nth-child(1),#masterTable thead th:nth-child(2),#masterTable thead th:nth-child(3){z-index:5}
 #masterTable td:nth-child(2) input,#masterTable td:nth-child(3) input{min-width:0;width:100%}
 @media(max-width:650px){#masterTable{--master-col1:104px;--master-col2:124px;--master-col3:72px}}
+#marketTable th:nth-child(1),#marketTable td:nth-child(1){position:sticky;left:0;z-index:2;width:106px;min-width:106px;max-width:106px;box-shadow:2px 0 0 var(--line)}
+#marketTable thead th:nth-child(1){z-index:5}
+#marketTable td:nth-child(1) input{min-width:0;width:100%}
 #rankingRows td{padding:0 8px}#rankingRows td.ranking-model-cell{padding:0;min-width:240px}#rankingRows td.num{text-align:right;font-family:ui-monospace,SFMono-Regular,Consolas,monospace}#rankingRows tr.is-edited td{background:var(--apbg)}#rankingRows tr.is-invalid td{background:var(--ltbg)}#rankingRows .mini-reset{padding:2px 7px;font-size:12px;margin-left:6px}
 .source-label{min-width:7em}.source-row{margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 </style>
@@ -59,7 +62,7 @@
   <button id="marketExport" disabled>导出市场份额 CSV</button>
  </div>
  <p class="mode-hint">份额填百分比数值，例如 18.5。华为、OPPO、vivo 填集团份额。OSTA 未披露时留空，已知为零时填 0。</p>
- <div class="table-wrap"><table><thead><tr id="marketHead"></tr></thead><tbody id="marketRows"></tbody></table></div>
+ <div class="table-wrap"><table id="marketTable"><thead><tr id="marketHead"></tr></thead><tbody id="marketRows"></tbody></table></div>
  <p id="marketStatus" class="status" role="status"></p>
 </section>
 <section class="panel" id="rankingEditor" hidden>
@@ -654,6 +657,7 @@ function renderMarketGrid(){
   const tr=node('tr');
   row.forEach((value,column)=>{
    const td=node('td'),input=node('input',undefined,'cell');
+   if(column===0)input.size=1;
    input.value=value;
    if(column>=2)input.inputMode='decimal';
    input.setAttribute('aria-label',(row[0]||'新周次')+' · '+MARKET_HEADER[column]);

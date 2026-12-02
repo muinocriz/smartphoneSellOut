@@ -39,15 +39,13 @@ await writeFile(join(dist, 'site-shell.js'),siteShell.replace(
   "'sales-estimator.html'", "'studio/sales-estimator.html'"
 ).replace("const projectAPIOrigin = '';", `const projectAPIOrigin = ${JSON.stringify(pagesOrigin?.origin || '')};`));
 for (const file of publicFiles) {
-  const destination = join(dist, file);
-  await mkdir(dirname(destination), { recursive: true });
   if (file === 'index.html') {
     const html = await readFile(join(root, file), 'utf8');
-    await writeFile(destination, html.replace("'sales-estimator.html'", "'studio/sales-estimator.html'"));
+    await writeFile(join(dist, file), html.replace("'sales-estimator.html'", "'studio/sales-estimator.html'"));
   } else if (file.endsWith('.html')) {
     const html = await readFile(join(root, file), 'utf8');
-    await writeFile(destination, prepareModulePage(html));
-  } else await copyFile(assetSource(file), destination);
+    await writeFile(join(dist, file), prepareModulePage(html));
+  } else await copyFile(assetSource(file), join(dist, file));
 }
 for (const file of studioFiles) {
   const destination = join(dist, 'studio', file);

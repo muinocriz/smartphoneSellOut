@@ -27,9 +27,9 @@
 <main>
 <section class="panel" aria-label="导入与导出">
 <div class="toolbar" role="group" aria-label="扩展销量表"><strong class="source-label">扩展销量表：</strong><button class="primary" id="projectSales">从项目导入</button><button id="githubSalesSync" hidden>从 GitHub 导入扩展销量表</button><button id="weiboSalesImport" hidden disabled>微博导入</button><button id="weiboLastReport" hidden>上次微博导入报告</button><button id="newData">新建</button><button id="undoBtn" disabled>撤销</button><button id="redoBtn" disabled>重做</button><span class="spacer"></span><a id="openDatabaseEditor" class="file-btn" href="/admin/" hidden>数据库录入</a><button id="saveDatabaseSales" class="primary" hidden disabled>保存到数据库</button><button id="longExport" disabled>导出</button></div>
-<div class="toolbar source-row" role="group" aria-label="数据表"><strong class="source-label">数据表：</strong><button id="syncProject">从项目导入</button><button id="syncLocal">从本地导入</button><input id="syncFile" class="sr-only" type="file" accept=".csv,text/csv"></div>
+<div class="toolbar source-row" role="group" aria-label="增量导入"><strong class="source-label">增量导入：</strong><button id="syncProject">从项目导入</button><button id="syncLocal">从本地导入</button><input id="syncFile" class="sr-only" type="file" accept=".csv,text/csv"></div>
 <div class="import-options"><label class="check muted">无年份周列使用年份 <input id="defaultYear" type="number" min="1900" max="9999" step="1" value="2026"></label></div>
-<p class="muted" id="editorImportHint" style="margin-top:7px">默认读取项目扩展销量表（已有本地草稿优先恢复）。从项目或本地导入数据表时，先预览新增及冲突记录，再确认增量同步；保留已有独立周增量和特殊记录。</p>
+<p class="muted" id="editorImportHint" style="margin-top:7px">默认读取项目扩展销量表（已有本地草稿优先恢复）。增量导入支持项目扩展销量表和本地累计宽表。预览新增及冲突记录后再合并到草稿。</p>
 <div class="toolbar" style="margin-top:10px"><label class="check"><input type="checkbox" id="autoDraft" checked>本地自动保存草稿</label><button id="clearDraft" class="subtle">清除本地草稿</button><span id="draftStatus" class="muted"></span></div><div id="status" class="status" role="status" aria-live="polite">正在准备导入项目扩展销量表…</div>
 </section>
 <div class="summary" aria-label="记录统计"><div class="metric"><span>跟踪产品</span><b id="countModels">0</b></div><div class="metric"><span>自然周</span><b id="countWeeks">0</b></div><div class="metric"><span>精确记录</span><b id="countExact">0</b><small id="countByMetric"></small></div><div class="metric"><span>特殊记录</span><b id="countSpecial">0</b></div></div>
@@ -189,7 +189,7 @@ function parseFile(text){
  const columns=Object.fromEntries(head.map((name,i)=>[name,i]));
  const rows=[],weeks=new Set(),lookup=new Map();
  const isLong=LONG.every(name=>head.includes(name));
- if(!isLong&&head.includes('period'))throw Error('仅支持 V3 扩展销量表（metric / value_wan）或数据表 data.csv。');
+ if(!isLong&&head.includes('period'))throw Error('仅支持 V3 扩展销量表（metric / value_wan）或累计宽表。');
 
  function getRow(meta){
   const [brand,model,category,date]=meta;
@@ -1172,7 +1172,7 @@ async function loadProjectSales(initial=false){
   if(!initial||database)persistDraft();
   status((database?'已读取数据库扩展销量表：':'已导入项目扩展销量表：')+next.rows.length+' 个产品，'+next.weeks.length+' 周。');
   runChecks();
- }catch(e){if(ownsDraftRead(read)&&(!initial||!state.ready))status((adminEditor?'数据库扩展销量表读取失败：':'项目扩展销量表导入失败：')+e.message+'；可重试或新建后导入数据表。',true);}
+ }catch(e){if(ownsDraftRead(read)&&(!initial||!state.ready))status((adminEditor?'数据库扩展销量表读取失败：':'项目扩展销量表导入失败：')+e.message+'；可重试或新建后增量导入。',true);}
  finally{finishDraftRead(read);}
 }
 async function loadProjectMaster(initial=false){
@@ -1236,14 +1236,16 @@ function buildSyncPlan(incomingTable){
 function renderSyncPlan(plan){
  const weibo=!!plan.weibo;
  const local=plan.source==='local';
- const longSource=local?'本地扩展销量表':'GitHub 扩展销量表';
- const from=weibo?'微博':plan.isLong?(local?'本地':'GitHub'):'数据表';
+ const project=plan.source==='project';
+ const sourceLabel=local?'本地':project?'项目':'GitHub';
+ const longSource=sourceLabel+'扩展销量表';
+ const from=weibo?'微博':plan.isLong?sourceLabel:'数据表';
  const difference=plan.isLong?'数值或运算符冲突':'数值冲突';
  $('syncTitle').textContent=weibo?'微博文本导入预览':plan.isLong?longSource+'导入':'数据表增量同步';
  $('weiboDiagnostics').hidden=!weibo;$('weiboBack').hidden=!weibo;
  $('syncSourceColumn').textContent=weibo?'微博销量':plan.isLong?longSource:'来源数据表';
  $('syncHint').textContent=weibo?'默认勾选新增记录；数值或运算符冲突需逐条确认覆盖。已有机型资料保持不变。未识别或同批冲突的行不会添加。应用后仅更新草稿，需另行保存到数据库。':plan.isLong
-  ?'新增记录直接加入草稿；同一机型、周次和销量类型的差异可逐条勾选覆盖。来源中缺少的记录继续保留。应用同步后，确认「保存到数据库」才会更新正式数据。'
+  ?'新增记录直接加入草稿；同一机型、周次和销量类型的差异可逐条勾选覆盖。来源中缺少的记录继续保留。'+(adminEditor?'应用同步后，确认「保存到数据库」才会更新正式数据。':'应用同步后，可导出更新后的扩展销量表。')
   :'默认追加缺失的精确累计记录；精确数值冲突可逐条勾选使用数据表值。特殊记录及元数据差异仅列出供人工处理。已有周增量及数据表空白对应的扩展销量表记录全部保留。确认前不修改扩展销量表。';
  $('syncSource').textContent='来源：'+plan.sourceName;const rows=$('syncRows');rows.replaceChildren();
  const counts=()=>{
@@ -1365,7 +1367,7 @@ function saveWeiboReport(plan){
 }
 function requireLongBaseline(){
  flush();
- if(!state.ready||!state.isLong)throw Error('请先从项目导入扩展销量表，或新建扩展销量表，再导入数据表。旧版数据表草稿请先导出备份。');
+ if(!state.ready||!state.isLong)throw Error('请先从项目导入扩展销量表，或新建扩展销量表，再增量导入。旧版数据表草稿请先导出备份。');
 }
 let syncBusy=false;
 async function readGitHubSales(){
@@ -1376,7 +1378,7 @@ async function readGitHubSales(){
  if(!response.ok)throw Error('GitHub sales-long.csv 读取失败（HTTP '+response.status+'）。');
  return readLocal(response);
 }
-async function previewSync(read,sourceName,source='project'){
+async function previewSync(read,sourceName,source){
  if(syncBusy||$('syncDialog').open)return;
  if(draftReads.tracking.phase==='loading'){
   status('扩展销量表正在读取，请稍后再导入。',true);
@@ -1398,9 +1400,9 @@ async function previewSync(read,sourceName,source='project'){
   const oldSerial=serial;
   let incoming;
   try{incoming=parseFile(txt);}finally{serial=oldSerial;}
-  if(source==='github'&&!incoming.isLong)throw Error('GitHub sales-long.csv 不是有效的 V3 扩展销量表。');
-  if(incoming.isLong&&source!=='github'){
-   if(source!=='local'||!adminEditor)throw Error('所选文件是扩展销量表，请使用数据表 data.csv 进行增量同步。');
+  if(source!=='local'&&!incoming.isLong)throw Error(sourceName+' 不是有效的 V3 扩展销量表。');
+  if(source==='local'&&incoming.isLong){
+   if(!adminEditor)throw Error('公开页面的本地增量导入仅支持累计宽表。');
    if(databaseRevision.tracking===null)throw Error('请先从数据库读取扩展销量表，再导入本地长表。');
   }
   pendingSync={...buildSyncPlan(incoming),source,sourceName};
@@ -1409,7 +1411,7 @@ async function previewSync(read,sourceName,source='project'){
  finally{finishDraftRead(readJob);syncBusy=false;$('syncProject').disabled=$('syncLocal').disabled=$('githubSalesSync').disabled=false;}
 }
 $('githubSalesSync').onclick=()=>previewSync(readGitHubSales,'GitHub master / sales-long.csv','github');
-$('syncProject').onclick=()=>previewSync(()=>readProject('data.csv'),'项目数据表 (data.csv)');
+$('syncProject').onclick=()=>previewSync(()=>readProject('sales-long.csv'),'项目扩展销量表 (sales-long.csv)','project');
 $('syncLocal').onclick=()=>{try{requireLongBaseline();$('syncFile').click();}catch(err){status('增量同步失败：'+err.message,true);}};
 $('syncFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await previewSync(()=>readLocal(file),'本地 '+file.name,'local');};
 $('syncApply').onclick=()=>{
@@ -1444,7 +1446,7 @@ if(adminEditor){
  syncRankingModelList();
  loadRankings(true);
  if(state.ready||master)$('draftStatus').textContent='草稿已恢复；可从数据库重新读取正式数据。';
- $('editorImportHint').textContent='默认读取数据库（已有录入草稿时优先恢复）。「从本地导入」支持宽表和扩展销量长表。确认增量预览后合并到草稿，再保存到数据库。';
+ $('editorImportHint').textContent='默认读取数据库（已有录入草稿时优先恢复）。项目导入和 GitHub 导入使用扩展销量表，本地增量导入支持累计宽表和扩展销量表。确认增量预览后合并到草稿，再保存到数据库。';
 }
 if(!state.ready)loadProjectSales(true);
 else if(!state.isLong)status('已恢复旧版数据表草稿。请先导出备份，再从项目导入或新建扩展销量表。');

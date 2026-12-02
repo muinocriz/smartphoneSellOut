@@ -6,27 +6,55 @@
 
 ## 2026-12-02
 
+- [9a3d542](https://github.com/muinocriz/smartphoneSellOut/commit/9a3d542)：热销机型与榜单研究模块将石墨暖杏、暗黑进一步替换为曜石冷墨、纯碳极夜，旧主题 ID 自动映射至新主题，最终保留墨蓝冰川、曜石冷墨、纯碳极夜三套深色主题及三套浅色主题。
+
+- [ecdfe48](https://github.com/muinocriz/smartphoneSellOut/commit/ecdfe48) / [77eaf96](https://github.com/muinocriz/smartphoneSellOut/commit/77eaf96)：销量数据处理模块市场份额表冻结首列 ISO 周，机型表管理冻结前三列；横向滚动时保留定位信息，机型表在窄屏采用紧凑列宽。
+
+- [2886835](https://github.com/muinocriz/smartphoneSellOut/commit/2886835)：销量数据处理模块管理员机型表管理新增删除操作；关联扩展销量、TOP30 历史榜单或其他机型的前代引用存在时禁止删除，关联数据未就绪也禁止操作。确认后仅修改可撤销草稿，保存到数据库才正式生效，并刷新机型表及检查结果。
+
 - [692f8b5](https://github.com/muinocriz/smartphoneSellOut/commit/692f8b5)：热销机型与榜单研究模块将柔雾丁香、日落珊瑚、莫兰迪绿野分别替换为墨蓝冰川、石墨暖杏、暗黑三套深色图卡主题，适配底板、文字、网格线、涨跌标注及不可发布提示；旧主题配置自动映射到对应新主题，保留其余三套浅色主题。
 
-- [11b6d51](https://github.com/muinocriz/smartphoneSellOut/commit/11b6d51)：销量数据处理模块公开页面与管理后台的「从项目导入」统一读取扩展销量表 `sales-long.csv`，按机型、周次及销量类型预览新增与冲突，确认后合并到草稿，保留来源缺失的原有记录；本地累计宽表仍可导入，管理员可导入本地长表并发布到 D1。历史宽表 `data.csv` 保留在仓库，不再随站点发布。
+- [11b6d51](https://github.com/muinocriz/smartphoneSellOut/commit/11b6d51)：销量数据处理模块公开页面与管理后台的「从项目导入」统一读取扩展销量表 `sales-long.csv`，按机型、周次及销量类型预览新增与冲突，确认后合并到草稿，保留来源缺失的原有记录；本地累计宽表仍可导入。历史宽表 `data.csv` 保留在仓库，不再随站点发布。
 
-- 销量数据处理模块管理员模式的「数据表 → 从本地导入」支持扩展销量长表 CSV，可预览新增和冲突，确认合并到草稿后保存到数据库。
+- [dec06b3](https://github.com/muinocriz/smartphoneSellOut/commit/dec06b3)：销量数据处理模块管理员模式的「数据表 → 从本地导入」支持扩展销量长表 CSV，可预览新增和冲突，确认合并到草稿后保存到数据库。
+
+- [2785bf6](https://github.com/muinocriz/smartphoneSellOut/commit/2785bf6) / [a64a021](https://github.com/muinocriz/smartphoneSellOut/commit/a64a021) / [23e8cd0](https://github.com/muinocriz/smartphoneSellOut/commit/23e8cd0)：新增独立前端架构看板 `docs/arch-map.html`，读取依赖扫描快照 `deps-graph.json`，支持导入一份或多份全站／分页面 JSON 报告，重叠页面采用较新扫描结果；看板及快照纳入 Cloudflare Workers 和 GitHub Pages 静态发布清单，并新增 `scripts/scan-deps.mjs` 扫描脚本。
 
 ## 2026-12-01
 
-- 热销机型与榜单研究模块的字体与排版工作台新增共享折线与数据点设置，应用于专题图卡和独立折线 PNG。
+- [d67d9c9](https://github.com/muinocriz/smartphoneSellOut/commit/d67d9c9)：热销机型与榜单研究模块重设计快速榜单发布的榜首领先模板：第一名机型与销量、榜单末名对比、前三名集中度及累计销量占比曲线，标记 50%／80% 节点与排名；同步更新微博文案输入。
 
-- 移除快速榜单发布四类图卡的圆角数据底板与标签背景，数据条改用直角。
+- [78dba9a](https://github.com/muinocriz/smartphoneSellOut/commit/78dba9a)：热销机型与榜单研究模块将图卡榜单标签移动到主标题上方，新增独立标签字号与字重等排版配置，调整标题区布局。
 
-- 移除热销机型与榜单研究模块快速榜单发布与专题研究发布的共用圆角底板，保留原内容边距。
+- [8056342](https://github.com/muinocriz/smartphoneSellOut/commit/8056342) / [1292fe3](https://github.com/muinocriz/smartphoneSellOut/commit/1292fe3)：热销机型与榜单研究模块优化折线数据点大小及描边，字体与排版工作台新增共享折线与数据点设置，应用于专题图卡和独立折线 PNG。
 
-- 移除榜内与全市场品牌竞争分析上下流向图各自绘制的圆角白底和边框。
+- [197679f](https://github.com/muinocriz/smartphoneSellOut/commit/197679f)：移除热销机型与榜单研究模块快速榜单发布四类图卡的圆角数据底板与标签背景，数据条改用直角。
 
-- 移除热销机型与榜单研究模块专题图卡中包围图表主体的圆角容器，图表与标题、页脚共用内容边距。
+- [a5eddfa](https://github.com/muinocriz/smartphoneSellOut/commit/a5eddfa)：移除热销机型与榜单研究模块快速榜单发布与专题研究发布的共用圆角底板，保留原内容边距。
 
-- 移除热销机型与榜单研究模块图卡的左右页眉及其文案与排版控件，旧发布方案继续恢复其余设置。
+- [a92518a](https://github.com/muinocriz/smartphoneSellOut/commit/a92518a)：移除热销机型与榜单研究模块榜内与全市场品牌竞争分析上下流向图各自绘制的圆角白底和边框。
 
-- 修复热销机型与榜单研究模块中 W8 正式分析的 W4×W8 分级象限图无法导入出图台的问题。
+- [972d267](https://github.com/muinocriz/smartphoneSellOut/commit/972d267)：移除热销机型与榜单研究模块专题图卡中包围图表主体的圆角容器，图表与标题、页脚共用内容边距。
+
+- [469a91b](https://github.com/muinocriz/smartphoneSellOut/commit/469a91b)：移除热销机型与榜单研究模块图卡的左右页眉及其文案与排版控件，旧发布方案继续恢复其余设置。
+
+- [34c46be](https://github.com/muinocriz/smartphoneSellOut/commit/34c46be)：修复热销机型与榜单研究模块中 W8 正式分析的 W4×W8 分级象限图无法导入出图台的问题。
+
+- [cc174bb](https://github.com/muinocriz/smartphoneSellOut/commit/cc174bb)：热销机型与榜单研究模块切换页签、专题、有效参数或出图台模板时使旧专题发送请求失效；微博草稿生成结果须与当前图卡、风格、有效提示词和草稿文本匹配，防止迟到响应覆盖新状态。
+
+- [d0cccce](https://github.com/muinocriz/smartphoneSellOut/commit/d0cccce)：销量增量追踪模块 PNG 下载与剪贴板导出共用单任务锁，冻结点击时的数据、主题、控件和附注，避免导出期间操作导致结果与点击时不一致。
+
+- [7a40942](https://github.com/muinocriz/smartphoneSellOut/commit/7a40942)：销量数据处理模块与热销机型与榜单研究模块修复数据库保存结果不明确时重复提交的风险：先只读核实保存结果，已写入则确认成功，未写入才允许重新确认；版本冲突、登录失效或草稿变化时要求重新核对。
+
+- [5d469bf](https://github.com/muinocriz/smartphoneSellOut/commit/5d469bf)：销量数据处理模块与热销机型与榜单研究模块增加异步读取任务和草稿版本保护；本地 CSV 导入、项目或数据库刷新及发布后回读期间若发生编辑或撤销，拒绝过期读取结果覆盖当前内容。
+
+- [75d253c](https://github.com/muinocriz/smartphoneSellOut/commit/75d253c)：补齐 3 条机型累计销量记录：vivo S60系列、荣耀 600系列的 2026-W46 及荣耀 Magic 9系列的 2026-W47。
+
+- [b754dc5](https://github.com/muinocriz/smartphoneSellOut/commit/b754dc5) / [49e41fb](https://github.com/muinocriz/smartphoneSellOut/commit/49e41fb) / [2dbade2](https://github.com/muinocriz/smartphoneSellOut/commit/2dbade2) / [92136fa](https://github.com/muinocriz/smartphoneSellOut/commit/92136fa) / [e81c140](https://github.com/muinocriz/smartphoneSellOut/commit/e81c140)：热销机型与榜单研究模块开展架构重构：静态构建支持子目录资源；研究控制器从榜单历史存档分离，15 个专题统一注册元数据、能力与渲染入口，集中管理专题路由、研究参数及版本 2 发布快照，并阻止跨市场数据等待期间的过期发布请求。
+
+- [0e1bbfc](https://github.com/muinocriz/smartphoneSellOut/commit/0e1bbfc) / [f3c2e66](https://github.com/muinocriz/smartphoneSellOut/commit/f3c2e66) / [6c82630](https://github.com/muinocriz/smartphoneSellOut/commit/6c82630) / [71937c1](https://github.com/muinocriz/smartphoneSellOut/commit/71937c1) / [4c14f94](https://github.com/muinocriz/smartphoneSellOut/commit/4c14f94)：热销机型与榜单研究模块按专题拆分覆盖率、跨市场竞争、产品属性、代际与结构、机型趋势及榜单生态等研究逻辑；共享市场规模区间、属性聚合、代际配对及分组统计计算，减少重复实现。
+
+- [d2daa1e](https://github.com/muinocriz/smartphoneSellOut/commit/d2daa1e) / [40fa0c3](https://github.com/muinocriz/smartphoneSellOut/commit/40fa0c3) / [d74f7ed](https://github.com/muinocriz/smartphoneSellOut/commit/d74f7ed) / [8600a7e](https://github.com/muinocriz/smartphoneSellOut/commit/8600a7e)：热销机型与榜单研究模块统一研究结果与预览／发布适配，拆分配置读写、TOP K 校验、统计列及快照组装；共享图表与海报排版基础组件，按图种和模板分离渲染，独立维护工作台文案、微博草稿、冻结快照、导出作业、发布偏好及生命周期评级。重构以保留现有业务口径为目标，待人工验收。
 
 ## 2026-11-30
 

@@ -8,8 +8,10 @@
   const visualKeys=['ratio','theme','safeEnabled','safeRight','safeBottom','safeGuides'];
   const replacedThemes=new Map([
    ['lilac_cloud','midnight_ice'],
-   ['coral_sunset','graphite_apricot'],
-   ['morandi_sage','near_black']
+   ['coral_sunset','obsidian_mist'],
+   ['morandi_sage','carbon_minimal'],
+   ['graphite_apricot','obsidian_mist'],
+   ['near_black','carbon_minimal']
   ]);
 
   function getVisualPreferences(){return {state:Object.fromEntries(visualKeys.map(k=>[k,namespace.studioContext.socialState[k]])),controls:StudioPref.values(['posterExportWidth']),watermark:{...namespace.studioContext.watermarkState},typography:PosterTypography.clean(namespace.studioContext.posterTypographyConfig)};}

@@ -1,0 +1,7558 @@
+{
+  "generatedAt": "2026-12-02T03:24:16.463Z",
+  "entries": [
+    "index.html",
+    "sales-data-editor.html",
+    "sales-estimator.html",
+    "sales-increment.html"
+  ],
+  "summary": {
+    "totalPages": 4,
+    "totalReferencedJs": 73,
+    "sharedJsCount": 10,
+    "unreferencedJsCount": 13
+  },
+  "sharedFiles": [
+    {
+      "file": "csv-utils.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "sales-long-data.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "site-shell.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "iso-sales-week.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "brand-utils.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ]
+    },
+    {
+      "file": "sales-series.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ]
+    },
+    {
+      "file": "market-share-data.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ]
+    },
+    {
+      "file": "image-fonts.js",
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "sales-chart-layout.js",
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "studio-copy.js",
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    }
+  ],
+  "unreferencedFiles": [
+    "cloudflare-worker.mjs",
+    "github-csv-sync.mjs",
+    "model-autofill.mjs",
+    "ranking-editor-database.mjs",
+    "ranking-ocr.mjs",
+    "sales-editor-database.mjs",
+    "scripts/build-cloudflare.mjs",
+    "scripts/export-db-snapshot.mjs",
+    "scripts/generate-sales-panel.mjs",
+    "scripts/prepare-image-fonts.mjs",
+    "scripts/sync-github-csv.mjs",
+    "studio-assets.mjs",
+    "weibo-draft.mjs"
+  ],
+  "pages": {
+    "index.html": {
+      "loadOrder": [
+        "index.html#inline-1"
+      ],
+      "scriptCount": 1,
+      "duplicateDefines": [],
+      "edges": []
+    },
+    "sales-data-editor.html": {
+      "loadOrder": [
+        "csv-utils.js",
+        "sales-long-data.js",
+        "site-shell.js",
+        "iso-sales-week.js",
+        "brand-utils.js",
+        "sales-series.js",
+        "weibo-sales-parser.js",
+        "market-share-data.js",
+        "weibo-market-parser.js",
+        "sales-data-editor.html#inline-1"
+      ],
+      "scriptCount": 10,
+      "duplicateDefines": [],
+      "edges": [
+        {
+          "from": "csv-utils.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "parseCSV"
+          ]
+        },
+        {
+          "from": "sales-long-data.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "metric"
+          ]
+        },
+        {
+          "from": "site-shell.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "readProject"
+          ]
+        },
+        {
+          "from": "brand-utils.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "aliases"
+          ]
+        },
+        {
+          "from": "sales-series.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "master",
+            "records",
+            "parseCSV"
+          ]
+        },
+        {
+          "from": "weibo-sales-parser.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "aliases",
+            "norm",
+            "metric",
+            "status"
+          ]
+        },
+        {
+          "from": "market-share-data.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "parseCSV"
+          ]
+        },
+        {
+          "from": "weibo-market-parser.js",
+          "to": "sales-data-editor.html#inline-1",
+          "symbols": [
+            "aliases",
+            "records"
+          ]
+        },
+        {
+          "from": "sales-data-editor.html#inline-1",
+          "to": "site-shell.js",
+          "symbols": [
+            "SalesSite"
+          ]
+        }
+      ]
+    },
+    "sales-estimator.html": {
+      "loadOrder": [
+        "csv-utils.js",
+        "sales-long-data.js",
+        "site-shell.js",
+        "poster-themes.js",
+        "poster-watermark.js",
+        "image-fonts.js",
+        "poster-export.js",
+        "iso-sales-week.js",
+        "market-share-data.js",
+        "brand-utils.js",
+        "sales-series.js",
+        "model-master.js",
+        "sales-tracking.js",
+        "sales-fusion.js",
+        "research/shared/lifecycle-model.js",
+        "product-research.js",
+        "studio-preferences.js",
+        "sales-chart-layout.js",
+        "poster-typography.js",
+        "charts/poster-layout.js",
+        "charts/poster-chart-layout.js",
+        "charts/research-chart-core.js",
+        "charts/research-chart-lines.js",
+        "charts/research-chart-composition.js",
+        "charts/research-chart-market.js",
+        "charts/research-chart-lifecycle.js",
+        "charts/research-chart-heatmap.js",
+        "charts/research-chart-board-flow.js",
+        "research-charts.js",
+        "charts/poster-frame.js",
+        "charts/ranking-poster.js",
+        "charts/research-poster.js",
+        "charts/poster-png-export.js",
+        "sales-poster.js",
+        "sales-estimator.js",
+        "studio-copy.js",
+        "studio-panel-layout.js",
+        "studio/studio-poster-copy.js",
+        "studio/studio-weibo.js",
+        "studio/studio-publication.js",
+        "studio/studio-export.js",
+        "studio/studio-publication-preferences.js",
+        "sales-studio.js",
+        "research/registry.js",
+        "research/topics/lifecycle-health.js",
+        "research/shared/market-model.js",
+        "research/snapshot.js",
+        "research/topics/market-coverage.js",
+        "research/topics/market-competition.js",
+        "research/shared/product-aggregation.js",
+        "research/topics/price-band.js",
+        "research/topics/brand-position.js",
+        "research/topics/chip-platform.js",
+        "research/topics/generation-age.js",
+        "research/topics/multidimensional.js",
+        "research/shared/generation-pairing.js",
+        "research/shared/group-summary.js",
+        "research/topics/generation-replacement.js",
+        "research/topics/product-structure.js",
+        "research/topics/tier-comparison.js",
+        "research/topics/model-trend.js",
+        "research/topics/long-tail.js",
+        "research/topics/board-flow.js",
+        "research/topics/brand-concentration.js",
+        "research/filters.js",
+        "research/preferences.js",
+        "research/ui-common.js",
+        "research/context.js",
+        "research/controller.js",
+        "sales-estimate-archive.js"
+      ],
+      "scriptCount": 70,
+      "duplicateDefines": [],
+      "edges": [
+        {
+          "from": "csv-utils.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "mode"
+          ]
+        },
+        {
+          "from": "image-fonts.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "e"
+          ]
+        },
+        {
+          "from": "poster-export.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "downloadBlob"
+          ]
+        },
+        {
+          "from": "sales-series.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt"
+          ]
+        },
+        {
+          "from": "sales-fusion.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "e",
+            "fmt"
+          ]
+        },
+        {
+          "from": "research/shared/lifecycle-model.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "e"
+          ]
+        },
+        {
+          "from": "product-research.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "mode",
+            "e"
+          ]
+        },
+        {
+          "from": "studio-preferences.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "poster-typography.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "e"
+          ]
+        },
+        {
+          "from": "charts/poster-layout.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "charts/poster-chart-layout.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "charts/research-chart-core.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "researchPosterAxisText"
+          ]
+        },
+        {
+          "from": "charts/research-chart-core.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-chart-lines.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "researchPosterAxisText",
+            "drawGenerationDualAxis"
+          ]
+        },
+        {
+          "from": "charts/research-chart-lines.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-chart-composition.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-chart-composition.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "researchPosterAxisText",
+            "drawAdjacentStackRibbons",
+            "drawBrandComposition"
+          ]
+        },
+        {
+          "from": "charts/research-chart-composition.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt"
+          ]
+        },
+        {
+          "from": "charts/research-chart-market.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "crossAxisText",
+            "researchPosterAxisText",
+            "drawAdjacentStackRibbons",
+            "drawMobileCoverageLayers",
+            "crossRule",
+            "crossPeriodTicks",
+            "drawDualBrandFlowMulti",
+            "drawBrandContributionPair",
+            "drawDualBrandShareComparison",
+            "drawDualBrandFlow",
+            "drawCoverageLayers",
+            "drawBrandCompetitionHeatmap",
+            "drawBrandGrowth"
+          ]
+        },
+        {
+          "from": "charts/research-chart-market.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt"
+          ]
+        },
+        {
+          "from": "charts/research-chart-market.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-chart-lifecycle.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "drawLifecycleQuadrant",
+            "drawTailScatter",
+            "drawHeadStaticPoster"
+          ]
+        },
+        {
+          "from": "charts/research-chart-lifecycle.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-chart-heatmap.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "drawMobileResearchHeatmap",
+            "drawResearchHeatmap"
+          ]
+        },
+        {
+          "from": "charts/research-chart-heatmap.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt"
+          ]
+        },
+        {
+          "from": "charts/research-chart-board-flow.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-chart-board-flow.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "researchPosterLayout",
+            "researchPosterAxisText"
+          ]
+        },
+        {
+          "from": "charts/poster-frame.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "watermarkState",
+            "socialState",
+            "socialPalettes"
+          ]
+        },
+        {
+          "from": "charts/poster-frame.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "salesPosterLayout",
+            "drawPosterBackdrop",
+            "posterRule",
+            "drawImageWatermark"
+          ]
+        },
+        {
+          "from": "charts/ranking-poster.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "salesPosterLayout",
+            "chooseDuelModelLabel",
+            "posterRule",
+            "posterHeading",
+            "drawTop",
+            "drawDuel",
+            "drawBrands",
+            "drawLeader"
+          ]
+        },
+        {
+          "from": "charts/ranking-poster.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "displayWan",
+            "socialState",
+            "displayTimes",
+            "displayPct"
+          ]
+        },
+        {
+          "from": "charts/ranking-poster.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "charts/ranking-poster.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt"
+          ]
+        },
+        {
+          "from": "charts/research-poster.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "salesPosterLayout",
+            "salesPosterChartLayout",
+            "drawResearchChartContent",
+            "drawTrackerTrendPoster",
+            "drawPosterRibbon",
+            "posterRule",
+            "drawResearchPosterContent"
+          ]
+        },
+        {
+          "from": "charts/research-poster.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts",
+            "researchPosterAxisText",
+            "drawCoverageLayers",
+            "drawBrandContributionPair",
+            "drawDualBrandShareComparison",
+            "drawBrandCompetitionHeatmap",
+            "drawBrandGrowth",
+            "drawGenerationDualAxis",
+            "drawResearchHeatmap",
+            "drawDualBrandFlowMulti",
+            "drawDualBrandFlow",
+            "drawBrandComposition",
+            "drawHeadStaticPoster"
+          ]
+        },
+        {
+          "from": "charts/research-poster.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "charts/research-poster.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt"
+          ]
+        },
+        {
+          "from": "charts/research-poster.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "charts/poster-png-export.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "salesPosterLayout",
+            "posterRule",
+            "researchDirectGeometry",
+            "drawResearchChartContent",
+            "drawDirectResearchTable",
+            "drawImageWatermark",
+            "wrapDirectResearchText",
+            "exportResearchChartPNG"
+          ]
+        },
+        {
+          "from": "charts/poster-png-export.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "researchPosterTitleLimit",
+            "publicResearchCopy"
+          ]
+        },
+        {
+          "from": "charts/poster-png-export.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "sales-poster.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "sales-poster.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "getPosterCopy",
+            "socialState",
+            "socialData",
+            "posterTypographyConfig",
+            "socialResearchSnapshot",
+            "isResearchTemplate",
+            "socialPalettes",
+            "canDownloadSocial",
+            "watermarkState",
+            "publicationJob"
+          ]
+        },
+        {
+          "from": "sales-poster.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "sales-estimator.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "displayWan",
+            "socialArchiveDataset",
+            "researchStudioActive",
+            "updateSocial",
+            "setSocialArchiveDataset",
+            "derivedData",
+            "missingPostModels",
+            "unclassifiedModels",
+            "isMissingPostLabel",
+            "formatModelRows"
+          ]
+        },
+        {
+          "from": "studio-panel-layout.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "notify",
+            "mode"
+          ]
+        },
+        {
+          "from": "studio/studio-poster-copy.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "publicResearchHeadings",
+            "publicResearchTag",
+            "publicResearchChartNote",
+            "publicResearchCopy",
+            "defaultPosterTag",
+            "posterCopyDefaults",
+            "researchPosterTitleLimit",
+            "syncPosterCopyUI",
+            "researchNoteDefaults",
+            "getPosterCopy",
+            "resetPosterCopy"
+          ]
+        },
+        {
+          "from": "studio/studio-poster-copy.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "posterHeading"
+          ]
+        },
+        {
+          "from": "studio/studio-poster-copy.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "studio/studio-weibo.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "getPosterCopy",
+            "weiboChartFields",
+            "weiboCardData",
+            "StudioPref",
+            "syncWeiboDraft",
+            "initWeiboDraft"
+          ]
+        },
+        {
+          "from": "studio/studio-weibo.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "fmt",
+            "$",
+            "notify"
+          ]
+        },
+        {
+          "from": "studio/studio-weibo.js",
+          "to": "site-shell.js",
+          "symbols": [
+            "SalesSite"
+          ]
+        },
+        {
+          "from": "studio/studio-publication.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "freezePublication",
+            "StudioPref",
+            "slugName",
+            "getPosterExportWidth",
+            "getPosterCopy",
+            "cardName",
+            "insightRows",
+            "brandRows",
+            "getPosterExportHeight",
+            "researchChartRows",
+            "researchManifest",
+            "capturePublication"
+          ]
+        },
+        {
+          "from": "studio/studio-publication.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "studio/studio-publication.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "studio/studio-export.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "notify"
+          ]
+        },
+        {
+          "from": "studio/studio-export.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "publicationJob",
+            "safeExport",
+            "capturePublication",
+            "beginPublication",
+            "posterBlob",
+            "toCSV",
+            "researchChartRows",
+            "researchManifest",
+            "zipArchive",
+            "downloadBlob",
+            "publicationResult",
+            "endPublication",
+            "slugName",
+            "freezePublication",
+            "crc32",
+            "saveResearchBundle",
+            "exportCSVBlob",
+            "updatePosterExportOptions",
+            "saveCard",
+            "copyCardToClipboard",
+            "saveCardVersions",
+            "saveBundle"
+          ]
+        },
+        {
+          "from": "studio/studio-export.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "drawPoster"
+          ]
+        },
+        {
+          "from": "studio/studio-export.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "studio/studio-publication-preferences.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "StudioPref",
+            "updatePosterExportOptions",
+            "publicationIdentity",
+            "getVisualPreferences",
+            "publicationJob",
+            "publicResearchHeadings",
+            "setVisualPreferences",
+            "savePublicationScheme",
+            "restorePublicationScheme",
+            "initPublicationPreferences"
+          ]
+        },
+        {
+          "from": "studio/studio-publication-preferences.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "studio/studio-publication-preferences.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "notify"
+          ]
+        },
+        {
+          "from": "sales-studio.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "ds",
+            "getFit",
+            "$",
+            "fmt",
+            "e",
+            "notify"
+          ]
+        },
+        {
+          "from": "sales-studio.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "drawPoster"
+          ]
+        },
+        {
+          "from": "sales-studio.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "sales-studio.js",
+          "to": "site-shell.js",
+          "symbols": [
+            "SalesSite"
+          ]
+        },
+        {
+          "from": "research/topics/lifecycle-health.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "picked",
+            "e"
+          ]
+        },
+        {
+          "from": "research/topics/lifecycle-health.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/snapshot.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "notify"
+          ]
+        },
+        {
+          "from": "research/topics/market-coverage.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "fmt",
+            "mode"
+          ]
+        },
+        {
+          "from": "research/topics/market-coverage.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/market-competition.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/market-competition.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/price-band.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/brand-position.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/chip-platform.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/generation-age.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/multidimensional.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/generation-replacement.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/generation-replacement.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/tier-comparison.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/tier-comparison.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/model-trend.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "e"
+          ]
+        },
+        {
+          "from": "research/topics/model-trend.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "research/topics/model-trend.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/long-tail.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "picked"
+          ]
+        },
+        {
+          "from": "research/topics/long-tail.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/board-flow.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/board-flow.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/topics/brand-concentration.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/topics/brand-concentration.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/preferences.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/ui-common.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "$",
+            "mode",
+            "e",
+            "notify"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "exportCSVBlob",
+            "socialPalettes",
+            "socialState",
+            "watermarkState",
+            "posterTypographyConfig",
+            "applyResearchTopicToStudio"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "research-charts.js",
+          "symbols": [
+            "ResearchCharts"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "poster-typography.js",
+          "symbols": [
+            "PosterTypography"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "sales-poster.js",
+          "symbols": [
+            "exportResearchChartPNG"
+          ]
+        },
+        {
+          "from": "sales-estimate-archive.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "ds",
+            "parseAmount",
+            "renderAll",
+            "setInfo",
+            "$",
+            "notify",
+            "exportCSV",
+            "e"
+          ]
+        },
+        {
+          "from": "sales-estimate-archive.js",
+          "to": "sales-studio.js",
+          "symbols": [
+            "derivedData",
+            "exportCSVBlob",
+            "socialArchiveDataset",
+            "setSocialArchiveDataset",
+            "researchStudioActive",
+            "leaveResearchStudio",
+            "updateSocial",
+            "slugName"
+          ]
+        },
+        {
+          "from": "sales-estimate-archive.js",
+          "to": "site-shell.js",
+          "symbols": [
+            "SalesSite"
+          ]
+        }
+      ]
+    },
+    "sales-increment.html": {
+      "loadOrder": [
+        "image-fonts.js",
+        "csv-utils.js",
+        "sales-long-data.js",
+        "site-shell.js",
+        "iso-sales-week.js",
+        "sales-chart-layout.js",
+        "studio-copy.js",
+        "sales-increment.js"
+      ],
+      "scriptCount": 8,
+      "duplicateDefines": [],
+      "edges": [
+        {
+          "from": "image-fonts.js",
+          "to": "sales-increment.js",
+          "symbols": [
+            "selected",
+            "draw"
+          ]
+        },
+        {
+          "from": "site-shell.js",
+          "to": "sales-increment.js",
+          "symbols": [
+            "current"
+          ]
+        },
+        {
+          "from": "iso-sales-week.js",
+          "to": "sales-increment.js",
+          "symbols": [
+            "start",
+            "monday"
+          ]
+        },
+        {
+          "from": "sales-chart-layout.js",
+          "to": "sales-increment.js",
+          "symbols": [
+            "fitText",
+            "segHitsBox"
+          ]
+        },
+        {
+          "from": "sales-increment.js",
+          "to": "sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "sales-increment.js",
+          "to": "site-shell.js",
+          "symbols": [
+            "SalesSite"
+          ]
+        }
+      ]
+    }
+  },
+  "files": [
+    {
+      "file": "index.html#inline-1",
+      "type": "inline-script",
+      "lines": 9,
+      "usedByPages": [
+        "index.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "routes",
+          "kind": "object/var"
+        },
+        {
+          "name": "destination",
+          "kind": "object/var"
+        }
+      ],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "csv-utils.js",
+      "type": "external",
+      "lines": 91,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "parseCSV",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "parseCSV"
+          ]
+        },
+        {
+          "symbol": "mode",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "mode"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-long-data.js",
+      "type": "external",
+      "lines": 59,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "metric",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "metric"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "site-shell.js",
+      "type": "external",
+      "lines": 209,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [
+        {
+          "name": "SalesSite",
+          "kind": "window-prop"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "readProject",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "readProject"
+          ]
+        },
+        {
+          "symbol": "current",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "current"
+          ]
+        }
+      ],
+      "calledBy": [
+        "sales-data-editor.html#inline-1",
+        "studio/studio-weibo.js",
+        "sales-studio.js",
+        "sales-estimate-archive.js",
+        "sales-increment.js"
+      ]
+    },
+    {
+      "file": "iso-sales-week.js",
+      "type": "external",
+      "lines": 61,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "start",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "start"
+          ]
+        },
+        {
+          "symbol": "monday",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "monday"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "brand-utils.js",
+      "type": "external",
+      "lines": 46,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "aliases",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "aliases",
+            "aliases.set()",
+            "aliases.get()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-series.js",
+      "type": "external",
+      "lines": 183,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "master",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "master",
+            "master.resolve()"
+          ]
+        },
+        {
+          "symbol": "records",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "records"
+          ]
+        },
+        {
+          "symbol": "parseCSV",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "parseCSV"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "weibo-sales-parser.js",
+      "type": "external",
+      "lines": 190,
+      "usedByPages": [
+        "sales-data-editor.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "aliases",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "aliases"
+          ]
+        },
+        {
+          "symbol": "norm",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "norm()"
+          ]
+        },
+        {
+          "symbol": "metric",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "metric"
+          ]
+        },
+        {
+          "symbol": "status",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "status"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "market-share-data.js",
+      "type": "external",
+      "lines": 117,
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "parseCSV",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "parseCSV()",
+            "parseCSV"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "weibo-market-parser.js",
+      "type": "external",
+      "lines": 86,
+      "usedByPages": [
+        "sales-data-editor.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "aliases",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "aliases"
+          ]
+        },
+        {
+          "symbol": "records",
+          "targetFile": "sales-data-editor.html#inline-1",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "records",
+            "records.push()",
+            "records.sort()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-data-editor.html#inline-1",
+      "type": "inline-script",
+      "lines": 1321,
+      "usedByPages": [
+        "sales-data-editor.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "$",
+          "kind": "function"
+        },
+        {
+          "name": "classes",
+          "kind": "object/var"
+        },
+        {
+          "name": "signs",
+          "kind": "object/var"
+        },
+        {
+          "name": "state",
+          "kind": "object/var"
+        },
+        {
+          "name": "dirty",
+          "kind": "object/var"
+        },
+        {
+          "name": "serial",
+          "kind": "object/var"
+        },
+        {
+          "name": "activeCell",
+          "kind": "object/var"
+        },
+        {
+          "name": "metric",
+          "kind": "object/var"
+        },
+        {
+          "name": "sourceSales",
+          "kind": "object/var"
+        },
+        {
+          "name": "sourceMaster",
+          "kind": "object/var"
+        },
+        {
+          "name": "snapshotRestoreVersion",
+          "kind": "object/var"
+        },
+        {
+          "name": "adminEditor",
+          "kind": "object/var"
+        },
+        {
+          "name": "draftReads",
+          "kind": "object/var"
+        },
+        {
+          "name": "beginDraftRead",
+          "kind": "function"
+        },
+        {
+          "name": "ownsDraftRead",
+          "kind": "function"
+        },
+        {
+          "name": "checkDraftRead",
+          "kind": "function"
+        },
+        {
+          "name": "finishDraftRead",
+          "kind": "function"
+        },
+        {
+          "name": "MARKET_COLUMNS",
+          "kind": "object/var"
+        },
+        {
+          "name": "MARKET_HEADER",
+          "kind": "object/var"
+        },
+        {
+          "name": "RANKING_COLUMNS",
+          "kind": "object/var"
+        },
+        {
+          "name": "RANKING_COL",
+          "kind": "object/var"
+        },
+        {
+          "name": "databaseRevision",
+          "kind": "object/var"
+        },
+        {
+          "name": "marketRows",
+          "kind": "object/var"
+        },
+        {
+          "name": "sourceMarket",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingRows",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingDraftEdits",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingSelectedDataset",
+          "kind": "object/var"
+        },
+        {
+          "name": "status",
+          "kind": "function"
+        },
+        {
+          "name": "mark",
+          "kind": "function"
+        },
+        {
+          "name": "isoPeriod",
+          "kind": "function"
+        },
+        {
+          "name": "parsePeriod",
+          "kind": "function"
+        },
+        {
+          "name": "fromMonday",
+          "kind": "function"
+        },
+        {
+          "name": "nowPeriod",
+          "kind": "function"
+        },
+        {
+          "name": "nextPeriod",
+          "kind": "function"
+        },
+        {
+          "name": "setPeriodInputs",
+          "kind": "function"
+        },
+        {
+          "name": "decodeCell",
+          "kind": "function"
+        },
+        {
+          "name": "parseCSV",
+          "kind": "function"
+        },
+        {
+          "name": "csvText",
+          "kind": "function"
+        },
+        {
+          "name": "rowKey",
+          "kind": "function"
+        },
+        {
+          "name": "newRow",
+          "kind": "function"
+        },
+        {
+          "name": "WEEK",
+          "kind": "object/var"
+        },
+        {
+          "name": "metricLabel",
+          "kind": "function"
+        },
+        {
+          "name": "records",
+          "kind": "function"
+        },
+        {
+          "name": "decimalOp",
+          "kind": "function"
+        },
+        {
+          "name": "prevWeek",
+          "kind": "function"
+        },
+        {
+          "name": "derive",
+          "kind": "function"
+        },
+        {
+          "name": "refreshDerived",
+          "kind": "function"
+        },
+        {
+          "name": "updateMode",
+          "kind": "function"
+        },
+        {
+          "name": "parseFile",
+          "kind": "function"
+        },
+        {
+          "name": "validMeta",
+          "kind": "function"
+        },
+        {
+          "name": "commitInput",
+          "kind": "function"
+        },
+        {
+          "name": "flush",
+          "kind": "function"
+        },
+        {
+          "name": "node",
+          "kind": "function"
+        },
+        {
+          "name": "renderGrid",
+          "kind": "function"
+        },
+        {
+          "name": "longRows",
+          "kind": "function"
+        },
+        {
+          "name": "canonicalValue",
+          "kind": "function"
+        },
+        {
+          "name": "salesContent",
+          "kind": "function"
+        },
+        {
+          "name": "masterContent",
+          "kind": "function"
+        },
+        {
+          "name": "updateExportStyles",
+          "kind": "function"
+        },
+        {
+          "name": "updateSummary",
+          "kind": "function"
+        },
+        {
+          "name": "replaceState",
+          "kind": "function"
+        },
+        {
+          "name": "selectGridCell",
+          "kind": "function"
+        },
+        {
+          "name": "currentCell",
+          "kind": "function"
+        },
+        {
+          "name": "addWeek",
+          "kind": "function"
+        },
+        {
+          "name": "openSpecial",
+          "kind": "function"
+        },
+        {
+          "name": "selectedSpecial",
+          "kind": "function"
+        },
+        {
+          "name": "updateSpecialHint",
+          "kind": "function"
+        },
+        {
+          "name": "download",
+          "kind": "function"
+        },
+        {
+          "name": "MASTER_HEADER",
+          "kind": "object/var"
+        },
+        {
+          "name": "MASTER_REQUIRED_COLUMNS",
+          "kind": "object/var"
+        },
+        {
+          "name": "MASTER_LABELS",
+          "kind": "object/var"
+        },
+        {
+          "name": "MASTER_HINTS",
+          "kind": "object/var"
+        },
+        {
+          "name": "requiredMaster",
+          "kind": "object/var"
+        },
+        {
+          "name": "master",
+          "kind": "object/var"
+        },
+        {
+          "name": "masterDirty",
+          "kind": "object/var"
+        },
+        {
+          "name": "masterEdit",
+          "kind": "object/var"
+        },
+        {
+          "name": "issues",
+          "kind": "object/var"
+        },
+        {
+          "name": "checkTimer",
+          "kind": "object/var"
+        },
+        {
+          "name": "norm",
+          "kind": "function"
+        },
+        {
+          "name": "brandNorm",
+          "kind": "function"
+        },
+        {
+          "name": "aliases",
+          "kind": "function"
+        },
+        {
+          "name": "seriesNorm",
+          "kind": "function"
+        },
+        {
+          "name": "validDate",
+          "kind": "function"
+        },
+        {
+          "name": "weekTime",
+          "kind": "function"
+        },
+        {
+          "name": "catalogIssues",
+          "kind": "function"
+        },
+        {
+          "name": "matchTracked",
+          "kind": "function"
+        },
+        {
+          "name": "runChecks",
+          "kind": "function"
+        },
+        {
+          "name": "scheduleCheck",
+          "kind": "function"
+        },
+        {
+          "name": "locateRow",
+          "kind": "function"
+        },
+        {
+          "name": "renderIssues",
+          "kind": "function"
+        },
+        {
+          "name": "renderMaster",
+          "kind": "function"
+        },
+        {
+          "name": "readLocal",
+          "kind": "function"
+        },
+        {
+          "name": "parseMasterFile",
+          "kind": "function"
+        },
+        {
+          "name": "createMasterId",
+          "kind": "function"
+        },
+        {
+          "name": "masterAutofillSeq",
+          "kind": "object/var"
+        },
+        {
+          "name": "masterAutofillBusy",
+          "kind": "object/var"
+        },
+        {
+          "name": "openMaster",
+          "kind": "function"
+        },
+        {
+          "name": "DRAFT_KEY",
+          "kind": "object/var"
+        },
+        {
+          "name": "undoStack",
+          "kind": "object/var"
+        },
+        {
+          "name": "redoStack",
+          "kind": "object/var"
+        },
+        {
+          "name": "lastSnapshot",
+          "kind": "object/var"
+        },
+        {
+          "name": "restoring",
+          "kind": "object/var"
+        },
+        {
+          "name": "snapshot",
+          "kind": "function"
+        },
+        {
+          "name": "updateHistory",
+          "kind": "function"
+        },
+        {
+          "name": "persistDraft",
+          "kind": "function"
+        },
+        {
+          "name": "captureChange",
+          "kind": "function"
+        },
+        {
+          "name": "restoreSnapshot",
+          "kind": "function"
+        },
+        {
+          "name": "travelHistory",
+          "kind": "function"
+        },
+        {
+          "name": "editMasterCells",
+          "kind": "function"
+        },
+        {
+          "name": "renderDatabaseMaster",
+          "kind": "function"
+        },
+        {
+          "name": "databaseRequest",
+          "kind": "function"
+        },
+        {
+          "name": "readDatabase",
+          "kind": "function"
+        },
+        {
+          "name": "marketContent",
+          "kind": "function"
+        },
+        {
+          "name": "renderMarketGrid",
+          "kind": "function"
+        },
+        {
+          "name": "readMarketRows",
+          "kind": "function"
+        },
+        {
+          "name": "loadMarketShares",
+          "kind": "function"
+        },
+        {
+          "name": "marketImportPlan",
+          "kind": "object/var"
+        },
+        {
+          "name": "requireMarketImport",
+          "kind": "function"
+        },
+        {
+          "name": "resetMarketImport",
+          "kind": "function"
+        },
+        {
+          "name": "marketImportIndex",
+          "kind": "function"
+        },
+        {
+          "name": "marketImportText",
+          "kind": "function"
+        },
+        {
+          "name": "rankingEntryKey",
+          "kind": "function"
+        },
+        {
+          "name": "rankingContent",
+          "kind": "function"
+        },
+        {
+          "name": "syncRankingModelList",
+          "kind": "function"
+        },
+        {
+          "name": "rankingMasterLookup",
+          "kind": "function"
+        },
+        {
+          "name": "rankingEffective",
+          "kind": "function"
+        },
+        {
+          "name": "rankingDatasetList",
+          "kind": "function"
+        },
+        {
+          "name": "rankingRowValidation",
+          "kind": "function"
+        },
+        {
+          "name": "rankingEditsPayload",
+          "kind": "function"
+        },
+        {
+          "name": "renderRankingGrid",
+          "kind": "function"
+        },
+        {
+          "name": "readRankingRows",
+          "kind": "function"
+        },
+        {
+          "name": "loadRankings",
+          "kind": "function"
+        },
+        {
+          "name": "databaseSave",
+          "kind": "object/var"
+        },
+        {
+          "name": "savingDatabase",
+          "kind": "object/var"
+        },
+        {
+          "name": "databaseDialog",
+          "kind": "object/var"
+        },
+        {
+          "name": "setDatabasePhase",
+          "kind": "function"
+        },
+        {
+          "name": "databaseFailure",
+          "kind": "function"
+        },
+        {
+          "name": "databasePayload",
+          "kind": "function"
+        },
+        {
+          "name": "hasDatabaseChanges",
+          "kind": "function"
+        },
+        {
+          "name": "sheetContent",
+          "kind": "function"
+        },
+        {
+          "name": "reviewDatabase",
+          "kind": "function"
+        },
+        {
+          "name": "readProject",
+          "kind": "function"
+        },
+        {
+          "name": "loadProjectSales",
+          "kind": "function"
+        },
+        {
+          "name": "loadProjectMaster",
+          "kind": "function"
+        },
+        {
+          "name": "pendingSync",
+          "kind": "object/var"
+        },
+        {
+          "name": "salesSnapshot",
+          "kind": "function"
+        },
+        {
+          "name": "syncRecord",
+          "kind": "function"
+        },
+        {
+          "name": "buildSyncPlan",
+          "kind": "function"
+        },
+        {
+          "name": "renderSyncPlan",
+          "kind": "function"
+        },
+        {
+          "name": "requireWeiboBaseline",
+          "kind": "function"
+        },
+        {
+          "name": "weiboLineOutcome",
+          "kind": "function"
+        },
+        {
+          "name": "weiboNotSelected",
+          "kind": "function"
+        },
+        {
+          "name": "renderWeiboDiagnostics",
+          "kind": "function"
+        },
+        {
+          "name": "openWeiboSalesImport",
+          "kind": "function"
+        },
+        {
+          "name": "copyWeiboText",
+          "kind": "function"
+        },
+        {
+          "name": "saveWeiboReport",
+          "kind": "function"
+        },
+        {
+          "name": "requireLongBaseline",
+          "kind": "function"
+        },
+        {
+          "name": "syncBusy",
+          "kind": "object/var"
+        },
+        {
+          "name": "readGitHubSales",
+          "kind": "function"
+        },
+        {
+          "name": "previewSync",
+          "kind": "function"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "SalesSite",
+          "targetFile": "site-shell.js",
+          "pages": [
+            "sales-data-editor.html"
+          ],
+          "usages": [
+            "SalesSite",
+            "SalesSite.readProject()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "csv-utils.js",
+        "sales-long-data.js",
+        "site-shell.js",
+        "brand-utils.js",
+        "sales-series.js",
+        "weibo-sales-parser.js",
+        "market-share-data.js",
+        "weibo-market-parser.js"
+      ]
+    },
+    {
+      "file": "poster-themes.js",
+      "type": "external",
+      "lines": 216,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "poster-watermark.js",
+      "type": "external",
+      "lines": 68,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "image-fonts.js",
+      "type": "external",
+      "lines": 145,
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e"
+          ]
+        },
+        {
+          "symbol": "selected",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selected",
+            "selected.some()"
+          ]
+        },
+        {
+          "symbol": "draw",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "draw()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "poster-export.js",
+      "type": "external",
+      "lines": 128,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "downloadBlob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "downloadBlob()",
+            "downloadBlob"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "model-master.js",
+      "type": "external",
+      "lines": 71,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "sales-tracking.js",
+      "type": "external",
+      "lines": 59,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "sales-fusion.js",
+      "type": "external",
+      "lines": 106,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/shared/lifecycle-model.js",
+      "type": "external",
+      "lines": 247,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "product-research.js",
+      "type": "external",
+      "lines": 195,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "mode",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "mode"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "studio-preferences.js",
+      "type": "external",
+      "lines": 41,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.clean()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-chart-layout.js",
+      "type": "external",
+      "lines": 350,
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [
+        {
+          "name": "SalesChartLayout",
+          "kind": "window-prop"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "fitText",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "fitText()",
+            "fitText"
+          ]
+        },
+        {
+          "symbol": "segHitsBox",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "segHitsBox()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "charts/research-chart-core.js",
+        "charts/research-chart-lines.js",
+        "charts/research-chart-composition.js",
+        "charts/research-chart-market.js",
+        "charts/research-chart-lifecycle.js",
+        "charts/research-chart-board-flow.js",
+        "charts/research-poster.js",
+        "research/topics/model-trend.js",
+        "sales-increment.js"
+      ]
+    },
+    {
+      "file": "poster-typography.js",
+      "type": "external",
+      "lines": 166,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "PosterTypography",
+          "kind": "object/var"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e"
+          ]
+        }
+      ],
+      "calledBy": [
+        "charts/poster-layout.js",
+        "charts/poster-chart-layout.js",
+        "charts/ranking-poster.js",
+        "charts/research-poster.js",
+        "charts/poster-png-export.js",
+        "sales-poster.js",
+        "studio/studio-publication.js",
+        "studio/studio-export.js",
+        "studio/studio-publication-preferences.js",
+        "sales-studio.js",
+        "research/controller.js",
+        "studio-preferences.js"
+      ]
+    },
+    {
+      "file": "charts/poster-layout.js",
+      "type": "external",
+      "lines": 123,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.lineStyle()",
+            "PosterTypography.readabilityMin()",
+            "PosterTypography.auditText()",
+            "PosterTypography.font()",
+            "PosterTypography.size()",
+            "PosterTypography.withRole()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/poster-chart-layout.js",
+      "type": "external",
+      "lines": 194,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.spacing()",
+            "PosterTypography.hasAny()",
+            "PosterTypography.auditText()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-core.js",
+      "type": "external",
+      "lines": 79,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.markerGeometry()",
+            "researchPosterLayout.posterRoleFitBounded()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.logAxis()",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "researchPosterAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterAxisText"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-lines.js",
+      "type": "external",
+      "lines": 164,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.mobilePosterActive()",
+            "researchPosterLayout.canvasMarker()",
+            "researchPosterLayout.auditPlot()",
+            "researchPosterLayout.auditIssue()",
+            "researchPosterLayout.posterFitText()",
+            "researchPosterLayout.posterDp()"
+          ]
+        },
+        {
+          "symbol": "researchPosterAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterAxisText()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "drawGenerationDualAxis",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawGenerationDualAxis"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-composition.js",
+      "type": "external",
+      "lines": 123,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.mobilePosterActive()",
+            "researchPosterLayout.posterRoleFit()",
+            "researchPosterLayout.auditPlot()",
+            "researchPosterLayout.rounded()",
+            "researchPosterLayout.posterDp()",
+            "researchPosterLayout.auditIssue()"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()",
+            "fmt"
+          ]
+        },
+        {
+          "symbol": "researchPosterAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterAxisText()"
+          ]
+        },
+        {
+          "symbol": "drawAdjacentStackRibbons",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawAdjacentStackRibbons()",
+            "drawAdjacentStackRibbons"
+          ]
+        },
+        {
+          "symbol": "drawBrandComposition",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandComposition"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-market.js",
+      "type": "external",
+      "lines": 452,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.posterBodyWeight()",
+            "researchPosterLayout.posterFitText()",
+            "researchPosterLayout.posterDp()",
+            "researchPosterLayout.auditPlot()",
+            "researchPosterLayout.mobilePosterActive()",
+            "researchPosterLayout.auditIssue()",
+            "researchPosterLayout.posterRoleFit()",
+            "researchPosterLayout.rounded()",
+            "researchPosterLayout.posterRoleCanvas()"
+          ]
+        },
+        {
+          "symbol": "crossAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "crossAxisText()",
+            "crossAxisText"
+          ]
+        },
+        {
+          "symbol": "researchPosterAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterAxisText()"
+          ]
+        },
+        {
+          "symbol": "drawAdjacentStackRibbons",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawAdjacentStackRibbons()"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "drawMobileCoverageLayers",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawMobileCoverageLayers()",
+            "drawMobileCoverageLayers"
+          ]
+        },
+        {
+          "symbol": "crossRule",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "crossRule()",
+            "crossRule"
+          ]
+        },
+        {
+          "symbol": "crossPeriodTicks",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "crossPeriodTicks()",
+            "crossPeriodTicks"
+          ]
+        },
+        {
+          "symbol": "drawDualBrandFlowMulti",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDualBrandFlowMulti"
+          ]
+        },
+        {
+          "symbol": "drawBrandContributionPair",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandContributionPair"
+          ]
+        },
+        {
+          "symbol": "drawDualBrandShareComparison",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDualBrandShareComparison"
+          ]
+        },
+        {
+          "symbol": "drawDualBrandFlow",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDualBrandFlow"
+          ]
+        },
+        {
+          "symbol": "drawCoverageLayers",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawCoverageLayers"
+          ]
+        },
+        {
+          "symbol": "drawBrandCompetitionHeatmap",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandCompetitionHeatmap"
+          ]
+        },
+        {
+          "symbol": "drawBrandGrowth",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandGrowth"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-lifecycle.js",
+      "type": "external",
+      "lines": 249,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.mobilePosterActive()",
+            "researchPosterLayout.posterDp()",
+            "researchPosterLayout.posterTypeSize()",
+            "researchPosterLayout.auditPlot()",
+            "researchPosterLayout.posterRoleCanvas()",
+            "researchPosterLayout.posterRoleMeasure()",
+            "researchPosterLayout.posterRoleFit()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "drawLifecycleQuadrant",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawLifecycleQuadrant()",
+            "drawLifecycleQuadrant"
+          ]
+        },
+        {
+          "symbol": "drawTailScatter",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawTailScatter()",
+            "drawTailScatter"
+          ]
+        },
+        {
+          "symbol": "drawHeadStaticPoster",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawHeadStaticPoster"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-heatmap.js",
+      "type": "external",
+      "lines": 104,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.posterDp()",
+            "researchPosterLayout.auditIssue()",
+            "researchPosterLayout.posterFont()",
+            "researchPosterLayout.posterRoleWrap()",
+            "researchPosterLayout.posterRoleBlock()",
+            "researchPosterLayout.auditPlot()",
+            "researchPosterLayout.posterRoleMeasure()",
+            "researchPosterLayout.posterRoleFitBounded()",
+            "researchPosterLayout.posterCaption()",
+            "researchPosterLayout.mobilePosterActive()",
+            "researchPosterLayout.posterRoleFit()"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "drawMobileResearchHeatmap",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawMobileResearchHeatmap()",
+            "drawMobileResearchHeatmap"
+          ]
+        },
+        {
+          "symbol": "drawResearchHeatmap",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawResearchHeatmap"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-chart-board-flow.js",
+      "type": "external",
+      "lines": 127,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "researchPosterLayout",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterLayout",
+            "researchPosterLayout.posterDp()",
+            "researchPosterLayout.auditIssue()",
+            "researchPosterLayout.auditPlot()",
+            "researchPosterLayout.posterRoleFit()",
+            "researchPosterLayout.canvasMarker()",
+            "researchPosterLayout.mobilePosterActive()",
+            "researchPosterLayout.canvasText()"
+          ]
+        },
+        {
+          "symbol": "researchPosterAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterAxisText()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research-charts.js",
+      "type": "external",
+      "lines": 100,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "researchPosterLayout",
+          "kind": "object/var"
+        },
+        {
+          "name": "drawTailScatter",
+          "kind": "function"
+        },
+        {
+          "name": "drawLifecycleQuadrant",
+          "kind": "function"
+        },
+        {
+          "name": "drawHeadStaticPoster",
+          "kind": "function"
+        },
+        {
+          "name": "drawAdjacentStackRibbons",
+          "kind": "function"
+        },
+        {
+          "name": "drawBrandComposition",
+          "kind": "function"
+        },
+        {
+          "name": "drawDualBrandFlowMulti",
+          "kind": "function"
+        },
+        {
+          "name": "drawBrandContributionPair",
+          "kind": "function"
+        },
+        {
+          "name": "drawDualBrandShareComparison",
+          "kind": "function"
+        },
+        {
+          "name": "drawDualBrandFlow",
+          "kind": "function"
+        },
+        {
+          "name": "drawMobileResearchHeatmap",
+          "kind": "function"
+        },
+        {
+          "name": "drawResearchHeatmap",
+          "kind": "function"
+        },
+        {
+          "name": "researchPosterAxisText",
+          "kind": "function"
+        },
+        {
+          "name": "drawGenerationDualAxis",
+          "kind": "function"
+        },
+        {
+          "name": "crossAxisText",
+          "kind": "function"
+        },
+        {
+          "name": "crossRule",
+          "kind": "function"
+        },
+        {
+          "name": "crossPeriodTicks",
+          "kind": "function"
+        },
+        {
+          "name": "drawMobileCoverageLayers",
+          "kind": "function"
+        },
+        {
+          "name": "drawCoverageLayers",
+          "kind": "function"
+        },
+        {
+          "name": "drawBrandCompetitionHeatmap",
+          "kind": "function"
+        },
+        {
+          "name": "drawBrandGrowth",
+          "kind": "function"
+        },
+        {
+          "name": "ResearchCharts",
+          "kind": "object/var"
+        }
+      ],
+      "calls": [],
+      "calledBy": [
+        "charts/research-poster.js",
+        "research/topics/lifecycle-health.js",
+        "research/topics/market-coverage.js",
+        "research/topics/market-competition.js",
+        "research/topics/generation-replacement.js",
+        "research/topics/tier-comparison.js",
+        "research/topics/model-trend.js",
+        "research/topics/long-tail.js",
+        "research/topics/board-flow.js",
+        "research/topics/brand-concentration.js",
+        "research/controller.js",
+        "charts/research-chart-core.js",
+        "charts/research-chart-lines.js",
+        "charts/research-chart-composition.js",
+        "charts/research-chart-market.js",
+        "charts/research-chart-lifecycle.js",
+        "charts/research-chart-heatmap.js",
+        "charts/research-chart-board-flow.js"
+      ]
+    },
+    {
+      "file": "charts/poster-frame.js",
+      "type": "external",
+      "lines": 46,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "watermarkState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "watermarkState"
+          ]
+        },
+        {
+          "symbol": "socialState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialState"
+          ]
+        },
+        {
+          "symbol": "socialPalettes",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialPalettes"
+          ]
+        },
+        {
+          "symbol": "salesPosterLayout",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "salesPosterLayout",
+            "salesPosterLayout.posterTypeSize()",
+            "salesPosterLayout.posterFont()"
+          ]
+        },
+        {
+          "symbol": "drawPosterBackdrop",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawPosterBackdrop"
+          ]
+        },
+        {
+          "symbol": "posterRule",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterRule"
+          ]
+        },
+        {
+          "symbol": "drawImageWatermark",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawImageWatermark"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/ranking-poster.js",
+      "type": "external",
+      "lines": 287,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "salesPosterLayout",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "salesPosterLayout",
+            "salesPosterLayout.posterDp()",
+            "salesPosterLayout.posterTypeSize()",
+            "salesPosterLayout.posterRoleMeasure()",
+            "salesPosterLayout.auditPlot()",
+            "salesPosterLayout.auditIssue()",
+            "salesPosterLayout.posterRoleFit()",
+            "salesPosterLayout.measureMixedCanvas()",
+            "salesPosterLayout.posterRoleFitBounded()",
+            "salesPosterLayout.posterRoleWrap()",
+            "salesPosterLayout.posterRoleBlock()",
+            "salesPosterLayout.posterBlock()"
+          ]
+        },
+        {
+          "symbol": "displayWan",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "displayWan()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.withRole()",
+            "PosterTypography.has()"
+          ]
+        },
+        {
+          "symbol": "socialState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialState"
+          ]
+        },
+        {
+          "symbol": "chooseDuelModelLabel",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "chooseDuelModelLabel()",
+            "chooseDuelModelLabel"
+          ]
+        },
+        {
+          "symbol": "posterRule",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterRule()"
+          ]
+        },
+        {
+          "symbol": "displayTimes",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "displayTimes()"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "displayPct",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "displayPct()"
+          ]
+        },
+        {
+          "symbol": "posterHeading",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterHeading"
+          ]
+        },
+        {
+          "symbol": "drawTop",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawTop"
+          ]
+        },
+        {
+          "symbol": "drawDuel",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDuel"
+          ]
+        },
+        {
+          "symbol": "drawBrands",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrands"
+          ]
+        },
+        {
+          "symbol": "drawLeader",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawLeader"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/research-poster.js",
+      "type": "external",
+      "lines": 157,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "salesPosterLayout",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "salesPosterLayout",
+            "salesPosterLayout.posterRoleFit()",
+            "salesPosterLayout.auditIssue()",
+            "salesPosterLayout.rounded()",
+            "salesPosterLayout.posterDp()",
+            "salesPosterLayout.auditPlot()",
+            "salesPosterLayout.posterTypeSize()",
+            "salesPosterLayout.posterRoleMeasure()",
+            "salesPosterLayout.posterRoleWrap()",
+            "salesPosterLayout.posterRoleBlock()",
+            "salesPosterLayout.posterCaption()"
+          ]
+        },
+        {
+          "symbol": "salesPosterChartLayout",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "salesPosterChartLayout",
+            "salesPosterChartLayout.posterWeekLabel()",
+            "salesPosterChartLayout.posterLineLegend()",
+            "salesPosterChartLayout.posterWeekLayout()",
+            "salesPosterChartLayout.posterAxisGutter()",
+            "salesPosterChartLayout.posterYTicks()",
+            "salesPosterChartLayout.posterWeekTicks()",
+            "salesPosterChartLayout.posterStackValueMetrics()",
+            "salesPosterChartLayout.posterStackValueFits()",
+            "salesPosterChartLayout.posterStackValueText()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.lineAxis()",
+            "ResearchCharts.rankAxis()",
+            "ResearchCharts.lineScale()",
+            "ResearchCharts.canvasLine()",
+            "ResearchCharts.canvasBoardFlow()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.logAxis()",
+            "SalesChartLayout.integerAxis()"
+          ]
+        },
+        {
+          "symbol": "researchPosterAxisText",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterAxisText()"
+          ]
+        },
+        {
+          "symbol": "drawResearchChartContent",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawResearchChartContent()",
+            "drawResearchChartContent"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.has()"
+          ]
+        },
+        {
+          "symbol": "drawTrackerTrendPoster",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawTrackerTrendPoster()",
+            "drawTrackerTrendPoster"
+          ]
+        },
+        {
+          "symbol": "drawCoverageLayers",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawCoverageLayers()"
+          ]
+        },
+        {
+          "symbol": "drawBrandContributionPair",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandContributionPair()"
+          ]
+        },
+        {
+          "symbol": "drawDualBrandShareComparison",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDualBrandShareComparison()"
+          ]
+        },
+        {
+          "symbol": "drawBrandCompetitionHeatmap",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandCompetitionHeatmap()"
+          ]
+        },
+        {
+          "symbol": "drawBrandGrowth",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandGrowth()"
+          ]
+        },
+        {
+          "symbol": "drawGenerationDualAxis",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawGenerationDualAxis()"
+          ]
+        },
+        {
+          "symbol": "drawResearchHeatmap",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawResearchHeatmap()"
+          ]
+        },
+        {
+          "symbol": "drawDualBrandFlowMulti",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDualBrandFlowMulti()"
+          ]
+        },
+        {
+          "symbol": "drawDualBrandFlow",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDualBrandFlow()"
+          ]
+        },
+        {
+          "symbol": "drawPosterRibbon",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawPosterRibbon()",
+            "drawPosterRibbon"
+          ]
+        },
+        {
+          "symbol": "drawBrandComposition",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawBrandComposition()"
+          ]
+        },
+        {
+          "symbol": "drawHeadStaticPoster",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawHeadStaticPoster()"
+          ]
+        },
+        {
+          "symbol": "posterRule",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterRule()"
+          ]
+        },
+        {
+          "symbol": "drawResearchPosterContent",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawResearchPosterContent"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "charts/poster-png-export.js",
+      "type": "external",
+      "lines": 100,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "salesPosterLayout",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "salesPosterLayout",
+            "salesPosterLayout.posterDp()",
+            "salesPosterLayout.measureMixedCanvas()",
+            "salesPosterLayout.posterFitText()",
+            "salesPosterLayout.posterWrap()",
+            "salesPosterLayout.posterBlock()",
+            "salesPosterLayout.posterCaption()",
+            "salesPosterLayout.withPosterBody()"
+          ]
+        },
+        {
+          "symbol": "posterRule",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterRule()"
+          ]
+        },
+        {
+          "symbol": "researchPosterTitleLimit",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterTitleLimit()"
+          ]
+        },
+        {
+          "symbol": "publicResearchCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicResearchCopy()"
+          ]
+        },
+        {
+          "symbol": "researchDirectGeometry",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchDirectGeometry()",
+            "researchDirectGeometry"
+          ]
+        },
+        {
+          "symbol": "drawResearchChartContent",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawResearchChartContent()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.withProfile()"
+          ]
+        },
+        {
+          "symbol": "drawDirectResearchTable",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawDirectResearchTable()",
+            "drawDirectResearchTable"
+          ]
+        },
+        {
+          "symbol": "drawImageWatermark",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawImageWatermark()"
+          ]
+        },
+        {
+          "symbol": "wrapDirectResearchText",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "wrapDirectResearchText"
+          ]
+        },
+        {
+          "symbol": "exportResearchChartPNG",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportResearchChartPNG"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-poster.js",
+      "type": "external",
+      "lines": 154,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "salesPosterLayout",
+          "kind": "object/var"
+        },
+        {
+          "name": "salesPosterChartLayout",
+          "kind": "object/var"
+        },
+        {
+          "name": "posterHeading",
+          "kind": "function"
+        },
+        {
+          "name": "drawPosterBackdrop",
+          "kind": "function"
+        },
+        {
+          "name": "BRAND_FOOTER_NOTE",
+          "kind": "object/var"
+        },
+        {
+          "name": "auditPosterGeometry",
+          "kind": "function"
+        },
+        {
+          "name": "showPosterAudit",
+          "kind": "function"
+        },
+        {
+          "name": "posterRule",
+          "kind": "function"
+        },
+        {
+          "name": "getPosterLayout",
+          "kind": "function"
+        },
+        {
+          "name": "posterFrame",
+          "kind": "function"
+        },
+        {
+          "name": "drawPosterFooter",
+          "kind": "function"
+        },
+        {
+          "name": "drawTop",
+          "kind": "function"
+        },
+        {
+          "name": "chooseDuelModelLabel",
+          "kind": "function"
+        },
+        {
+          "name": "drawDuel",
+          "kind": "function"
+        },
+        {
+          "name": "drawBrands",
+          "kind": "function"
+        },
+        {
+          "name": "drawLeader",
+          "kind": "function"
+        },
+        {
+          "name": "drawSafeGuides",
+          "kind": "function"
+        },
+        {
+          "name": "drawImageWatermark",
+          "kind": "function"
+        },
+        {
+          "name": "drawPoster",
+          "kind": "function"
+        },
+        {
+          "name": "drawPosterWithTypography",
+          "kind": "function"
+        },
+        {
+          "name": "drawTrackerTrendPoster",
+          "kind": "function"
+        },
+        {
+          "name": "drawResearchPosterContent",
+          "kind": "function"
+        },
+        {
+          "name": "drawPosterRibbon",
+          "kind": "function"
+        },
+        {
+          "name": "drawResearchChartContent",
+          "kind": "function"
+        },
+        {
+          "name": "researchDirectGeometry",
+          "kind": "function"
+        },
+        {
+          "name": "wrapDirectResearchText",
+          "kind": "function"
+        },
+        {
+          "name": "drawDirectResearchTable",
+          "kind": "function"
+        },
+        {
+          "name": "exportResearchChartPNG",
+          "kind": "function"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "getPosterCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getPosterCopy()"
+          ]
+        },
+        {
+          "symbol": "socialState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialState"
+          ]
+        },
+        {
+          "symbol": "socialData",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialData()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.withProfile()"
+          ]
+        },
+        {
+          "symbol": "posterTypographyConfig",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterTypographyConfig"
+          ]
+        },
+        {
+          "symbol": "socialResearchSnapshot",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialResearchSnapshot"
+          ]
+        },
+        {
+          "symbol": "isResearchTemplate",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "isResearchTemplate()"
+          ]
+        },
+        {
+          "symbol": "socialPalettes",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialPalettes"
+          ]
+        },
+        {
+          "symbol": "canDownloadSocial",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "canDownloadSocial()"
+          ]
+        },
+        {
+          "symbol": "watermarkState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "watermarkState"
+          ]
+        },
+        {
+          "symbol": "publicationJob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicationJob"
+          ]
+        }
+      ],
+      "calledBy": [
+        "studio/studio-poster-copy.js",
+        "studio/studio-export.js",
+        "sales-studio.js",
+        "research/controller.js",
+        "charts/poster-frame.js",
+        "charts/ranking-poster.js",
+        "charts/research-poster.js",
+        "charts/poster-png-export.js"
+      ]
+    },
+    {
+      "file": "sales-estimator.js",
+      "type": "external",
+      "lines": 417,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "currentDataset",
+          "kind": "object/var"
+        },
+        {
+          "name": "mode",
+          "kind": "object/var"
+        },
+        {
+          "name": "picked",
+          "kind": "object/var"
+        },
+        {
+          "name": "timer",
+          "kind": "object/var"
+        },
+        {
+          "name": "$",
+          "kind": "function"
+        },
+        {
+          "name": "e",
+          "kind": "function"
+        },
+        {
+          "name": "fmt",
+          "kind": "function"
+        },
+        {
+          "name": "tf",
+          "kind": "function"
+        },
+        {
+          "name": "parseAmount",
+          "kind": "function"
+        },
+        {
+          "name": "previewAmount",
+          "kind": "function"
+        },
+        {
+          "name": "ds",
+          "kind": "function"
+        },
+        {
+          "name": "notify",
+          "kind": "function"
+        },
+        {
+          "name": "setInfo",
+          "kind": "function"
+        },
+        {
+          "name": "resetCalibrationInputs",
+          "kind": "function"
+        },
+        {
+          "name": "renderOptions",
+          "kind": "function"
+        },
+        {
+          "name": "renderPool",
+          "kind": "function"
+        },
+        {
+          "name": "getFit",
+          "kind": "function"
+        },
+        {
+          "name": "renderCalibration",
+          "kind": "function"
+        },
+        {
+          "name": "renderRows",
+          "kind": "function"
+        },
+        {
+          "name": "renderCalibrationView",
+          "kind": "function"
+        },
+        {
+          "name": "renderAll",
+          "kind": "function"
+        },
+        {
+          "name": "addCal",
+          "kind": "function"
+        },
+        {
+          "name": "exportCSV",
+          "kind": "function"
+        },
+        {
+          "name": "parseImage",
+          "kind": "function"
+        },
+        {
+          "name": "rankingImage",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingCropTop",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingTitleHeight",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingUploadVersion",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingOcrRequest",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingCrop",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingCropRight",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingOcrButton",
+          "kind": "object/var"
+        },
+        {
+          "name": "rankingOcrStatus",
+          "kind": "object/var"
+        },
+        {
+          "name": "resetRankingOCR",
+          "kind": "function"
+        },
+        {
+          "name": "findRankingTitle",
+          "kind": "function"
+        },
+        {
+          "name": "drawRankingCrop",
+          "kind": "function"
+        },
+        {
+          "name": "alignRankingLabels",
+          "kind": "function"
+        },
+        {
+          "name": "requestRankingOCR",
+          "kind": "function"
+        },
+        {
+          "name": "rankingPeriodStatus",
+          "kind": "object/var"
+        },
+        {
+          "name": "applyRankingPeriod",
+          "kind": "object/var"
+        },
+        {
+          "name": "recognizedRankingPeriod",
+          "kind": "object/var"
+        },
+        {
+          "name": "resetRankingPeriod",
+          "kind": "function"
+        },
+        {
+          "name": "readRankingPeriod",
+          "kind": "function"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "displayWan",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "displayWan()"
+          ]
+        },
+        {
+          "symbol": "socialArchiveDataset",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialArchiveDataset"
+          ]
+        },
+        {
+          "symbol": "researchStudioActive",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchStudioActive()"
+          ]
+        },
+        {
+          "symbol": "updateSocial",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "updateSocial()"
+          ]
+        },
+        {
+          "symbol": "setSocialArchiveDataset",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "setSocialArchiveDataset()"
+          ]
+        },
+        {
+          "symbol": "derivedData",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "derivedData()"
+          ]
+        },
+        {
+          "symbol": "missingPostModels",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "missingPostModels()"
+          ]
+        },
+        {
+          "symbol": "unclassifiedModels",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "unclassifiedModels()"
+          ]
+        },
+        {
+          "symbol": "isMissingPostLabel",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "isMissingPostLabel()"
+          ]
+        },
+        {
+          "symbol": "formatModelRows",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "formatModelRows()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "studio-panel-layout.js",
+        "studio/studio-poster-copy.js",
+        "studio/studio-weibo.js",
+        "studio/studio-publication.js",
+        "studio/studio-export.js",
+        "studio/studio-publication-preferences.js",
+        "sales-studio.js",
+        "research/topics/lifecycle-health.js",
+        "research/snapshot.js",
+        "research/topics/market-coverage.js",
+        "research/topics/market-competition.js",
+        "research/topics/price-band.js",
+        "research/topics/brand-position.js",
+        "research/topics/chip-platform.js",
+        "research/topics/generation-age.js",
+        "research/topics/multidimensional.js",
+        "research/topics/generation-replacement.js",
+        "research/topics/tier-comparison.js",
+        "research/topics/model-trend.js",
+        "research/topics/long-tail.js",
+        "research/topics/board-flow.js",
+        "research/topics/brand-concentration.js",
+        "research/preferences.js",
+        "research/ui-common.js",
+        "research/controller.js",
+        "sales-estimate-archive.js",
+        "csv-utils.js",
+        "image-fonts.js",
+        "sales-series.js",
+        "sales-fusion.js",
+        "research/shared/lifecycle-model.js",
+        "product-research.js",
+        "poster-typography.js",
+        "charts/research-chart-composition.js",
+        "charts/research-chart-market.js",
+        "charts/research-chart-heatmap.js",
+        "charts/ranking-poster.js",
+        "charts/research-poster.js",
+        "sales-poster.js"
+      ]
+    },
+    {
+      "file": "studio-copy.js",
+      "type": "external",
+      "lines": 33,
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "studio-panel-layout.js",
+      "type": "external",
+      "lines": 149,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        },
+        {
+          "symbol": "mode",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "mode",
+            "mode.setAttribute()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "studio/studio-poster-copy.js",
+      "type": "external",
+      "lines": 141,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "publicResearchHeadings",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicResearchHeadings"
+          ]
+        },
+        {
+          "symbol": "publicResearchTag",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicResearchTag()",
+            "publicResearchTag"
+          ]
+        },
+        {
+          "symbol": "publicResearchChartNote",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicResearchChartNote()",
+            "publicResearchChartNote"
+          ]
+        },
+        {
+          "symbol": "publicResearchCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicResearchCopy()",
+            "publicResearchCopy"
+          ]
+        },
+        {
+          "symbol": "posterHeading",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterHeading()"
+          ]
+        },
+        {
+          "symbol": "defaultPosterTag",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "defaultPosterTag()",
+            "defaultPosterTag"
+          ]
+        },
+        {
+          "symbol": "posterCopyDefaults",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterCopyDefaults()",
+            "posterCopyDefaults"
+          ]
+        },
+        {
+          "symbol": "researchPosterTitleLimit",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchPosterTitleLimit()",
+            "researchPosterTitleLimit"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "syncPosterCopyUI",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "syncPosterCopyUI()",
+            "syncPosterCopyUI"
+          ]
+        },
+        {
+          "symbol": "researchNoteDefaults",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchNoteDefaults"
+          ]
+        },
+        {
+          "symbol": "getPosterCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getPosterCopy"
+          ]
+        },
+        {
+          "symbol": "resetPosterCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "resetPosterCopy"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "studio/studio-weibo.js",
+      "type": "external",
+      "lines": 181,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "getPosterCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getPosterCopy()"
+          ]
+        },
+        {
+          "symbol": "weiboChartFields",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "weiboChartFields()",
+            "weiboChartFields"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "SalesSite",
+          "targetFile": "site-shell.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesSite"
+          ]
+        },
+        {
+          "symbol": "weiboCardData",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "weiboCardData()",
+            "weiboCardData"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "StudioPref",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "StudioPref",
+            "StudioPref.read()",
+            "StudioPref.write()"
+          ]
+        },
+        {
+          "symbol": "syncWeiboDraft",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "syncWeiboDraft()",
+            "syncWeiboDraft"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        },
+        {
+          "symbol": "initWeiboDraft",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "initWeiboDraft"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "studio/studio-publication.js",
+      "type": "external",
+      "lines": 87,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "freezePublication",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "freezePublication",
+            "freezePublication()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.exportConfig()",
+            "PosterTypography.clean()"
+          ]
+        },
+        {
+          "symbol": "StudioPref",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "StudioPref",
+            "StudioPref.fingerprint()"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "slugName",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "slugName()",
+            "slugName"
+          ]
+        },
+        {
+          "symbol": "getPosterExportWidth",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getPosterExportWidth()",
+            "getPosterExportWidth"
+          ]
+        },
+        {
+          "symbol": "getPosterCopy",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getPosterCopy()"
+          ]
+        },
+        {
+          "symbol": "cardName",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "cardName()",
+            "cardName"
+          ]
+        },
+        {
+          "symbol": "insightRows",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "insightRows()",
+            "insightRows"
+          ]
+        },
+        {
+          "symbol": "brandRows",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "brandRows()",
+            "brandRows"
+          ]
+        },
+        {
+          "symbol": "getPosterExportHeight",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getPosterExportHeight()",
+            "getPosterExportHeight"
+          ]
+        },
+        {
+          "symbol": "researchChartRows",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchChartRows"
+          ]
+        },
+        {
+          "symbol": "researchManifest",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchManifest"
+          ]
+        },
+        {
+          "symbol": "capturePublication",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "capturePublication"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "studio/studio-export.js",
+      "type": "external",
+      "lines": 122,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "publicationJob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicationJob",
+            "publicationJob.begin()",
+            "publicationJob.end()",
+            "publicationJob.report()"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        },
+        {
+          "symbol": "safeExport",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "safeExport()",
+            "safeExport"
+          ]
+        },
+        {
+          "symbol": "capturePublication",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "capturePublication()"
+          ]
+        },
+        {
+          "symbol": "beginPublication",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "beginPublication()",
+            "beginPublication"
+          ]
+        },
+        {
+          "symbol": "posterBlob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterBlob()",
+            "posterBlob"
+          ]
+        },
+        {
+          "symbol": "toCSV",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "toCSV()",
+            "toCSV"
+          ]
+        },
+        {
+          "symbol": "researchChartRows",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchChartRows()"
+          ]
+        },
+        {
+          "symbol": "researchManifest",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchManifest()"
+          ]
+        },
+        {
+          "symbol": "zipArchive",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "zipArchive()",
+            "zipArchive"
+          ]
+        },
+        {
+          "symbol": "downloadBlob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "downloadBlob()",
+            "downloadBlob"
+          ]
+        },
+        {
+          "symbol": "publicationResult",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicationResult()",
+            "publicationResult"
+          ]
+        },
+        {
+          "symbol": "endPublication",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "endPublication()",
+            "endPublication"
+          ]
+        },
+        {
+          "symbol": "drawPoster",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawPoster()"
+          ]
+        },
+        {
+          "symbol": "slugName",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "slugName()"
+          ]
+        },
+        {
+          "symbol": "freezePublication",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "freezePublication()"
+          ]
+        },
+        {
+          "symbol": "crc32",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "crc32()",
+            "crc32"
+          ]
+        },
+        {
+          "symbol": "saveResearchBundle",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "saveResearchBundle()",
+            "saveResearchBundle"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.exportConfig()"
+          ]
+        },
+        {
+          "symbol": "exportCSVBlob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportCSVBlob"
+          ]
+        },
+        {
+          "symbol": "updatePosterExportOptions",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "updatePosterExportOptions"
+          ]
+        },
+        {
+          "symbol": "saveCard",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "saveCard"
+          ]
+        },
+        {
+          "symbol": "copyCardToClipboard",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "copyCardToClipboard"
+          ]
+        },
+        {
+          "symbol": "saveCardVersions",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "saveCardVersions"
+          ]
+        },
+        {
+          "symbol": "saveBundle",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "saveBundle"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "studio/studio-publication-preferences.js",
+      "type": "external",
+      "lines": 76,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "StudioPref",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "StudioPref",
+            "StudioPref.values()",
+            "StudioPref.setControl()",
+            "StudioPref.apply()",
+            "StudioPref.fingerprint()",
+            "StudioPref.write()",
+            "StudioPref.read()",
+            "StudioPref.remove()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.clean()"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "updatePosterExportOptions",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "updatePosterExportOptions()"
+          ]
+        },
+        {
+          "symbol": "publicationIdentity",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicationIdentity()",
+            "publicationIdentity"
+          ]
+        },
+        {
+          "symbol": "getVisualPreferences",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getVisualPreferences()",
+            "getVisualPreferences"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        },
+        {
+          "symbol": "publicationJob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicationJob"
+          ]
+        },
+        {
+          "symbol": "publicResearchHeadings",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "publicResearchHeadings"
+          ]
+        },
+        {
+          "symbol": "setVisualPreferences",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "setVisualPreferences()",
+            "setVisualPreferences"
+          ]
+        },
+        {
+          "symbol": "savePublicationScheme",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "savePublicationScheme"
+          ]
+        },
+        {
+          "symbol": "restorePublicationScheme",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "restorePublicationScheme"
+          ]
+        },
+        {
+          "symbol": "initPublicationPreferences",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "initPublicationPreferences"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-studio.js",
+      "type": "external",
+      "lines": 291,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "socialState",
+          "kind": "object/var"
+        },
+        {
+          "name": "posterTypographyConfig",
+          "kind": "object/var"
+        },
+        {
+          "name": "syncTypographyControls",
+          "kind": "function"
+        },
+        {
+          "name": "studioCopyConfig",
+          "kind": "object/var"
+        },
+        {
+          "name": "studioCopyLoadMessage",
+          "kind": "object/var"
+        },
+        {
+          "name": "watermarkDefaults",
+          "kind": "object/var"
+        },
+        {
+          "name": "watermarkState",
+          "kind": "object/var"
+        },
+        {
+          "name": "socialCopyState",
+          "kind": "object/var"
+        },
+        {
+          "name": "socialCopyDirty",
+          "kind": "object/var"
+        },
+        {
+          "name": "socialPalettes",
+          "kind": "object/var"
+        },
+        {
+          "name": "derivedData",
+          "kind": "function"
+        },
+        {
+          "name": "socialArchiveDataset",
+          "kind": "object/var"
+        },
+        {
+          "name": "socialResearchSnapshot",
+          "kind": "object/var"
+        },
+        {
+          "name": "savedResearchHeader",
+          "kind": "object/var"
+        },
+        {
+          "name": "researchContentFields",
+          "kind": "object/var"
+        },
+        {
+          "name": "isResearchTemplate",
+          "kind": "function"
+        },
+        {
+          "name": "researchStudioActive",
+          "kind": "function"
+        },
+        {
+          "name": "socialData",
+          "kind": "function"
+        },
+        {
+          "name": "syncStudioSourceActions",
+          "kind": "function"
+        },
+        {
+          "name": "calibrationCount",
+          "kind": "function"
+        },
+        {
+          "name": "rejectedCount",
+          "kind": "function"
+        },
+        {
+          "name": "socialSourceName",
+          "kind": "function"
+        },
+        {
+          "name": "setSocialArchiveDataset",
+          "kind": "function"
+        },
+        {
+          "name": "deriveDataset",
+          "kind": "function"
+        },
+        {
+          "name": "displayWan",
+          "kind": "function"
+        },
+        {
+          "name": "displayTimes",
+          "kind": "function"
+        },
+        {
+          "name": "displayPct",
+          "kind": "function"
+        },
+        {
+          "name": "updateSafeLabels",
+          "kind": "function"
+        },
+        {
+          "name": "syncPaletteChooser",
+          "kind": "function"
+        },
+        {
+          "name": "publicResearchHeadings",
+          "kind": "object/var"
+        },
+        {
+          "name": "researchPosterTitleLimit",
+          "kind": "function"
+        },
+        {
+          "name": "publicResearchTag",
+          "kind": "function"
+        },
+        {
+          "name": "publicResearchChartNote",
+          "kind": "function"
+        },
+        {
+          "name": "publicResearchCopy",
+          "kind": "function"
+        },
+        {
+          "name": "defaultPosterTag",
+          "kind": "function"
+        },
+        {
+          "name": "researchNoteDefaults",
+          "kind": "function"
+        },
+        {
+          "name": "posterCopyDefaults",
+          "kind": "function"
+        },
+        {
+          "name": "syncPosterCopyUI",
+          "kind": "function"
+        },
+        {
+          "name": "getPosterCopy",
+          "kind": "function"
+        },
+        {
+          "name": "resetPosterCopy",
+          "kind": "function"
+        },
+        {
+          "name": "normalizeDuelSelection",
+          "kind": "function"
+        },
+        {
+          "name": "updateDuelSelects",
+          "kind": "function"
+        },
+        {
+          "name": "isMissingPostLabel",
+          "kind": "function"
+        },
+        {
+          "name": "missingPostModels",
+          "kind": "function"
+        },
+        {
+          "name": "unclassifiedModels",
+          "kind": "function"
+        },
+        {
+          "name": "unclassifiedCount",
+          "kind": "function"
+        },
+        {
+          "name": "formatModelRows",
+          "kind": "function"
+        },
+        {
+          "name": "canDownloadSocial",
+          "kind": "function"
+        },
+        {
+          "name": "updateSocial",
+          "kind": "function"
+        },
+        {
+          "name": "renderInsightSummary",
+          "kind": "function"
+        },
+        {
+          "name": "studioExportLabel",
+          "kind": "function"
+        },
+        {
+          "name": "markStudioTemplate",
+          "kind": "function"
+        },
+        {
+          "name": "leaveResearchStudio",
+          "kind": "function"
+        },
+        {
+          "name": "applyResearchTopicToStudio",
+          "kind": "function"
+        },
+        {
+          "name": "updateResearchStudio",
+          "kind": "function"
+        },
+        {
+          "name": "weiboChartFields",
+          "kind": "function"
+        },
+        {
+          "name": "weiboCardData",
+          "kind": "function"
+        },
+        {
+          "name": "syncWeiboDraft",
+          "kind": "function"
+        },
+        {
+          "name": "initWeiboDraft",
+          "kind": "function"
+        },
+        {
+          "name": "freezePublication",
+          "kind": "function"
+        },
+        {
+          "name": "researchChartRows",
+          "kind": "function"
+        },
+        {
+          "name": "researchManifest",
+          "kind": "function"
+        },
+        {
+          "name": "capturePublication",
+          "kind": "function"
+        },
+        {
+          "name": "publicationJob",
+          "kind": "object/var"
+        },
+        {
+          "name": "beginPublication",
+          "kind": "function"
+        },
+        {
+          "name": "endPublication",
+          "kind": "function"
+        },
+        {
+          "name": "publicationResult",
+          "kind": "function"
+        },
+        {
+          "name": "saveResearchBundle",
+          "kind": "function"
+        },
+        {
+          "name": "toCSV",
+          "kind": "function"
+        },
+        {
+          "name": "insightRows",
+          "kind": "function"
+        },
+        {
+          "name": "brandRows",
+          "kind": "function"
+        },
+        {
+          "name": "slugName",
+          "kind": "function"
+        },
+        {
+          "name": "downloadBlob",
+          "kind": "function"
+        },
+        {
+          "name": "exportCSVBlob",
+          "kind": "function"
+        },
+        {
+          "name": "getPosterExportWidth",
+          "kind": "function"
+        },
+        {
+          "name": "getPosterExportHeight",
+          "kind": "function"
+        },
+        {
+          "name": "updatePosterExportOptions",
+          "kind": "function"
+        },
+        {
+          "name": "posterBlob",
+          "kind": "function"
+        },
+        {
+          "name": "safeExport",
+          "kind": "function"
+        },
+        {
+          "name": "saveCard",
+          "kind": "function"
+        },
+        {
+          "name": "copyCardToClipboard",
+          "kind": "function"
+        },
+        {
+          "name": "saveCardVersions",
+          "kind": "function"
+        },
+        {
+          "name": "cardName",
+          "kind": "function"
+        },
+        {
+          "name": "crc32",
+          "kind": "function"
+        },
+        {
+          "name": "zipArchive",
+          "kind": "function"
+        },
+        {
+          "name": "saveBundle",
+          "kind": "function"
+        },
+        {
+          "name": "redrawSafeAreaPreview",
+          "kind": "function"
+        },
+        {
+          "name": "StudioPref",
+          "kind": "object/var"
+        },
+        {
+          "name": "getVisualPreferences",
+          "kind": "function"
+        },
+        {
+          "name": "setVisualPreferences",
+          "kind": "function"
+        },
+        {
+          "name": "publicationIdentity",
+          "kind": "function"
+        },
+        {
+          "name": "savePublicationScheme",
+          "kind": "function"
+        },
+        {
+          "name": "restorePublicationScheme",
+          "kind": "function"
+        },
+        {
+          "name": "initPublicationPreferences",
+          "kind": "function"
+        },
+        {
+          "name": "initSocial",
+          "kind": "function"
+        },
+        {
+          "name": "studioSessionKey",
+          "kind": "object/var"
+        },
+        {
+          "name": "saveStudioSession",
+          "kind": "function"
+        },
+        {
+          "name": "restoreStudioSession",
+          "kind": "function"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "ds",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ds()"
+          ]
+        },
+        {
+          "symbol": "getFit",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "getFit()"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e()"
+          ]
+        },
+        {
+          "symbol": "drawPoster",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "drawPoster()"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.mount()"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        },
+        {
+          "symbol": "SalesSite",
+          "targetFile": "site-shell.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesSite",
+            "SalesSite.sessionWrite()",
+            "SalesSite.sessionRead()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "research/controller.js",
+        "sales-estimate-archive.js",
+        "poster-export.js",
+        "charts/poster-frame.js",
+        "charts/ranking-poster.js",
+        "charts/poster-png-export.js",
+        "sales-poster.js",
+        "sales-estimator.js",
+        "studio/studio-poster-copy.js",
+        "studio/studio-weibo.js",
+        "studio/studio-publication.js",
+        "studio/studio-export.js",
+        "studio/studio-publication-preferences.js"
+      ]
+    },
+    {
+      "file": "research/registry.js",
+      "type": "external",
+      "lines": 55,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/lifecycle-health.js",
+      "type": "external",
+      "lines": 172,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "picked",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "picked",
+            "picked.delete()",
+            "picked.has()",
+            "picked.add()",
+            "picked.clear()"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.renderComposition()",
+            "ResearchCharts.svgLine()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/shared/market-model.js",
+      "type": "external",
+      "lines": 99,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/snapshot.js",
+      "type": "external",
+      "lines": 74,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/market-coverage.js",
+      "type": "external",
+      "lines": 137,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "fmt",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "fmt()"
+          ]
+        },
+        {
+          "symbol": "mode",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "mode"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.renderComposition()",
+            "ResearchCharts.svgLine()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/market-competition.js",
+      "type": "external",
+      "lines": 180,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.renderComposition()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/shared/product-aggregation.js",
+      "type": "external",
+      "lines": 54,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/price-band.js",
+      "type": "external",
+      "lines": 56,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/brand-position.js",
+      "type": "external",
+      "lines": 42,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/chip-platform.js",
+      "type": "external",
+      "lines": 42,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/generation-age.js",
+      "type": "external",
+      "lines": 47,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/multidimensional.js",
+      "type": "external",
+      "lines": 48,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/shared/generation-pairing.js",
+      "type": "external",
+      "lines": 45,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/shared/group-summary.js",
+      "type": "external",
+      "lines": 13,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/generation-replacement.js",
+      "type": "external",
+      "lines": 22,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.renderComposition()"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/product-structure.js",
+      "type": "external",
+      "lines": 16,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/tier-comparison.js",
+      "type": "external",
+      "lines": 40,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.svgLine()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/model-trend.js",
+      "type": "external",
+      "lines": 173,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.logAxis()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.rankAxis()",
+            "ResearchCharts.svgMarker()",
+            "ResearchCharts.markerAt()",
+            "ResearchCharts.svgLine()"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/long-tail.js",
+      "type": "external",
+      "lines": 69,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()",
+            "$"
+          ]
+        },
+        {
+          "symbol": "picked",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "picked",
+            "picked.has()",
+            "picked.set()",
+            "picked.get()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.renderComposition()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/board-flow.js",
+      "type": "external",
+      "lines": 26,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.markerAt()",
+            "ResearchCharts.svgBoardFlow()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/topics/brand-concentration.js",
+      "type": "external",
+      "lines": 77,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.renderComposition()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/filters.js",
+      "type": "external",
+      "lines": 17,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/preferences.js",
+      "type": "external",
+      "lines": 28,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/ui-common.js",
+      "type": "external",
+      "lines": 23,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/context.js",
+      "type": "external",
+      "lines": 16,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [],
+      "calledBy": []
+    },
+    {
+      "file": "research/controller.js",
+      "type": "external",
+      "lines": 1110,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()",
+            "$"
+          ]
+        },
+        {
+          "symbol": "mode",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "mode"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e",
+            "e()"
+          ]
+        },
+        {
+          "symbol": "exportCSVBlob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportCSVBlob()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.svgLine()",
+            "ResearchCharts.renderComposition()"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()",
+            "notify"
+          ]
+        },
+        {
+          "symbol": "socialPalettes",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialPalettes"
+          ]
+        },
+        {
+          "symbol": "socialState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialState"
+          ]
+        },
+        {
+          "symbol": "watermarkState",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "watermarkState"
+          ]
+        },
+        {
+          "symbol": "PosterTypography",
+          "targetFile": "poster-typography.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "PosterTypography",
+            "PosterTypography.clean()"
+          ]
+        },
+        {
+          "symbol": "posterTypographyConfig",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "posterTypographyConfig"
+          ]
+        },
+        {
+          "symbol": "exportResearchChartPNG",
+          "targetFile": "sales-poster.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportResearchChartPNG()"
+          ]
+        },
+        {
+          "symbol": "applyResearchTopicToStudio",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "applyResearchTopicToStudio()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-estimate-archive.js",
+      "type": "external",
+      "lines": 606,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "SalesEstimateArchive",
+          "kind": "window-prop"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "ds",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ds()"
+          ]
+        },
+        {
+          "symbol": "parseAmount",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "parseAmount()"
+          ]
+        },
+        {
+          "symbol": "renderAll",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "renderAll()"
+          ]
+        },
+        {
+          "symbol": "setInfo",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "setInfo()"
+          ]
+        },
+        {
+          "symbol": "derivedData",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "derivedData()"
+          ]
+        },
+        {
+          "symbol": "$",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        },
+        {
+          "symbol": "SalesSite",
+          "targetFile": "site-shell.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "SalesSite",
+            "SalesSite.sessionWrite()",
+            "SalesSite.sessionRead()"
+          ]
+        },
+        {
+          "symbol": "notify",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "notify()"
+          ]
+        },
+        {
+          "symbol": "exportCSV",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportCSV"
+          ]
+        },
+        {
+          "symbol": "exportCSVBlob",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportCSVBlob()"
+          ]
+        },
+        {
+          "symbol": "socialArchiveDataset",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "socialArchiveDataset"
+          ]
+        },
+        {
+          "symbol": "setSocialArchiveDataset",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "setSocialArchiveDataset()"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e()"
+          ]
+        },
+        {
+          "symbol": "researchStudioActive",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "researchStudioActive()"
+          ]
+        },
+        {
+          "symbol": "leaveResearchStudio",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "leaveResearchStudio()"
+          ]
+        },
+        {
+          "symbol": "updateSocial",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "updateSocial()"
+          ]
+        },
+        {
+          "symbol": "slugName",
+          "targetFile": "sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "slugName()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "sales-increment.js",
+      "type": "external",
+      "lines": 1610,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
+        {
+          "name": "records",
+          "kind": "object/var"
+        },
+        {
+          "name": "metadata",
+          "kind": "object/var"
+        },
+        {
+          "name": "fmt",
+          "kind": "function"
+        },
+        {
+          "name": "monday",
+          "kind": "function"
+        },
+        {
+          "name": "isoWeekLabel",
+          "kind": "function"
+        },
+        {
+          "name": "iso",
+          "kind": "function"
+        },
+        {
+          "name": "periods",
+          "kind": "object/var"
+        },
+        {
+          "name": "display",
+          "kind": "function"
+        },
+        {
+          "name": "byId",
+          "kind": "function"
+        },
+        {
+          "name": "selectFilter",
+          "kind": "function"
+        },
+        {
+          "name": "filterLabel",
+          "kind": "function"
+        },
+        {
+          "name": "selected",
+          "kind": "object/var"
+        },
+        {
+          "name": "savedLists",
+          "kind": "object/var"
+        },
+        {
+          "name": "BRAND_HUE",
+          "kind": "object/var"
+        },
+        {
+          "name": "SHADE",
+          "kind": "object/var"
+        },
+        {
+          "name": "hsl2hex",
+          "kind": "function"
+        },
+        {
+          "name": "assignColors",
+          "kind": "function"
+        },
+        {
+          "name": "PAL",
+          "kind": "object/var"
+        },
+        {
+          "name": "brandDotColor",
+          "kind": "function"
+        },
+        {
+          "name": "styles",
+          "kind": "object/var"
+        },
+        {
+          "name": "focused",
+          "kind": "object/var"
+        },
+        {
+          "name": "themeColor",
+          "kind": "function"
+        },
+        {
+          "name": "weekMs",
+          "kind": "object/var"
+        },
+        {
+          "name": "groupRecordsByKey",
+          "kind": "function"
+        },
+        {
+          "name": "seriesRows",
+          "kind": "function"
+        },
+        {
+          "name": "errorBandActive",
+          "kind": "function"
+        },
+        {
+          "name": "errorBandNote",
+          "kind": "function"
+        },
+        {
+          "name": "errorBandSpans",
+          "kind": "function"
+        },
+        {
+          "name": "trendSlope",
+          "kind": "function"
+        },
+        {
+          "name": "nameOf",
+          "kind": "function"
+        },
+        {
+          "name": "milestoneStep",
+          "kind": "object/var"
+        },
+        {
+          "name": "milestoneLists",
+          "kind": "function"
+        },
+        {
+          "name": "recentModelKeys",
+          "kind": "function"
+        },
+        {
+          "name": "presets",
+          "kind": "function"
+        },
+        {
+          "name": "incrementBrandKey",
+          "kind": "function"
+        },
+        {
+          "name": "brandDisplayName",
+          "kind": "function"
+        },
+        {
+          "name": "CATEGORY_ORDER",
+          "kind": "object/var"
+        },
+        {
+          "name": "categoryGroup",
+          "kind": "function"
+        },
+        {
+          "name": "modelDateScore",
+          "kind": "function"
+        },
+        {
+          "name": "renderCategoryFilters",
+          "kind": "function"
+        },
+        {
+          "name": "choiceKeys",
+          "kind": "function"
+        },
+        {
+          "name": "visibleChoiceKeys",
+          "kind": "function"
+        },
+        {
+          "name": "renderSelectedSummary",
+          "kind": "function"
+        },
+        {
+          "name": "createChoiceItem",
+          "kind": "function"
+        },
+        {
+          "name": "choices",
+          "kind": "function"
+        },
+        {
+          "name": "applyKeys",
+          "kind": "function"
+        },
+        {
+          "name": "recentListIndex",
+          "kind": "object/var"
+        },
+        {
+          "name": "presetCount",
+          "kind": "object/var"
+        },
+        {
+          "name": "activeList",
+          "kind": "object/var"
+        },
+        {
+          "name": "recentChoices",
+          "kind": "object/var"
+        },
+        {
+          "name": "selectList",
+          "kind": "function"
+        },
+        {
+          "name": "renderLists",
+          "kind": "function"
+        },
+        {
+          "name": "recentBrandKeys",
+          "kind": "function"
+        },
+        {
+          "name": "syncBrand",
+          "kind": "function"
+        },
+        {
+          "name": "saveLists",
+          "kind": "function"
+        },
+        {
+          "name": "svgNS",
+          "kind": "object/var"
+        },
+        {
+          "name": "svgNode",
+          "kind": "function"
+        },
+        {
+          "name": "current",
+          "kind": "object/var"
+        },
+        {
+          "name": "labelPreferenceChanged",
+          "kind": "object/var"
+        },
+        {
+          "name": "draw",
+          "kind": "function"
+        },
+        {
+          "name": "lastVisible",
+          "kind": "function"
+        },
+        {
+          "name": "legendValue",
+          "kind": "function"
+        },
+        {
+          "name": "legendText",
+          "kind": "function"
+        },
+        {
+          "name": "bodyFont",
+          "kind": "object/var"
+        },
+        {
+          "name": "numberFont",
+          "kind": "object/var"
+        },
+        {
+          "name": "fitText",
+          "kind": "function"
+        },
+        {
+          "name": "segHitsBox",
+          "kind": "function"
+        },
+        {
+          "name": "boxesOverlap",
+          "kind": "function"
+        },
+        {
+          "name": "plot",
+          "kind": "function"
+        },
+        {
+          "name": "changeRange",
+          "kind": "function"
+        },
+        {
+          "name": "screenChart",
+          "kind": "object/var"
+        },
+        {
+          "name": "drag",
+          "kind": "object/var"
+        },
+        {
+          "name": "plotLocation",
+          "kind": "function"
+        },
+        {
+          "name": "chartWidth",
+          "kind": "object/var"
+        },
+        {
+          "name": "takeChartText",
+          "kind": "function"
+        },
+        {
+          "name": "exportChartLibrary",
+          "kind": "object/var"
+        },
+        {
+          "name": "loadExportChartLibrary",
+          "kind": "function"
+        },
+        {
+          "name": "mobileExportSeries",
+          "kind": "function"
+        },
+        {
+          "name": "chartColors",
+          "kind": "function"
+        },
+        {
+          "name": "exportMobileChart",
+          "kind": "function"
+        },
+        {
+          "name": "captureChartExport",
+          "kind": "function"
+        },
+        {
+          "name": "renderChartBlob",
+          "kind": "function"
+        },
+        {
+          "name": "copyImageBlob",
+          "kind": "function"
+        },
+        {
+          "name": "downloadChart",
+          "kind": "function"
+        },
+        {
+          "name": "chartExportButtons",
+          "kind": "object/var"
+        },
+        {
+          "name": "chartExportJob",
+          "kind": "object/var"
+        },
+        {
+          "name": "exportTaskId",
+          "kind": "object/var"
+        },
+        {
+          "name": "exportStatusTimer",
+          "kind": "object/var"
+        },
+        {
+          "name": "runChartExport",
+          "kind": "function"
+        },
+        {
+          "name": "incrementCopyReady",
+          "kind": "object/var"
+        },
+        {
+          "name": "incrementCopyMessage",
+          "kind": "object/var"
+        },
+        {
+          "name": "incrementFooter",
+          "kind": "object/var"
+        },
+        {
+          "name": "incrementFooterKey",
+          "kind": "object/var"
+        },
+        {
+          "name": "initial",
+          "kind": "object/var"
+        },
+        {
+          "name": "initialPeriods",
+          "kind": "object/var"
+        },
+        {
+          "name": "editGrid",
+          "kind": "object/var"
+        },
+        {
+          "name": "editMetric",
+          "kind": "object/var"
+        },
+        {
+          "name": "specialDialog",
+          "kind": "object/var"
+        },
+        {
+          "name": "specialValue",
+          "kind": "object/var"
+        },
+        {
+          "name": "editHistory",
+          "kind": "object/var"
+        },
+        {
+          "name": "activeEdit",
+          "kind": "object/var"
+        },
+        {
+          "name": "recordLabel",
+          "kind": "function"
+        },
+        {
+          "name": "setEditRecord",
+          "kind": "function"
+        },
+        {
+          "name": "saveEdit",
+          "kind": "function"
+        },
+        {
+          "name": "openSpecialEdit",
+          "kind": "function"
+        },
+        {
+          "name": "editButton",
+          "kind": "function"
+        },
+        {
+          "name": "drawEditCell",
+          "kind": "function"
+        },
+        {
+          "name": "drawEditor",
+          "kind": "function"
+        },
+        {
+          "name": "refresh",
+          "kind": "function"
+        },
+        {
+          "name": "longCSV",
+          "kind": "function"
+        },
+        {
+          "name": "hasDraft",
+          "kind": "function"
+        },
+        {
+          "name": "sourceText",
+          "kind": "object/var"
+        },
+        {
+          "name": "sourceKey",
+          "kind": "object/var"
+        },
+        {
+          "name": "loadSequence",
+          "kind": "object/var"
+        },
+        {
+          "name": "currentSourcePeriods",
+          "kind": "object/var"
+        },
+        {
+          "name": "persistDraft",
+          "kind": "function"
+        },
+        {
+          "name": "incrementViewKey",
+          "kind": "object/var"
+        },
+        {
+          "name": "localSourceKey",
+          "kind": "object/var"
+        },
+        {
+          "name": "viewFilters",
+          "kind": "object/var"
+        },
+        {
+          "name": "loadSource",
+          "kind": "function"
+        },
+        {
+          "name": "applySource",
+          "kind": "function"
+        },
+        {
+          "name": "start",
+          "kind": "function"
+        },
+        {
+          "name": "refreshDatabase",
+          "kind": "object/var"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "sales-chart-layout.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.logAxis()",
+            "SalesChartLayout.integerAxis()",
+            "SalesChartLayout.formatSales()",
+            "SalesChartLayout.observedLine()",
+            "SalesChartLayout.exportSize()",
+            "SalesChartLayout.needsBrand()",
+            "SalesChartLayout.create()",
+            "SalesChartLayout.renderPNG()",
+            "SalesChartLayout.exportFilename()"
+          ]
+        },
+        {
+          "symbol": "SalesSite",
+          "targetFile": "site-shell.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "SalesSite",
+            "SalesSite.sessionWrite()",
+            "SalesSite.sessionRead()",
+            "SalesSite.readProject()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "image-fonts.js",
+        "site-shell.js",
+        "iso-sales-week.js",
+        "sales-chart-layout.js"
+      ]
+    }
+  ]
+}

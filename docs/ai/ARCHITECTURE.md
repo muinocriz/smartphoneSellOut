@@ -36,6 +36,7 @@ GitHub Actions 在读取静态站快照前，可将四份正式 CSV 的变更增
 
 ## 运行、发布与验收
 
+- 前端架构看板是独立维护页面。启动仓库根目录的静态 HTTP 服务后，访问 `/docs/arch-map.html`，页面会读取同目录的 `deps-graph.json` 扫描快照。通过「导入 / 预览 JSON」可选择一份或多份全站或分页面报告，重叠页面采用扫描时间最新的一份。导入结果在当前标签页内生效。直接打开 HTML 文件时可手动选择报告。看板及扫描快照保存在仓库文档目录。
 - 本地在仓库根目录执行 `python3 -m http.server 8000`，访问 `http://localhost:8000/`（跳转销量增量追踪模块）；热销机型与榜单研究模块本地入口为 `/sales-estimator.html`。本地静态预览无需构建；仓库已包含固定版本的 OFL WOFF2 字体、许可文件和 cmap 字形清单（`image-fonts/`），正常本地预览及生产构建无需重新下载或压缩。`npm run build` 复用并复制该目录，生成 WOFF2 不可变缓存头；资源缺失或需要重建时先安装开发依赖，再执行 `npm run fonts`。两模块共用根路径字体资源，首屏预热等宽字体，中文字体按导出需求加载，已缓存字体可从 Cache Storage 恢复；PNG 导出遇字体加载失败或缺字时阻止下载。
 - Cloudflare Workers 与 GitHub Pages 共用静态构建清单。根 package.json 的 `npm run build` 调用 scripts/build-cloudflare.mjs，根据 studio-assets.mjs 清单生成 dist/；构建时改写首页兼容跳转、热销机型与榜单研究模块导航与共享外壳相对路径，并生成榜单面板。热销机型与榜单研究模块使用站点相对路径 `studio/sales-estimator.html`。`studioFiles` 中的子目录路径相对于 `dist/studio/`，构建按清单创建各资源的目标父目录。GitHub Pages 由 `.github/workflows/pages.yml` 独立发布 `dist/`，用同一份 D1 快照生成四份正式 CSV 与派生面板；运行时通过 `SALES_PAGES_API_ORIGIN` 指定的公开 API 读取最新正式数据。修改资源依赖时核对发布清单；部署细节见 [部署指南](../CLOUDFLARE_DEPLOYMENT.md)。
 - 项目以用户手动验收为主，package.json 无 test 脚本。维护者可从受影响页面打开相应 CSV、操作对应控件，并核对页面或导出结果；仅按 [工作约定](../../AGENTS.md) 中的授权执行测试。

@@ -1,0 +1,1665 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>前端架构看板 · 手机销量数据可视化</title>
+<style>
+:root{color-scheme:light;--paper:#f7f6f2;--white:#fff;--ink:#222320;--muted:#555950;--line:#dfdfd6;--yellow:#fae679;--blue:#214fae;--pale-blue:#eef4ff;--green:#12674f;--pale-green:#eaf8f0;--mono:ui-monospace,SFMono-Regular,Consolas,monospace;--sans:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.55 var(--sans)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+button:disabled{cursor:default;opacity:.45}
+[hidden]{display:none!important}
+p,h1,h2,h3,h4{margin:0}
+code,.mono{font-family:var(--mono);overflow-wrap:anywhere}
+.wrap{width:min(1480px,100%);margin:auto;padding-inline:clamp(16px,3.25vw,52px)}
+.masthead{background:var(--white);border-bottom:1px solid var(--line)}
+.top{display:flex;gap:16px;align-items:center;justify-content:space-between;padding-block:14px;border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700}
+.brand svg{width:26px;height:26px;flex:none}
+.button,.tabs button,.scopes button{padding:8px 12px;border:1px solid var(--line);border-radius:6px;background:var(--white);font-size:14px}
+.button:hover,.tabs button:hover,.scopes button:hover{border-color:#767a6e}
+.button.primary,.tabs button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:white}
+.hero{display:grid;grid-template-columns:minmax(260px,1fr) auto;gap:20px;align-items:end;padding-block:25px 21px}
+h1{font-size:clamp(29px,5vw,46px);line-height:1.08;letter-spacing:-.055em;font-weight:780}
+.hero p{color:var(--muted);margin-top:8px;font-size:13px}
+.stats{display:flex;flex-wrap:wrap;gap:12px}
+.metric{min-width:98px;padding-inline:14px;border-left:1px solid var(--line)}
+.metric strong{display:block;font:700 24px/1.2 var(--mono)}
+.metric span{font-size:12px;color:var(--muted)}
+.tabs{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:15px}
+.scopes{display:flex;flex-wrap:wrap;gap:7px;padding-block:17px 12px}
+.scopes button{background:transparent;display:flex;gap:7px;align-items:center;text-align:left}
+.scopes button[aria-pressed="true"]{background:var(--yellow);border-color:#958741;font-weight:700}
+.count{color:var(--muted);font:11px var(--mono)}
+.scope-note{margin-bottom:15px;font-size:12px;color:var(--muted);display:flex;flex-wrap:wrap;gap:3px 13px}
+.main-grid,.flow-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(300px,355px);align-items:start;gap:12px 18px;margin-bottom:30px}
+.main-grid>section{display:contents}
+.map-toolbar{grid-column:1;grid-row:1}
+.card-grid{grid-column:1;grid-row:2}
+.inspector{grid-column:2;grid-row:1 / span 2}
+.flow-grid{grid-template-columns:minmax(220px,270px) minmax(0,1fr)}
+.panel,.card{border:1px solid var(--line);border-radius:8px;background:var(--white)}
+.map-toolbar{padding:13px 15px}
+.controls{display:flex;flex-wrap:wrap;gap:9px;align-items:center}
+.search{flex:1 1 215px;position:relative}
+.search svg{position:absolute;left:11px;top:12px;width:15px;height:15px;pointer-events:none}
+.search input,.controls select{width:100%;min-height:39px;border:1px solid var(--line);border-radius:5px;background:var(--white);padding:6px 10px}
+.search input{padding-left:33px}
+.controls select{width:auto;max-width:100%}
+.check{display:inline-flex;align-items:center;gap:5px;font-size:13px;cursor:pointer}
+.check input{accent-color:var(--ink)}
+.legend{display:flex;gap:6px 12px;align-items:center;flex-wrap:wrap;margin-top:11px;color:var(--muted);font-size:12px}
+.legend .clear{margin-left:auto}
+.chip{display:inline-block;border-radius:4px;padding:2px 6px;font-size:11px;line-height:1.45;max-width:100%;overflow-wrap:anywhere;background:var(--paper);border:1px solid var(--line)}
+.chip.selected{background:var(--yellow);border-color:#b6a85e}
+.chip.up{background:var(--pale-blue);color:var(--blue);border-color:#a7bee8}
+.chip.down{background:var(--pale-green);color:var(--green);border-color:#a6ccb8}
+.chip.isolated{color:#7a520b;background:#fff8e8;border-color:#dbc18d}
+.card-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:10px}
+.card{display:flex;flex-direction:column;align-items:flex-start;text-align:left;min-width:0;padding:13px 14px;gap:7px;min-height:137px}
+.card:hover{border-color:#85897e}
+.card.selected{background:#fffae4;border-color:#373731;box-shadow:0 0 0 1px #373731}
+.card.up{background:var(--pale-blue);border-color:#819fdb}
+.card.down{background:var(--pale-green);border-color:#79ad91}
+.card.up.down{background:linear-gradient(115deg,var(--pale-blue) 10%,var(--pale-green) 90%);border-color:#759da7}
+.card.dimmed{background:#fdfdfb;color:#50534b}
+.filename{font:700 13px/1.5 var(--mono);overflow-wrap:anywhere}
+.card .summary{font-size:13px;color:var(--muted)}
+.card .tags,.tags{display:flex;align-items:center;gap:4px;flex-wrap:wrap}
+.card .tags:last-child{margin-top:auto}
+.inspector{position:sticky;top:15px;max-height:calc(100dvh - 30px);overflow:auto}
+.panel-head,.section{padding:15px 16px}
+.panel-head{border-bottom:1px solid var(--line)}
+.panel-head h2,.section h3{font-size:15px}
+.section+.section{border-top:1px solid var(--line)}
+.section h3{margin-bottom:7px}
+.section p,.panel-head p{font-size:13px;color:var(--muted)}
+.section .filename{display:block;font-size:14px;margin-bottom:6px}
+.inspect-tags{margin-bottom:8px}
+.link-item{display:flex;flex-direction:column;align-items:flex-start;gap:3px;width:100%;text-align:left;background:none;border:0;border-radius:4px;padding:7px 6px;margin-inline:-6px;font-size:13px}
+.link-item:hover{background:var(--paper)}
+.link-item small{color:var(--muted);overflow-wrap:anywhere}
+.rels.up h3{color:var(--blue)}
+.rels.down h3{color:var(--green)}
+.symbols{margin:0;padding:0;list-style:none;max-height:230px;overflow:auto}
+.symbols li{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;padding:5px 0;border-bottom:1px solid var(--line);font-size:13px}
+.symbols small{color:var(--muted)}
+.symbols p{width:100%}
+.empty{padding:24px 16px;color:var(--muted);text-align:center}
+.flow-nav{padding:9px}
+.flow-group{color:var(--muted);font-size:12px;font-weight:650;margin:10px 6px 4px}
+.flow-item{display:block;text-align:left;width:100%;border:1px solid transparent;border-radius:5px;background:none;padding:8px;font-size:14px}
+.flow-item:hover{background:var(--paper)}
+.flow-item[aria-pressed="true"]{background:#fff8d9;border-color:#b7a960;font-weight:700}
+.flow-head{padding:17px 18px}
+.flow-head h2{font-size:22px;margin-bottom:6px}
+.flow-head p{color:var(--muted);font-size:13px}
+.flow-head dl{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:13px;margin:10px 0 0}
+.flow-head dt{color:var(--muted)}
+.flow-head dd{margin:0}
+.diagram{display:flex;align-items:stretch;gap:7px;overflow:auto;padding:4px 3px 10px}
+.step-node{min-width:144px;flex:1 0 144px;max-width:220px;display:flex;flex-direction:column;align-items:flex-start;gap:6px;text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:6px;padding:9px}
+.step-node[aria-pressed="true"]{background:#fff4be;border-color:#8c7e35}
+.step-node code{font-size:12px;color:var(--blue)}
+.step-node small{font-size:11px;color:var(--muted)}
+.arrow{display:grid;place-items:center;min-width:12px;color:#6a6b60}
+.step-detail{display:flex;gap:7px 12px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding-top:9px}
+.table-clip{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid var(--line);text-align:left;padding:9px 8px;vertical-align:top}
+thead th{background:var(--paper);white-space:nowrap;color:var(--muted)}
+tr.current td{background:#fff9dd}
+.text-button{border:0;background:none;padding:0;color:var(--blue);text-align:left;text-decoration:underline;text-underline-offset:3px}
+dialog{width:min(820px,calc(100% - 24px));max-height:calc(100% - 24px);border:1px solid var(--line);border-radius:10px;padding:0;color:var(--ink)}
+dialog::backdrop{background:#1b1d17a0}
+.dialog-content{padding:18px}
+.dialog-top{display:flex;align-items:start;justify-content:space-between;gap:10px}
+.dialog-top h2{font-size:19px}
+.dialog-content p{color:var(--muted);font-size:13px;margin-block:8px}
+textarea{width:100%;min-height:190px;height:min(49vh,460px);padding:10px;border:1px solid var(--line);border-radius:5px;font:12px/1.5 var(--mono);tab-size:2;resize:vertical;white-space:pre}
+.dialog-actions{display:flex;justify-content:flex-end;flex-wrap:wrap;gap:7px;margin-top:8px}
+.dialog-content .error{color:#9e2020}.dialog-content .error.success{color:var(--green)}
+.toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2;background:var(--ink);color:white;border-radius:6px;padding:9px 15px;max-width:calc(100% - 26px);font-size:13px}
+@media(max-width:900px){.main-grid{grid-template-columns:minmax(0,1fr) minmax(260px,305px)}.flow-grid{grid-template-columns:minmax(175px,215px) minmax(0,1fr)}}
+@media(max-width:690px){.hero,.main-grid,.flow-grid{grid-template-columns:minmax(0,1fr)}.hero{gap:14px}.stats{gap:4px}.metric{padding-inline:10px;min-width:auto}.metric strong{font-size:20px}.inspector{grid-column:1;grid-row:2;max-height:62vh;scroll-margin-top:8px}.card-grid{grid-row:3}.flow-nav{max-height:230px;overflow:auto}.map-toolbar{padding:11px}.top{gap:9px}.brand,.top .button{font-size:13px}.brand svg{width:22px;height:22px}}
+@media(prefers-reduced-motion:no-preference){.card,.button,.flow-item{transition:background-color .13s,border-color .13s}}
+</style>
+</head>
+<body>
+<header class="masthead">
+<div class="wrap">
+  <div class="top">
+    <div class="brand"><svg viewBox="0 0 28 28" aria-hidden="true"><rect width="28" height="28" rx="6" fill="#222320"/><path d="M8 9h12M8 14h8m-8 5h12" stroke="#fae679" stroke-width="2" stroke-linecap="round"/><circle cx="20" cy="14" r="1.3" fill="#fae679"/></svg><span id="brand"></span></div>
+    <button type="button" class="button" id="open-json">导入 / 预览 JSON</button>
+  </div>
+  <div class="hero">
+    <div><h1>前端架构看板</h1><p id="intro"></p></div>
+    <div class="stats" id="stats" aria-label="当前范围统计"></div>
+  </div>
+  <nav class="tabs" aria-label="视角切换">
+    <button type="button" data-view="map" aria-pressed="true">文件职责地图</button>
+    <button type="button" data-view="flow" aria-pressed="false">功能执行流</button>
+  </nav>
+</div>
+</header>
+<main class="wrap" id="workspace">
+  <nav class="scopes" id="scopes" aria-label="页面范围"></nav>
+  <p class="scope-note" id="load-status" role="status" hidden></p>
+  <p class="scope-note" id="scope-note"></p>
+  <div class="main-grid" id="map-view">
+    <section aria-label="文件卡片">
+      <div class="panel map-toolbar">
+        <div class="controls">
+          <label class="search"><svg viewBox="0 0 20 20" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.7"><circle cx="8.3" cy="8.3" r="5.6"/><path d="m12.5 12.5 5 5"/></svg><input type="search" id="search" aria-label="搜索文件、职责或符号" placeholder="搜索文件、职责或符号"></label>
+          <select id="category" aria-label="文件分类"></select>
+          <label class="check"><input id="isolated" type="checkbox">疑似孤立</label>
+        </div>
+        <div class="legend">
+          <span id="result-count" aria-live="polite"></span>
+          <span class="chip selected">选中文件</span><span class="chip up">上游调用方</span><span class="chip down">下游依赖</span>
+          <button class="text-button clear" type="button" id="clear-selection" hidden>清除选中</button>
+        </div>
+      </div>
+      <div class="card-grid" id="cards"></div>
+    </section>
+    <aside id="inspector" class="panel inspector" aria-label="文件检查器"></aside>
+  </div>
+  <div class="flow-grid" id="flow-view" hidden>
+    <nav class="panel flow-nav" id="flow-nav" aria-label="业务链路"></nav>
+    <section class="panel" id="flow-panel" aria-label="链路详情"></section>
+  </div>
+</main>
+<dialog id="json-dialog">
+  <div class="dialog-content">
+    <div class="dialog-top"><h2>PROJECT_DATA JSON</h2><button type="button" class="button" id="close-json">关闭</button></div>
+    <p>可选择一个或多个 JSON 文件，也可以粘贴内容。多份扫描报告按页面合并，同一页面采用扫描时间最新的一份。完整 PROJECT_DATA 可单独导入。</p>
+    <textarea id="json-input" aria-label="PROJECT_DATA JSON" spellcheck="false" wrap="off"></textarea>
+    <p id="json-error" class="error" role="alert" hidden></p>
+    <div class="dialog-actions">
+      <input type="file" id="json-file" accept=".json,application/json" multiple hidden>
+      <button type="button" class="button" id="choose-json">选择 JSON 文件</button>
+      <button type="button" class="button" id="restore-json">读取默认报告</button>
+      <button type="button" class="button" id="format-json">格式化</button>
+      <button type="button" class="button" id="copy-json">复制 JSON</button>
+      <button type="button" class="button primary" id="apply-json">应用到看板</button>
+    </div>
+  </div>
+</dialog>
+<div class="toast" id="toast" role="status" hidden></div>
+<script type="application/json" id="project-catalog">
+{
+  "meta": {
+    "projectName": "手机销量数据可视化",
+    "repository": "muinocriz/smartphoneSellOut",
+    "flowSource": "docs/ai/CODE_MAP.md",
+    "description": "首页与三个业务页面的前端脚本依赖和功能链路"
+  },
+  "scopeNames": {
+    "index.html": "首页入口",
+    "sales-increment.html": "销量增量追踪模块",
+    "sales-data-editor.html": "销量数据处理模块",
+    "sales-estimator.html": "热销机型与榜单研究模块"
+  },
+  "categories": [
+    {
+      "id": "entry",
+      "label": "入口与导航"
+    },
+    {
+      "id": "data",
+      "label": "数据处理"
+    },
+    {
+      "id": "controller",
+      "label": "交互控制"
+    },
+    {
+      "id": "research",
+      "label": "研究专题"
+    },
+    {
+      "id": "render",
+      "label": "绘图与排版"
+    },
+    {
+      "id": "publication",
+      "label": "发布与导出"
+    },
+    {
+      "id": "utils",
+      "label": "共用工具"
+    },
+    {
+      "id": "other",
+      "label": "未分类"
+    }
+  ],
+  "fileCatalog": {
+    "index.html#inline-1": {
+      "category": "entry",
+      "summary": "根据路由配置选择业务页面并跳转。"
+    },
+    "site-shell.js": {
+      "category": "entry",
+      "summary": "提供全站导航、主题切换、部署切换与项目数据读取。"
+    },
+    "sales-long-data.js": {
+      "category": "data",
+      "summary": "维护销量长表字段、记录类型、数值校验和去重键。"
+    },
+    "market-share-data.js": {
+      "category": "data",
+      "summary": "解析并校验周度市场份额。"
+    },
+    "sales-series.js": {
+      "category": "data",
+      "summary": "处理榜单、机型身份和销量序列。"
+    },
+    "model-master.js": {
+      "category": "data",
+      "summary": "读取和查询机型主数据。"
+    },
+    "sales-tracking.js": {
+      "category": "data",
+      "summary": "整理可用于追踪和标定的销量记录。"
+    },
+    "sales-fusion.js": {
+      "category": "data",
+      "summary": "合并原榜与扩展样本并构建统一数据面板。"
+    },
+    "product-research.js": {
+      "category": "data",
+      "summary": "处理价格带、代际分类及产品研究指标。"
+    },
+    "weibo-sales-parser.js": {
+      "category": "data",
+      "summary": "将微博累计销量文本转换为结构化记录。"
+    },
+    "weibo-market-parser.js": {
+      "category": "data",
+      "summary": "将微博市场份额周报转换为结构化数据。"
+    },
+    "sales-increment.js": {
+      "category": "controller",
+      "summary": "管理销量来源、机型选择、销量计算、编辑、绘图与 PNG 导出。"
+    },
+    "sales-data-editor.html#inline-1": {
+      "category": "controller",
+      "summary": "管理销量数据网格、导入合并、校验、撤销和草稿。"
+    },
+    "sales-estimator.js": {
+      "category": "controller",
+      "summary": "处理榜单截图、像素标定、OCR 交互及估算结果展示。"
+    },
+    "sales-estimate-archive.js": {
+      "category": "controller",
+      "summary": "管理榜单历史、归档操作和研究入口。"
+    },
+    "research/controller.js": {
+      "category": "controller",
+      "summary": "初始化研究区，协调专题筛选、展示和发布。"
+    },
+    "research/context.js": {
+      "category": "controller",
+      "summary": "提供专题使用的运行时上下文。"
+    },
+    "research/preferences.js": {
+      "category": "controller",
+      "summary": "管理研究区偏好。"
+    },
+    "research/filters.js": {
+      "category": "controller",
+      "summary": "维护研究筛选条件与固定 TOP K 约束。"
+    },
+    "research/ui-common.js": {
+      "category": "controller",
+      "summary": "提供研究区共享交互组件。"
+    },
+    "studio-panel-layout.js": {
+      "category": "controller",
+      "summary": "恢复和保存工作台面板顺序与折叠状态。"
+    },
+    "studio-preferences.js": {
+      "category": "controller",
+      "summary": "保存和恢复出图工作台偏好。"
+    },
+    "sales-studio.js": {
+      "category": "controller",
+      "summary": "组织出图台数据、模板、预览与发布操作。"
+    },
+    "research/registry.js": {
+      "category": "research",
+      "summary": "注册研究专题及其元数据。"
+    },
+    "research/shared/lifecycle-model.js": {
+      "category": "research",
+      "summary": "校验发售周和销量覆盖，计算生命周期健康度。"
+    },
+    "research/shared/market-model.js": {
+      "category": "research",
+      "summary": "估算全市场规模及覆盖率所需的约束和区间。"
+    },
+    "research/shared/product-aggregation.js": {
+      "category": "research",
+      "summary": "为不同商品属性研究汇总销量样本。"
+    },
+    "research/shared/generation-pairing.js": {
+      "category": "research",
+      "summary": "构建和筛选可比的新旧代际配对。"
+    },
+    "research/shared/group-summary.js": {
+      "category": "research",
+      "summary": "汇总分组数据供多个专题使用。"
+    },
+    "research/topics/lifecycle-health.js": {
+      "category": "research",
+      "summary": "组织 W1、W4、W8 销量健康度研究。"
+    },
+    "research/topics/market-coverage.js": {
+      "category": "research",
+      "summary": "展示榜单样本的市场覆盖率。"
+    },
+    "research/topics/market-competition.js": {
+      "category": "research",
+      "summary": "展示品牌竞争和全市场份额对照。"
+    },
+    "research/topics/price-band.js": {
+      "category": "research",
+      "summary": "按价格带分析销量与竞争结构。"
+    },
+    "research/topics/brand-position.js": {
+      "category": "research",
+      "summary": "按品牌定位观察销售样本。"
+    },
+    "research/topics/chip-platform.js": {
+      "category": "research",
+      "summary": "按芯片平台分析销量分布。"
+    },
+    "research/topics/generation-age.js": {
+      "category": "research",
+      "summary": "按机型代际年龄比较销量结构。"
+    },
+    "research/topics/multidimensional.js": {
+      "category": "research",
+      "summary": "展示多维属性交叉分析。"
+    },
+    "research/topics/generation-replacement.js": {
+      "category": "research",
+      "summary": "分析新旧代际替代关系。"
+    },
+    "research/topics/product-structure.js": {
+      "category": "research",
+      "summary": "展示产品结构分布。"
+    },
+    "research/topics/tier-comparison.js": {
+      "category": "research",
+      "summary": "比较同档机型或代际组合。"
+    },
+    "research/topics/model-trend.js": {
+      "category": "research",
+      "summary": "展示机型销量、榜单排名和趋势矩阵。"
+    },
+    "research/topics/long-tail.js": {
+      "category": "research",
+      "summary": "展示机型的长尾表现。"
+    },
+    "research/topics/board-flow.js": {
+      "category": "research",
+      "summary": "分析榜单流入、流出及留榜表现。"
+    },
+    "research/topics/brand-concentration.js": {
+      "category": "research",
+      "summary": "分析榜单品牌集中度。"
+    },
+    "sales-chart-layout.js": {
+      "category": "render",
+      "summary": "提供销量图坐标轴、文字排布与导出布局工具。"
+    },
+    "research-charts.js": {
+      "category": "render",
+      "summary": "暴露研究绘图入口并衔接拆分后的图种脚本。"
+    },
+    "sales-poster.js": {
+      "category": "render",
+      "summary": "组织榜单、研究图卡和研究图表的绘制入口。"
+    },
+    "poster-typography.js": {
+      "category": "render",
+      "summary": "管理图卡字体与排版设置。"
+    },
+    "poster-themes.js": {
+      "category": "render",
+      "summary": "提供图卡主题及配色。"
+    },
+    "poster-watermark.js": {
+      "category": "render",
+      "summary": "提供图卡水印绘制。"
+    },
+    "charts/poster-layout.js": {
+      "category": "render",
+      "summary": "处理图卡通用布局。"
+    },
+    "charts/poster-chart-layout.js": {
+      "category": "render",
+      "summary": "处理图卡内图表的轴距与排版。"
+    },
+    "charts/research-chart-core.js": {
+      "category": "render",
+      "summary": "提供研究图表基础绘制和坐标辅助。"
+    },
+    "charts/research-chart-lines.js": {
+      "category": "render",
+      "summary": "绘制研究趋势与折线图。"
+    },
+    "charts/research-chart-composition.js": {
+      "category": "render",
+      "summary": "绘制结构构成及堆叠图。"
+    },
+    "charts/research-chart-market.js": {
+      "category": "render",
+      "summary": "绘制全市场研究相关图表。"
+    },
+    "charts/research-chart-lifecycle.js": {
+      "category": "render",
+      "summary": "绘制生命周期与长尾相关图表。"
+    },
+    "charts/research-chart-heatmap.js": {
+      "category": "render",
+      "summary": "绘制矩阵与热力图。"
+    },
+    "charts/research-chart-board-flow.js": {
+      "category": "render",
+      "summary": "绘制榜单流动相关图表。"
+    },
+    "charts/poster-frame.js": {
+      "category": "render",
+      "summary": "绘制图卡框架。"
+    },
+    "charts/ranking-poster.js": {
+      "category": "render",
+      "summary": "绘制榜单类图卡主体。"
+    },
+    "charts/research-poster.js": {
+      "category": "render",
+      "summary": "绘制研究类图卡主体。"
+    },
+    "poster-export.js": {
+      "category": "publication",
+      "summary": "提供图卡图片下载和剪贴板等共用导出能力。"
+    },
+    "charts/poster-png-export.js": {
+      "category": "publication",
+      "summary": "处理研究图表直接导出 PNG。"
+    },
+    "studio-copy.js": {
+      "category": "publication",
+      "summary": "读取默认附注与发布文案配置。"
+    },
+    "studio/studio-poster-copy.js": {
+      "category": "publication",
+      "summary": "管理图卡标题、附注与预览文案。"
+    },
+    "studio/studio-weibo.js": {
+      "category": "publication",
+      "summary": "管理微博文案风格和生成交互。"
+    },
+    "studio/studio-publication.js": {
+      "category": "publication",
+      "summary": "组装发布清单和冻结发布状态。"
+    },
+    "studio/studio-export.js": {
+      "category": "publication",
+      "summary": "处理图卡保存与发布包导出。"
+    },
+    "studio/studio-publication-preferences.js": {
+      "category": "publication",
+      "summary": "保存和恢复发布方案。"
+    },
+    "research/snapshot.js": {
+      "category": "publication",
+      "summary": "序列化专题的设置、图表和发布数据。"
+    },
+    "csv-utils.js": {
+      "category": "utils",
+      "summary": "提供 CSV 解码、解析及序列化。"
+    },
+    "iso-sales-week.js": {
+      "category": "utils",
+      "summary": "统一 ISO 周和销售周日期计算。"
+    },
+    "brand-utils.js": {
+      "category": "utils",
+      "summary": "提供品牌归一化与品牌归属规则。"
+    },
+    "image-fonts.js": {
+      "category": "utils",
+      "summary": "准备图片导出字体并检查字形。"
+    }
+  },
+  "flows": [
+    {
+      "id": "routing",
+      "scope": "index.html",
+      "title": "首页路由分发",
+      "trigger": "打开 index.html",
+      "outcome": "跳转到对应业务页面",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "index.html#inline-1",
+          "actionFn": "routes",
+          "detail": "读取路由配置，匹配首页入口参数。",
+          "domOrStateChange": "取得目标候选页面"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "index.html#inline-1",
+          "actionFn": "destination",
+          "detail": "选择目标地址，默认进入销量增量追踪模块。",
+          "domOrStateChange": "浏览器导航至业务页面"
+        }
+      ]
+    },
+    {
+      "id": "tracking-load",
+      "scope": "sales-increment.html",
+      "title": "加载销量并绘制趋势",
+      "trigger": "页面启动或从数据库更新",
+      "outcome": "按当前机型与周期重绘销量趋势",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-increment.js",
+          "actionFn": "refreshDatabase / start",
+          "detail": "根据用户操作或首屏启动确定数据来源。",
+          "domOrStateChange": "进入来源加载流程"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-increment.js",
+          "actionFn": "applySource / loadSource",
+          "detail": "加载数据并应用当前来源，默认走数据库入口。",
+          "domOrStateChange": "更新当前数据及视图状态"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-increment.js",
+          "actionFn": "seriesRows",
+          "detail": "根据所选机型与数据类型计算累计销量、周增量和可选误差带。",
+          "domOrStateChange": "得到绘图序列"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "sales-increment.js",
+          "actionFn": "plot",
+          "detail": "按坐标轴、机型与周期设置刷新趋势。",
+          "domOrStateChange": "更新趋势图"
+        }
+      ]
+    },
+    {
+      "id": "tracking-edit",
+      "scope": "sales-increment.html",
+      "title": "调整机型与销量草稿",
+      "trigger": "选择机型或编辑销量",
+      "outcome": "保留当前编辑草稿并重绘趋势",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-increment.js",
+          "actionFn": "applyKeys",
+          "detail": "应用机型列表或筛选后的选择。",
+          "domOrStateChange": "更新所选机型"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-increment.js",
+          "actionFn": "drawEditor / drawEditCell",
+          "detail": "按选中机型和周次生成编辑单元格。",
+          "domOrStateChange": "刷新销量编辑区"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-increment.js",
+          "actionFn": "saveEdit / openSpecialEdit",
+          "detail": "按录入类型接收等值或特殊值。",
+          "domOrStateChange": "更新当前编辑记录"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "sales-increment.js",
+          "actionFn": "persistDraft / refresh",
+          "detail": "保存草稿并按编辑结果刷新视图。",
+          "domOrStateChange": "更新草稿和图表"
+        }
+      ]
+    },
+    {
+      "id": "tracking-export",
+      "scope": "sales-increment.html",
+      "title": "导出销量趋势 PNG",
+      "trigger": "下载桌面或手机图，或复制图表",
+      "outcome": "保存或复制 PNG",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-increment.js",
+          "actionFn": "captureChartExport",
+          "detail": "获取当前指标准备导出快照。",
+          "domOrStateChange": "冻结导出参数和图表数据"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-increment.js",
+          "actionFn": "runChartExport / renderChartBlob",
+          "detail": "按设备布局执行共享渲染流程。",
+          "domOrStateChange": "生成 PNG Blob"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-increment.js",
+          "actionFn": "downloadChart / copyImageBlob",
+          "detail": "根据用户动作交付渲染结果。",
+          "domOrStateChange": "触发下载或写入剪贴板"
+        }
+      ]
+    },
+    {
+      "id": "editor-grid",
+      "scope": "sales-data-editor.html",
+      "title": "编辑和校验销量表",
+      "trigger": "直接编辑单元格或录入特殊值",
+      "outcome": "刷新网格与本地草稿",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "commitInput / openSpecial",
+          "detail": "将普通输入或特殊值写入编辑状态。",
+          "domOrStateChange": "更新表格数据"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "runChecks",
+          "detail": "校验机型元数据与销量记录。",
+          "domOrStateChange": "更新错误与冲突提示"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "travelHistory / persistDraft",
+          "detail": "根据编辑和撤销操作维护历史，并保存草稿。",
+          "domOrStateChange": "更新历史状态或本地草稿"
+        }
+      ]
+    },
+    {
+      "id": "editor-weibo",
+      "scope": "sales-data-editor.html",
+      "title": "微博累计销量导入",
+      "trigger": "打开微博导入并粘贴文本",
+      "outcome": "预览合并并保存选中变更",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "openWeiboSalesImport",
+          "detail": "打开导入入口并准备合并基线。",
+          "domOrStateChange": "显示导入控制"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "weibo-sales-parser.js",
+          "actionFn": "WeiboSalesParser.parse",
+          "detail": "提取周次、机型和销量记录。",
+          "domOrStateChange": "生成结构化记录与诊断"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "buildSyncPlan / renderSyncPlan",
+          "detail": "将解析记录与已有长表匹配并展示选项。",
+          "domOrStateChange": "显示合并预览"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "saveWeiboReport",
+          "detail": "保存经用户选择的导入结果。",
+          "domOrStateChange": "更新对应数据或保存反馈"
+        }
+      ]
+    },
+    {
+      "id": "editor-market",
+      "scope": "sales-data-editor.html",
+      "title": "市场份额周报导入",
+      "trigger": "粘贴微博市场份额周报",
+      "outcome": "将选中的周报写入市场份额草稿",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "weibo-market-parser.js",
+          "actionFn": "WeiboMarketParser.parse",
+          "detail": "把周报转换为结构化品牌份额。",
+          "domOrStateChange": "生成周报解析结果"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "marketImportIndex / weiboMarketParse",
+          "detail": "匹配周次并准备导入预览。",
+          "domOrStateChange": "识别新增或更新行"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-data-editor.html#inline-1",
+          "actionFn": "weiboMarketApply",
+          "detail": "应用选中的结果并复用份额校验。",
+          "domOrStateChange": "更新市场份额草稿"
+        }
+      ]
+    },
+    {
+      "id": "estimate-ocr",
+      "scope": "sales-estimator.html",
+      "title": "榜单截图识别与标定",
+      "trigger": "上传榜单截图并执行识别或标定",
+      "outcome": "生成带机型草稿与销量估算的榜单",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-estimator.js",
+          "actionFn": "parseImage / findRankingTitle",
+          "detail": "读取截图并定位榜单内容。",
+          "domOrStateChange": "准备截图与标题区域"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-estimator.js",
+          "actionFn": "drawRankingCrop / requestRankingOCR",
+          "detail": "裁切截图并发起 OCR 请求。",
+          "domOrStateChange": "得到识别结果"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-estimator.js",
+          "actionFn": "alignRankingLabels / readRankingPeriod",
+          "detail": "对齐机型标签并识别榜单周次。",
+          "domOrStateChange": "更新机型草稿和归档周次"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "sales-estimator.js",
+          "actionFn": "getFit / renderRows",
+          "detail": "条件满足时应用像素标定并渲染结果。",
+          "domOrStateChange": "刷新榜单估算"
+        }
+      ]
+    },
+    {
+      "id": "estimate-lifecycle",
+      "scope": "sales-estimator.html",
+      "title": "W1–W4–W8 生命周期研究",
+      "trigger": "切换生命周期专题并选择样本",
+      "outcome": "展示生命周期健康度象限图",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "research/controller.js",
+          "actionFn": "initResearch",
+          "detail": "建立研究区状态，接入来源、筛选和专题。",
+          "domOrStateChange": "准备专题输入"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "research/topics/lifecycle-health.js",
+          "actionFn": "renderLifecycleStudy",
+          "detail": "按观察期与数据来源组织候选和诊断。",
+          "domOrStateChange": "提交机型及观察期参数"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "research/shared/lifecycle-model.js",
+          "actionFn": "evaluateLifecycle",
+          "detail": "按发售日期与有效销量周数据校验准入并计算指标。",
+          "domOrStateChange": "得到健康度评级与准入结果"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "research-charts.js",
+          "actionFn": "drawLifecycleQuadrant",
+          "detail": "通过研究绘图入口呈现分级与机型分布。",
+          "domOrStateChange": "绘制健康度象限图"
+        }
+      ]
+    },
+    {
+      "id": "estimate-market",
+      "scope": "sales-estimator.html",
+      "title": "市场规模与覆盖率研究",
+      "trigger": "打开覆盖率专题并指定周次范围",
+      "outcome": "形成分周市场估算及覆盖率结果",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "research/controller.js",
+          "actionFn": "ensureMarketData",
+          "detail": "准备专题所需的周度市场份额。",
+          "domOrStateChange": "获取周度市场输入"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "market-share-data.js",
+          "actionFn": "parseMarketShareCSV",
+          "detail": "解析品牌及子品牌份额。",
+          "domOrStateChange": "得到标准化份额记录"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "research/topics/market-coverage.js",
+          "actionFn": "市场覆盖率专题",
+          "detail": "组织所选区间与榜单样本。",
+          "domOrStateChange": "形成计算输入"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "research/shared/market-model.js",
+          "actionFn": "marketModelRecords",
+          "detail": "结合样本与品牌份额计算市场估算区间。",
+          "domOrStateChange": "得到分周估算及覆盖率数据"
+        }
+      ]
+    },
+    {
+      "id": "estimate-studio",
+      "scope": "sales-estimator.html",
+      "title": "研究图卡与发布包",
+      "trigger": "在出图台选择专题和模板并导出",
+      "outcome": "生成图卡 PNG 或发布包",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "sales-studio.js",
+          "actionFn": "capturePublication",
+          "detail": "汇集当前图卡内容、样式和发布选项。",
+          "domOrStateChange": "准备发布上下文"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "research/snapshot.js",
+          "actionFn": "snapshot.create",
+          "detail": "序列化专题配置、统计和图表数据。",
+          "domOrStateChange": "得到可复用专题快照"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "studio/studio-publication.js",
+          "actionFn": "freezePublication",
+          "detail": "冻结即将发布的专题和图卡数据。",
+          "domOrStateChange": "固定本次导出的输入"
+        },
+        {
+          "stepNum": 4,
+          "fileId": "sales-poster.js",
+          "actionFn": "drawPoster",
+          "detail": "按选定模板与排版渲染图卡。",
+          "domOrStateChange": "生成可导出的画布"
+        },
+        {
+          "stepNum": 5,
+          "fileId": "studio/studio-export.js",
+          "actionFn": "saveCardVersions / saveBundle",
+          "detail": "执行用户选择的图卡或发布包保存。",
+          "domOrStateChange": "触发文件下载"
+        }
+      ]
+    },
+    {
+      "id": "estimate-type",
+      "scope": "sales-estimator.html",
+      "title": "图卡字体与排版",
+      "trigger": "在工作台调整字体或图表间距",
+      "outcome": "重新绘制图卡并可随配置导出",
+      "steps": [
+        {
+          "stepNum": 1,
+          "fileId": "poster-typography.js",
+          "actionFn": "PosterTypography.mount",
+          "detail": "提供字体、轴距和标注等排版调节入口。",
+          "domOrStateChange": "更新排版参数"
+        },
+        {
+          "stepNum": 2,
+          "fileId": "sales-studio.js",
+          "actionFn": "getVisualPreferences / capturePublication",
+          "detail": "读取当前排版并归入图卡的发布设置。",
+          "domOrStateChange": "生成当前样式配置"
+        },
+        {
+          "stepNum": 3,
+          "fileId": "sales-poster.js",
+          "actionFn": "drawPoster",
+          "detail": "将设置用于图卡渲染。",
+          "domOrStateChange": "刷新图卡预览"
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+'use strict';
+
+const catalog = JSON.parse(document.getElementById('project-catalog').textContent);
+const defaultReportPath = './deps-graph.json';
+const byId = id => document.getElementById(id);
+const list = value => Array.isArray(value) ? value : [];
+const escape = value => String(value ?? '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+})[char]);
+const collator = new Intl.Collator('zh-Hans', {numeric: true});
+const state = {view: 'map', scope: '', query: '', category: '', isolated: false, file: '', flow: '', step: 0};
+let project, index, incoming, scopeSets, toastTimer;
+
+function fromReports(reports) {
+  if (!reports.length) throw new Error('至少需要一份依赖报告。');
+  const files = new Map();
+  const scopes = [];
+  for (const report of reports) {
+    if (!report || typeof report.entryHtml !== 'string' || !report.entryHtml.trim() ||
+        !Array.isArray(report.files) || !Array.isArray(report.edges)) {
+      throw new Error('依赖报告需要 entryHtml、files 和 edges。');
+    }
+    const scope = report.entryHtml;
+    const order = list(report.loadOrder);
+    scopes.push({
+      id: scope,
+      label: Object.hasOwn(catalog.scopeNames, scope) ? catalog.scopeNames[scope] : scope,
+      updatedAt: report.generatedAt,
+      loadOrder: order
+    });
+    const isolated = new Set(list(report.summary?.isolatedFiles));
+    const pageFiles = new Set();
+    for (const raw of report.files) {
+      if (!raw || typeof raw.file !== 'string' || !raw.file) throw new Error('报告中有脚本缺少 file 路径。');
+      pageFiles.add(raw.file);
+      const info = Object.hasOwn(catalog.fileCatalog, raw.file) ? catalog.fileCatalog[raw.file] : {};
+      if (!files.has(raw.file)) {
+        files.set(raw.file, {
+          id: raw.file, path: raw.file, category: info.category ?? 'other',
+          summary: info.summary ?? '', sources: [], defines: [], calls: []
+        });
+      }
+      const file = files.get(raw.file);
+      if (file.sources.some(source => source.scope === scope)) throw new Error('报告中有重复文件：' + raw.file);
+      file.sources.push({scope, lines: raw.lines, type: raw.type, isolated: isolated.has(raw.file)});
+      for (const symbol of list(raw.defines)) {
+        if (!symbol || typeof symbol.name !== 'string') continue;
+        let definition = file.defines.find(item => item.name === symbol.name && item.kind === symbol.kind);
+        if (!definition) {
+          definition = {name: symbol.name, kind: symbol.kind, scopes: []};
+          file.defines.push(definition);
+        }
+        definition.scopes.push(scope);
+      }
+    }
+    for (const edge of report.edges) {
+      if (!edge || !pageFiles.has(edge.from) || !pageFiles.has(edge.to)) {
+        throw new Error('报告中的依赖边引用了未知脚本：' + scope);
+      }
+      const file = files.get(edge.from);
+      let call = file.calls.find(item => item.targetId === edge.to);
+      if (!call) {
+        call = {targetId: edge.to, evidence: []};
+        file.calls.push(call);
+      }
+      const evidence = call.evidence.find(item => item.scope === scope);
+      const symbols = list(edge.symbols).filter(symbol => typeof symbol === 'string');
+      if (evidence) evidence.symbols = [...new Set([...evidence.symbols, ...symbols])];
+      else call.evidence.push({scope, symbols});
+    }
+  }
+  return {
+    meta: catalog.meta,
+    categories: catalog.categories,
+    scopes,
+    files: [...files.values()],
+    flows: catalog.flows.filter(flow => flow.steps.every(step =>
+      files.get(step.fileId)?.sources.some(source => source.scope === flow.scope)))
+  };
+}
+
+function pageReports(report) {
+  const fileIndex = new Map();
+  for (const file of report.files) {
+    if (!file || typeof file.file !== 'string' || !file.file || fileIndex.has(file.file)) {
+      throw new Error('全站报告中的每个脚本都需要唯一的 file 路径。');
+    }
+    fileIndex.set(file.file, file);
+  }
+  const scopes = Array.isArray(report.entries) ? report.entries : Object.keys(report.pages);
+  return scopes.map(entryHtml => {
+    const page = report.pages[entryHtml];
+    if (typeof entryHtml !== 'string' || !Object.hasOwn(report.pages, entryHtml) ||
+        !Array.isArray(page?.loadOrder) || !Array.isArray(page.edges)) {
+      throw new Error('页面报告需要 loadOrder 和 edges：' + entryHtml);
+    }
+    const files = [...new Set(page.loadOrder)].map(path => {
+      const file = fileIndex.get(path);
+      if (!file) throw new Error('缺少脚本记录：' + path);
+      return file;
+    });
+    const linked = new Set(page.edges.filter(Boolean).flatMap(edge => [edge.from, edge.to]));
+    const isolatedFiles = Array.isArray(page.isolatedFiles) ? page.isolatedFiles :
+      files.filter(file => file.type !== 'inline-script' && !linked.has(file.file)).map(file => file.file);
+    return {
+      entryHtml, loadOrder: page.loadOrder, edges: page.edges, files,
+      generatedAt: page.generatedAt ?? report.generatedAt,
+      summary: {isolatedFiles}
+    };
+  });
+}
+
+function isSiteReport(source) {
+  return source?.pages && typeof source.pages === 'object' &&
+    !Array.isArray(source.pages) && Array.isArray(source.files);
+}
+
+function isPageReport(source) {
+  return typeof source?.entryHtml === 'string' && Array.isArray(source.edges);
+}
+
+function collectScanReports(source, batch) {
+  if (Array.isArray(source)) {
+    for (const report of source) collectScanReports(report, batch);
+  } else if (Array.isArray(source?.graphs)) {
+    collectScanReports(source.graphs, batch);
+  } else if (isSiteReport(source)) {
+    batch.includesSiteReport = true;
+    batch.pages.push(...pageReports(source));
+    for (const path of list(source.unreferencedFiles)) {
+      if (typeof path === 'string') batch.unreferenced.add(path);
+    }
+  } else if (isPageReport(source)) {
+    batch.pages.push(source);
+  } else {
+    throw new Error('批量导入需要全站或分页面扫描报告。完整 PROJECT_DATA 请单独导入。');
+  }
+}
+
+function normalizeScanReports(source) {
+  const batch = {pages: [], unreferenced: new Set(), includesSiteReport: false};
+  collectScanReports(source, batch);
+  const latestByPage = new Map();
+  const scanTime = report => Date.parse(report?.generatedAt) || 0;
+  for (const report of batch.pages) {
+    const previous = latestByPage.get(report.entryHtml);
+    if (!previous || scanTime(report) >= scanTime(previous)) {
+      latestByPage.set(report.entryHtml, report);
+    }
+  }
+  const data = fromReports([...latestByPage.values()]);
+  if (batch.includesSiteReport) {
+    const loaded = new Set(data.files.map(file => file.id));
+    data.meta = {
+      ...data.meta,
+      reportKind: 'site',
+      unreferencedFiles: [...batch.unreferenced].filter(path => !loaded.has(path))
+    };
+  }
+  return data;
+}
+
+function normalize(input) {
+  if (!input || typeof input !== 'object') throw new Error('请输入 JSON 对象或报告数组。');
+  const source = input.PROJECT_DATA ?? input;
+  const isScan = Array.isArray(source) || Array.isArray(source.graphs) ||
+    isSiteReport(source) || isPageReport(source);
+  const data = isScan ? normalizeScanReports(source) : source;
+  if (!Array.isArray(data.files)) throw new Error('PROJECT_DATA 需要 files 数组。');
+  const ids = new Set();
+  const files = data.files.map(file => {
+    if (!file || typeof file.id !== 'string' || !file.id.trim() || ids.has(file.id)) {
+      throw new Error('每个文件都需要唯一的 id。');
+    }
+    ids.add(file.id);
+    return {
+      ...file,
+      path: typeof file.path === 'string' ? file.path : file.id,
+      category: typeof file.category === 'string' ? file.category : 'other',
+      sources: list(file.sources).filter(item => item && typeof item.scope === 'string'),
+      defines: list(file.defines).filter(item => item && typeof item.name === 'string'),
+      calls: list(file.calls).filter(item => item && typeof item.targetId === 'string').map(call => ({
+        ...call,
+        symbols: list(call.symbols).filter(symbol => typeof symbol === 'string'),
+        evidence: list(call.evidence).filter(item => item && typeof item.scope === 'string').map(item => ({
+          scope: item.scope, symbols: list(item.symbols).filter(symbol => typeof symbol === 'string')
+        }))
+      })),
+      calledBy: list(file.calledBy).filter(item => typeof item === 'string')
+    };
+  });
+  const normalizedIndex = new Map(files.map(file => [file.id, file]));
+  for (const file of files) {
+    for (const caller of file.calledBy) {
+      const sourceFile = normalizedIndex.get(caller);
+      if (!sourceFile) throw new Error('上游引用了未知文件：' + caller);
+      if (!sourceFile.calls.some(call => call.targetId === file.id)) {
+        sourceFile.calls.push({targetId: file.id, symbols: [], evidence: []});
+      }
+    }
+    if (file.calls.some(call => !ids.has(call.targetId))) throw new Error('依赖引用了未知文件：' + file.id);
+  }
+  const flowIds = new Set();
+  const flows = list(data.flows).map(flow => {
+    if (!flow || typeof flow.id !== 'string' || !flow.id || flowIds.has(flow.id) || !Array.isArray(flow.steps)) {
+      throw new Error('每条功能流都需要唯一的 id 和 steps 数组。');
+    }
+    flowIds.add(flow.id);
+    const steps = flow.steps.map((step, position) => {
+      if (!step || !ids.has(step.fileId)) throw new Error('功能流引用了未知文件：' + flow.id);
+      return {...step, stepNum: position + 1};
+    });
+    return {...flow, steps};
+  });
+  const categories = list(data.categories).filter(item => item && typeof item.id === 'string' && item.id !== 'isolated');
+  const scopes = list(data.scopes).filter(item => item && typeof item.id === 'string');
+  return {meta: data.meta ?? {}, files, flows, categories, scopes};
+}
+
+function replaceData(next) {
+  project = next;
+  index = new Map(project.files.map(file => [file.id, file]));
+  incoming = new Map(project.files.map(file => [file.id, []]));
+  scopeSets = new Map(project.scopes.map(scope => [scope.id, new Set(
+    project.files.filter(file => file.sources.some(source => source.scope === scope.id)).map(file => file.id)
+  )]));
+  for (const file of project.files) {
+    for (const call of file.calls) incoming.get(call.targetId).push({sourceId: file.id, call});
+  }
+  if (!scopeSets.has(state.scope)) state.scope = '';
+  if (!index.has(state.file) || !inScope(state.file)) state.file = '';
+  byId('brand').textContent = project.meta.projectName ?? catalog.meta.projectName;
+  byId('intro').textContent = project.meta.description ?? project.meta.entryHtml ?? '';
+  render();
+}
+
+function inScope(id) {
+  return !state.scope || scopeSets.get(state.scope)?.has(id);
+}
+
+function relationInScope(sourceId, call) {
+  return inScope(sourceId) && inScope(call.targetId) &&
+    (!state.scope || !call.evidence.length || call.evidence.some(item => item.scope === state.scope));
+}
+
+function sourcesFor(file) {
+  return file.sources.filter(source => !state.scope || source.scope === state.scope);
+}
+
+function definitionsFor(file) {
+  return file.defines.filter(item => !state.scope || !Array.isArray(item.scopes) || item.scopes.includes(state.scope));
+}
+
+function isIsolated(file) {
+  return Boolean(file.isIsolated || file.category === 'isolated' || sourcesFor(file).some(source => source.isolated));
+}
+
+function categoryLabel(id) {
+  return project.categories.find(item => item.id === id)?.label ?? (id === 'isolated' ? '疑似孤立' : id);
+}
+
+function scopeLabel(id) {
+  return project.scopes.find(item => item.id === id)?.label ?? id;
+}
+
+function activeFlows() {
+  return project.flows.filter(flow => !state.scope ||
+    (flow.scope ? flow.scope === state.scope : flow.steps.every(step => inScope(step.fileId))));
+}
+
+function dateLabel(value) {
+  const date = new Date(value);
+  if (!value || !Number.isFinite(date.getTime())) return '';
+  return new Intl.DateTimeFormat('zh-CN', {
+    year: 'numeric', month: '2-digit', day: '2-digit', hour: '2-digit', minute: '2-digit',
+    hourCycle: 'h23', timeZone: 'Asia/Singapore'
+  }).format(date) + ' UTC+8';
+}
+
+function render() {
+  const files = project.files.filter(file => inScope(file.id));
+  const flows = activeFlows();
+  if (!flows.some(flow => flow.id === state.flow)) {
+    state.flow = flows[0]?.id ?? '';
+    state.step = 0;
+  }
+  renderHeader(files, flows);
+  byId('map-view').hidden = state.view !== 'map';
+  byId('flow-view').hidden = state.view !== 'flow';
+  for (const button of document.querySelectorAll('[data-view]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.view === state.view));
+  }
+  if (state.view === 'map') renderMap(files, flows);
+  else renderFlow(flows);
+}
+
+function renderHeader(files, flows) {
+  const edgeCount = files.reduce((count, file) => count + new Set(file.calls.filter(call =>
+    relationInScope(file.id, call)).map(call => call.targetId)).size, 0);
+  byId('stats').innerHTML = [
+    [files.length, '唯一脚本'],
+    [edgeCount, '依赖关系'],
+    [files.filter(isIsolated).length, '疑似孤立'],
+    [flows.length, '功能链路']
+  ].map(([count, label]) => `<div class="metric"><strong>${count}</strong><span>${label}</span></div>`).join('');
+  const scopes = [{id: '', label: '全部页面'}, ...project.scopes];
+  byId('scopes').hidden = !project.scopes.length;
+  byId('scopes').innerHTML = scopes.map(scope => `
+    <button type="button" data-scope="${escape(scope.id)}" aria-pressed="${scope.id === state.scope}">
+      ${escape(scope.label)} <span class="count">${scopeSets.get(scope.id)?.size ?? project.files.length}</span>
+    </button>`).join('');
+  const current = project.scopes.find(scope => scope.id === state.scope);
+  const latest = project.scopes.map(scope => scope.updatedAt).filter(value =>
+    typeof value === 'string' && Number.isFinite(Date.parse(value))).sort((a,b) => Date.parse(b) - Date.parse(a))[0];
+  const date = dateLabel(current?.updatedAt ?? latest ?? project.meta.updatedAt);
+  const scopeText = current ? [current.id] : [];
+  if (date) scopeText.push((current ? '扫描 ' : '最新扫描 ') + date);
+  const isolationText = project.meta.reportKind === 'site'
+    ? '疑似孤立按所在页面的扫描关系判断'
+    : '全局疑似孤立表示至少一份页面报告标记';
+  const evidenceText = state.view === 'flow' && project.meta.flowSource
+    ? '流程依据 ' + project.meta.flowSource + '，按业务阶段归纳'
+    : '扫描关系为静态符号匹配，' + isolationText;
+  if (files.length || flows.length) scopeText.push(evidenceText);
+  if (!state.scope && project.meta.reportKind === 'site') {
+    scopeText.push(files.filter(file => file.sources.length > 1).length + ' 个跨页共享脚本');
+    const unreferenced = list(project.meta.unreferencedFiles);
+    if (unreferenced.length) scopeText.push('另有 ' + unreferenced.length + ' 个脚本未被扫描页面直接加载');
+  }
+  byId('scope-note').hidden = !scopeText.length;
+  byId('scope-note').innerHTML = scopeText.map(text => `<span>${escape(text)}</span>`).join('');
+}
+
+function connections(fileId) {
+  return {
+    up: (incoming.get(fileId) ?? []).filter(({sourceId, call}) =>
+      relationInScope(sourceId, call)),
+    down: (index.get(fileId)?.calls ?? []).filter(call => relationInScope(fileId, call))
+  };
+}
+
+function renderMap(files, flows) {
+  const categories = [...new Set(files.map(file => file.category))].sort((a,b) =>
+    collator.compare(categoryLabel(a), categoryLabel(b)));
+  if (!categories.includes(state.category)) state.category = '';
+  const category = byId('category');
+  category.innerHTML = '<option value="">全部分类</option>' + categories.map(id =>
+    `<option value="${escape(id)}">${escape(categoryLabel(id))}</option>`).join('');
+  category.value = state.category;
+  const query = state.query.trim().toLowerCase();
+  const selected = index.get(state.file);
+  const {up, down} = connections(state.file);
+  const upstream = new Set(up.map(item => item.sourceId));
+  const downstream = new Set(down.map(item => item.targetId));
+  const shown = files.filter(file => {
+    if (state.category && file.category !== state.category) return false;
+    if (state.isolated && !isIsolated(file)) return false;
+    return !query || [file.path, file.summary, categoryLabel(file.category), ...definitionsFor(file).map(item => item.name)]
+      .some(text => String(text ?? '').toLowerCase().includes(query));
+  });
+  const loadOrder = list(project.scopes.find(scope => scope.id === state.scope)?.loadOrder);
+  const position = new Map(loadOrder.map((path, offset) => [path, offset]));
+  if (position.size) shown.sort((a,b) => (position.get(a.id) ?? Infinity) - (position.get(b.id) ?? Infinity) || collator.compare(a.path,b.path));
+  byId('result-count').textContent = `显示 ${shown.length} / ${files.length}`;
+  byId('clear-selection').hidden = !selected;
+  byId('cards').innerHTML = shown.length ? shown.map(file => {
+    const isSelected = file.id === state.file;
+    const isUp = upstream.has(file.id);
+    const isDown = downstream.has(file.id);
+    const styles = ['card', isSelected && 'selected', isUp && 'up', isDown && 'down',
+      selected && !isSelected && !isUp && !isDown && 'dimmed'].filter(Boolean).join(' ');
+    const source = sourcesFor(file);
+    const lines = source.length ? [...new Set(source.map(item => item.lines).filter(Number.isFinite))].join(' / ') : file.lines;
+    const symbols = definitionsFor(file);
+    return `<button type="button" class="${styles}" data-file="${escape(file.id)}" aria-pressed="${isSelected}">
+      <span class="filename">${escape(file.path)}</span>
+      <span class="tags">
+        <span class="chip">${escape(categoryLabel(file.category))}</span>
+        ${lines !== undefined && lines !== '' ? `<span class="chip">${escape(lines)} 行</span>` : ''}
+        ${isIsolated(file) ? '<span class="chip isolated">疑似孤立</span>' : ''}
+        ${isUp ? '<span class="chip up">上游调用</span>' : ''}
+        ${isDown ? '<span class="chip down">下游依赖</span>' : ''}
+      </span>
+      ${file.summary ? `<span class="summary">${escape(file.summary)}</span>` : ''}
+      ${symbols.length ? `<span class="tags">${symbols.slice(0,2).map(item => `<code class="chip">${escape(item.name)}</code>`).join('')}
+        ${symbols.length > 2 ? `<span class="count">+${symbols.length - 2}</span>` : ''}</span>` : ''}
+    </button>`;
+  }).join('') : '<p class="empty panel">没有符合筛选条件的文件。</p>';
+  renderInspector(selected, up, down, flows);
+}
+
+function renderInspector(file, up, down, flows) {
+  const heading = '<div class="panel-head"><h2>文件检查器</h2></div>';
+  if (!file) {
+    byId('inspector').innerHTML = heading + '<div class="section"><p>选择一张文件卡片，查看扫描符号、直接依赖和所属功能链路。</p></div>';
+    return;
+  }
+  const symbols = definitionsFor(file);
+  const relatedFlows = flows.filter(flow => flow.steps.some(step => step.fileId === file.id));
+  const sources = sourcesFor(file);
+  const relationButton = (id, call) => {
+    const evidence = call.evidence.filter(item => !state.scope || item.scope === state.scope);
+    const names = [...new Set([...call.symbols, ...evidence.flatMap(item => item.symbols)])];
+    return `<button type="button" class="link-item" data-locate="${escape(id)}">
+      <code>${escape(index.get(id)?.path ?? id)}</code>
+      ${names.length ? `<small>${escape(names.join('、'))}</small>` : ''}
+      ${!state.scope && evidence.length ? `<small>${escape(evidence.map(item => scopeLabel(item.scope)).join(' · '))}</small>` : ''}
+    </button>`;
+  };
+  byId('inspector').innerHTML = heading + `
+    <div class="section">
+      <code class="filename">${escape(file.path)}</code>
+      ${file.summary ? `<p>${escape(file.summary)}</p>` : ''}
+      ${sources.length ? `<ul class="symbols" style="margin-top:8px">${sources.map(source => {
+        const order = list(project.scopes.find(item => item.id === source.scope)?.loadOrder).indexOf(file.id);
+        const details = [Number.isFinite(source.lines) && source.lines + ' 行',
+          order >= 0 && '加载第 ' + (order + 1) + ' 位', source.isolated && '疑似孤立'].filter(Boolean);
+        return `<li><span>${escape(scopeLabel(source.scope))}</span><small>${escape(details.join(' · '))}</small></li>`;
+      }).join('')}</ul>` : ''}
+    </div>
+    <div class="section rels up"><h3>上游调用方 · ${up.length}</h3>
+      ${up.length ? up.map(({sourceId,call}) => relationButton(sourceId,call)).join('') : '<p>当前范围未扫描到调用方。</p>'}
+    </div>
+    <div class="section rels down"><h3>下游依赖 · ${down.length}</h3>
+      ${down.length ? down.map(call => relationButton(call.targetId,call)).join('') : '<p>当前范围未扫描到依赖。</p>'}
+    </div>
+    <div class="section"><h3>导出 / 定义符号 · ${symbols.length}</h3>
+      ${symbols.length ? `<ul class="symbols">${symbols.map(item => `<li><code>${escape(item.name)}</code><small>${escape(item.kind)}</small>${item.desc ? `<p>${escape(item.desc)}</p>` : ''}</li>`).join('')}</ul>`
+        : '<p>扫描未列出符号定义。文件仍可能通过命名空间或闭包提供接口。</p>'}
+    </div>
+    <div class="section"><h3>所属功能链路 · ${relatedFlows.length}</h3>
+      ${relatedFlows.length ? relatedFlows.map(flow => `<button type="button" class="link-item" data-flow="${escape(flow.id)}" data-from-file="${escape(file.id)}">${escape(flow.title)}</button>`).join('')
+        : '<p>当前看板没有收录该文件的业务链路。</p>'}
+    </div>`;
+}
+
+function renderFlow(flows) {
+  const scopeGroups = new Map();
+  for (const flow of flows) {
+    const key = flow.scope ?? '';
+    if (!scopeGroups.has(key)) scopeGroups.set(key, []);
+    scopeGroups.get(key).push(flow);
+  }
+  byId('flow-nav').innerHTML = scopeGroups.size ? [...scopeGroups].map(([scope, group]) => `
+    ${scope && !state.scope ? `<h3 class="flow-group">${escape(scopeLabel(scope))}</h3>` : ''}
+    ${group.map(flow => `<button type="button" class="flow-item" data-flow="${escape(flow.id)}" aria-pressed="${flow.id === state.flow}">${escape(flow.title ?? flow.id)}</button>`).join('')}
+  `).join('') : '<p class="empty">当前范围没有功能链路。</p>';
+
+  const flow = flows.find(item => item.id === state.flow);
+  if (!flow) {
+    byId('flow-panel').innerHTML = '<p class="empty">导入含 flows 的 PROJECT_DATA 可补充功能链路。</p>';
+    return;
+  }
+  const activeStep = flow.steps[state.step] ?? flow.steps[0];
+  byId('flow-panel').innerHTML = `
+    <div class="flow-head">
+      <h2>${escape(flow.title ?? flow.id)}</h2>
+      ${flow.summary ? `<p>${escape(flow.summary)}</p>` : ''}
+      <dl><dt>触发源</dt><dd>${escape(flow.trigger || '未填写')}</dd><dt>最终结果</dt><dd>${escape(flow.outcome || '未填写')}</dd></dl>
+    </div>
+    ${activeStep ? `
+      <div class="section">
+        <h3>JS 流转图</h3>
+        <div class="diagram" aria-label="执行步骤">
+          ${flow.steps.map((step, offset) => `
+            ${offset ? `<span class="arrow" aria-hidden="true" title="${escape(flow.steps[offset-1].edgeLabel)}">→</span>` : ''}
+            <button type="button" class="step-node" data-step="${offset}" aria-pressed="${step === activeStep}">
+              <small>第 ${step.stepNum} 步</small>
+              <code>${escape(step.actionFn)}</code>
+              <span class="filename">${escape(index.get(step.fileId)?.path)}</span>
+            </button>
+          `).join('')}
+        </div>
+        <div class="step-detail">
+          <p><strong>第 ${activeStep.stepNum} 步</strong>　${escape(activeStep.detail)}</p>
+          <button type="button" class="button" data-locate="${escape(activeStep.fileId)}">定位到文件地图</button>
+        </div>
+      </div>
+      <div class="section">
+        <h3>分步执行明细</h3>
+        <div class="table-clip">
+          <table aria-label="功能链路执行明细">
+            <thead><tr><th scope="col">步骤</th><th scope="col">文件 / 入口符号</th><th scope="col">处理</th><th scope="col">界面或状态结果</th></tr></thead>
+            <tbody>${flow.steps.map((step, offset) => `<tr class="${step === activeStep ? 'current' : ''}">
+              <td><button type="button" class="text-button" data-step="${offset}" aria-label="查看第 ${step.stepNum} 步" aria-pressed="${step === activeStep}">${step.stepNum}</button></td>
+              <td><button type="button" class="text-button mono" data-locate="${escape(step.fileId)}">${escape(index.get(step.fileId)?.path)}</button><br><code>${escape(step.actionFn)}</code></td>
+              <td>${escape(step.detail)}</td><td>${escape(step.domOrStateChange)}</td>
+            </tr>`).join('')}</tbody>
+          </table>
+        </div>
+      </div>` : '<div class="section"><p>这条链路尚未定义执行步骤。</p></div>'}
+  `;
+}
+
+function locateFile(id) {
+  if (!index.has(id)) return;
+  if (!inScope(id)) state.scope = '';
+  state.view = 'map';
+  state.file = id;
+  state.query = '';
+  state.category = '';
+  state.isolated = false;
+  byId('search').value = '';
+  byId('isolated').checked = false;
+  render();
+  const card = [...byId('cards').children].find(item => item.dataset.file === id);
+  card?.scrollIntoView({block:'nearest'});
+  card?.focus({preventScroll:true});
+}
+
+function openFlow(id, fromFile) {
+  const flow = project.flows.find(item => item.id === id);
+  if (!flow) return;
+  if (!activeFlows().some(item => item.id === id)) state.scope = '';
+  state.view = 'flow';
+  state.flow = id;
+  state.step = Math.max(0, flow.steps.findIndex(step => step.fileId === fromFile));
+  render();
+  const node = [...byId('flow-nav').querySelectorAll('[data-flow]')].find(button => button.dataset.flow === id);
+  node?.focus({preventScroll:true});
+  if (fromFile) byId('flow-view').scrollIntoView({block:'nearest'});
+}
+
+document.addEventListener('click', event => {
+  const button = event.target.closest('button');
+  if (!button) return;
+  const {view, scope, file, flow, fromFile, step, locate} = button.dataset;
+  if (view) {
+    state.view = view;
+    render();
+  } else if (scope !== undefined) {
+    state.scope = scope;
+    if (!inScope(state.file)) state.file = '';
+    render();
+    [...byId('scopes').children].find(item => item.dataset.scope === scope)?.focus({preventScroll:true});
+  } else if (file) {
+    state.file = file;
+    renderMap(project.files.filter(entry => inScope(entry.id)), activeFlows());
+    [...byId('cards').children].find(item => item.dataset.file === file)?.focus({preventScroll:true});
+    if (matchMedia('(max-width: 690px)').matches && event.detail > 0) {
+      byId('inspector').scrollIntoView({block:'start'});
+    }
+  } else if (flow) {
+    openFlow(flow, fromFile);
+  } else if (step !== undefined) {
+    const scrollLeft = byId('flow-panel').querySelector('.diagram')?.scrollLeft ?? 0;
+    state.step = Number(step);
+    renderFlow(activeFlows());
+    const diagram = byId('flow-panel').querySelector('.diagram');
+    if (diagram) diagram.scrollLeft = scrollLeft;
+    const root = button.classList.contains('step-node') ? diagram : byId('flow-panel').querySelector('table');
+    root?.querySelector('[aria-pressed="true"]')?.focus({preventScroll:true});
+  } else if (locate) {
+    locateFile(locate);
+  }
+});
+
+function refreshMap() {
+  renderMap(project.files.filter(file => inScope(file.id)), activeFlows());
+}
+
+byId('search').addEventListener('input', event => {state.query = event.target.value; refreshMap();});
+byId('category').addEventListener('change', event => {state.category = event.target.value; refreshMap();});
+byId('isolated').addEventListener('change', event => {state.isolated = event.target.checked; refreshMap();});
+byId('clear-selection').addEventListener('click', () => {state.file = ''; refreshMap(); byId('search').focus();});
+
+const dialog = byId('json-dialog');
+const editor = byId('json-input');
+const applyButton = byId('apply-json');
+let previewRequest = 0;
+let manualReportApplied = false;
+
+async function loadDefaultReport() {
+  if (location.protocol === 'file:') {
+    throw new Error('直接打开 HTML 时，请手动选择 deps-graph.json，或通过 HTTP 打开看板。');
+  }
+  const response = await fetch(defaultReportPath, {cache: 'no-cache'});
+  if (!response.ok) throw new Error('读取 deps-graph.json 失败（HTTP ' + response.status + '）。');
+  return response.json();
+}
+
+function setLoadStatus(message = '') {
+  const status = byId('load-status');
+  status.textContent = message;
+  status.hidden = !message;
+}
+
+function jsonError(message = '', success = false) {
+  const feedback = byId('json-error');
+  feedback.classList.toggle('success', success);
+  feedback.textContent = message;
+  feedback.hidden = !message;
+}
+function showToast(message) {
+  clearTimeout(toastTimer);
+  const toast = byId('toast');
+  toast.textContent = message;
+  toast.hidden = false;
+  toastTimer = setTimeout(() => {toast.hidden = true;}, 2700);
+}
+
+function cancelPreviewRead() {
+  previewRequest++;
+  applyButton.disabled = false;
+}
+
+async function previewReport(read, message) {
+  const request = ++previewRequest;
+  applyButton.disabled = true;
+  jsonError('正在读取 JSON…', true);
+  try {
+    const data = await read();
+    if (request !== previewRequest) return;
+    editor.value = JSON.stringify(data, null, 2);
+    jsonError(message, true);
+  } catch (error) {
+    if (request === previewRequest) jsonError('读取失败：' + error.message);
+  } finally {
+    if (request === previewRequest) applyButton.disabled = false;
+  }
+}
+
+byId('open-json').addEventListener('click', () => {
+  cancelPreviewRead();
+  editor.value = JSON.stringify(project, null, 2);
+  jsonError();
+  dialog.showModal();
+  editor.focus();
+});
+byId('close-json').addEventListener('click', () => dialog.close());
+dialog.addEventListener('close', cancelPreviewRead);
+const jsonFile = byId('json-file');
+byId('choose-json').addEventListener('click', () => jsonFile.click());
+jsonFile.addEventListener('change', () => {
+  const files = [...jsonFile.files];
+  jsonFile.value = '';
+  if (!files.length) return;
+  previewReport(async () => {
+    const reports = await Promise.all(files.map(async file => {
+      try {
+        return JSON.parse((await file.text()).replace(/^\uFEFF/, ''));
+      } catch (error) {
+        throw new Error(file.name + ' · ' + error.message);
+      }
+    }));
+    return reports.length === 1 ? reports[0] : reports;
+  }, '已读取 ' + files.length + ' 个 JSON 文件。');
+});
+byId('restore-json').addEventListener('click', () => {
+  previewReport(loadDefaultReport, '已读取默认报告。');
+});
+editor.addEventListener('input', () => {
+  cancelPreviewRead();
+  jsonError();
+});
+byId('format-json').addEventListener('click', () => {
+  try {
+    editor.value = JSON.stringify(JSON.parse(editor.value), null, 2);
+    jsonError();
+  } catch (error) {
+    jsonError('JSON 格式错误：' + error.message);
+  }
+});
+byId('copy-json').addEventListener('click', async () => {
+  try {
+    if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(editor.value);
+    else {
+      editor.select();
+      if (!document.execCommand('copy')) throw new Error();
+    }
+    jsonError('已复制 JSON。', true);
+  } catch {
+    editor.select();
+    jsonError('已选中文字，请手动复制。');
+  }
+});
+applyButton.addEventListener('click', () => {
+  try {
+    const next = normalize(JSON.parse(editor.value));
+    state.step = 0;
+    replaceData(next);
+    manualReportApplied = true;
+    setLoadStatus();
+    dialog.close();
+    showToast('已应用 JSON，看板已刷新。');
+  } catch (error) {
+    jsonError('应用失败：' + error.message);
+  }
+});
+
+async function startDashboard() {
+  replaceData(normalize({meta: catalog.meta, files: []}));
+  setLoadStatus('正在加载 deps-graph.json…');
+  try {
+    const report = await loadDefaultReport();
+    if (manualReportApplied) return;
+    const data = normalize(report);
+    state.file = 'sales-increment.js';
+    replaceData(data);
+    setLoadStatus();
+  } catch (error) {
+    if (!manualReportApplied) setLoadStatus('默认报告未加载。' + error.message + ' 可从右上角导入 JSON。');
+  }
+}
+
+startDashboard();
+</script>
+</body>
+</html>

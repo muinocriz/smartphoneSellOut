@@ -4,6 +4,7 @@
 
 | 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
 | --- | --- | --- |
+| 前端架构看板与扫描报告导入 | docs/arch-map.html、docs/deps-graph.json | `startDashboard` → `loadDefaultReport` 读取默认快照；`normalizeScanReports` 按页面合并报告；`normalize` 也接受单份 `PROJECT_DATA` |
 | 共用 CSV 语法 | csv-utils.js、studio-assets.mjs | `decodeCSV`、`parseCSV`、`stringifyCSV`；各入口选择原有的引号、空白记录和输出格式；构建发布到根目录和 `/studio/` |
 | 共用 ISO 自然周 | iso-sales-week.js | `isoWeek1Monday`、`isoWeekMonday`；销量数据处理、微博销量解析、Worker 和榜单研究复用，各入口继续校验各自的日期格式和年份范围 |
 | 共用销量长表结构与校验 | sales-long-data.js | `COLUMNS`、`isRecordType`、`isDecimal`、`numberText`、`recordKey`、`sameModelMetadata`、`addUniqueRecord`；表头策略与品牌名归一化由读取入口决定 |

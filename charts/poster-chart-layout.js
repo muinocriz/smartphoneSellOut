@@ -65,7 +65,7 @@
   }
   function posterYTicks(ctx,ticks,y,x0,x1,p,format=posterAxisLabel){
    for(const v of posterSpacedTicks(ticks,y,ctx,format)){
-    const yy=y(v);ctx.save();ctx.strokeStyle=p.hair;ctx.lineWidth=posterDp(POSTER_DESIGN.chart.grid);ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke();ctx.restore();
+    const yy=y(v);ctx.save();ctx.strokeStyle=p.isDark?(v===0?p.axisLine:p.gridLine):p.hair;ctx.lineWidth=posterDp(POSTER_DESIGN.chart.grid);ctx.beginPath();ctx.moveTo(x0,yy);ctx.lineTo(x1,yy);ctx.stroke();ctx.restore();
     posterYAxisTick(ctx,format(v),x0,yy,p);
    }
   }

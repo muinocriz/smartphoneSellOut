@@ -1,37 +1,35 @@
-/* Shared poster themes for market-share.html (SVG) and sales-estimator.html (Canvas).
- * Canonical theme values originate from the retired Market Share page; independent brand identification
- * colors remain in the chart data and do not become theme accents.
+/* Shared poster themes for the Popular Models and Ranking Research module.
+ * Brand identification colors remain in the chart data.
  * Update palette values HERE, not in individual HTML files.
  */
 (function (root) {
   'use strict';
 
   const RAW_PALETTES = {
-        lilac_cloud: {
-          id: 'lilac_cloud',
-          name: '柔雾丁香',
-          isDark: false,
-          swatches: ['#f5f2fb', '#7155a4', '#b86b81'],
-          bgTop: '#f5f2fb',
-          bgBottom: '#eae5f4',
-          cardBg: '#fefcff',
-          cardBorder: '#ddd5ea',
-          textPrimary: '#2e2540',
-          textSecondary: '#625576',
-          textMuted: '#80728f',
-          upColor: '#7155a4',
-          upBg: 'rgba(113, 85, 164, 0.12)',
-          upRowHighlight: 'rgba(113, 85, 164, 0.11)',
-          downColor: '#b05267',
-          downBg: 'rgba(176, 82, 103, 0.12)',
-          downRowHighlight: 'rgba(176, 82, 103, 0.11)',
-          flatColor: '#82758f',
-          flatBg: 'rgba(130, 117, 143, 0.12)',
-          gridLine: '#e8e1f2',
-          axisLine: '#8c7d9f',
-          badgeBg: 'rgba(113, 85, 164, 0.09)',
-          badgeBorder: 'rgba(113, 85, 164, 0.25)',
-          badgeText: '#61428f'
+        midnight_ice: {
+          id: 'midnight_ice',
+          name: '墨蓝冰川',
+          isDark: true,
+          bgTop: '#16253C',
+          bgBottom: '#0B1321',
+          cardBg: '#142034',
+          cardBorder: '#3B4E68',
+          textPrimary: '#F1F6FF',
+          textSecondary: '#BECDE1',
+          textMuted: '#9FB2CC',
+          upColor: '#79CCFA',
+          upBg: 'rgba(121, 204, 250, 0.14)',
+          upRowHighlight: 'rgba(121, 204, 250, 0.11)',
+          downColor: '#E6AB7D',
+          downBg: 'rgba(230, 171, 125, 0.14)',
+          downRowHighlight: 'rgba(230, 171, 125, 0.11)',
+          flatColor: '#A1B3CD',
+          flatBg: 'rgba(161, 179, 205, 0.12)',
+          gridLine: '#2D4058',
+          axisLine: '#7189A7',
+          badgeBg: 'rgba(121, 204, 250, 0.09)',
+          badgeBorder: 'rgba(121, 204, 250, 0.27)',
+          badgeText: '#79CCFA'
         },
         editorial_paper: {
           id: 'editorial_paper',
@@ -111,57 +109,55 @@
           badgeBorder: 'rgba(54, 107, 154, 0.24)',
           badgeText: '#274e77'
         },
-        coral_sunset: {
-          id: 'coral_sunset',
-          name: '日落珊瑚',
-          isDark: false,
-          swatches: ['#fff2e8', '#c35644', '#277b79'],
-          bgTop: '#fff2e8',
-          bgBottom: '#fae7db',
-          cardBg: '#fffbf7',
-          cardBorder: '#eccbbf',
-          textPrimary: '#402c2b',
-          textSecondary: '#76534e',
-          textMuted: '#916e65',
-          upColor: '#c35644',
-          upBg: 'rgba(195, 86, 68, 0.12)',
-          upRowHighlight: 'rgba(195, 86, 68, 0.10)',
-          downColor: '#277b79',
-          downBg: 'rgba(39, 123, 121, 0.12)',
-          downRowHighlight: 'rgba(39, 123, 121, 0.10)',
-          flatColor: '#947a75',
-          flatBg: 'rgba(148, 122, 117, 0.12)',
-          gridLine: '#f0d8cb',
-          axisLine: '#ab8679',
-          badgeBg: 'rgba(195, 86, 68, 0.09)',
-          badgeBorder: 'rgba(195, 86, 68, 0.25)',
-          badgeText: '#9e3c32'
+        graphite_apricot: {
+          id: 'graphite_apricot',
+          name: '石墨暖杏',
+          isDark: true,
+          bgTop: '#29221E',
+          bgBottom: '#141211',
+          cardBg: '#231F1D',
+          cardBorder: '#51453E',
+          textPrimary: '#FFF5EB',
+          textSecondary: '#DAC8BB',
+          textMuted: '#BBA89C',
+          upColor: '#FFD09E',
+          upBg: 'rgba(255, 208, 158, 0.14)',
+          upRowHighlight: 'rgba(255, 208, 158, 0.11)',
+          downColor: '#A3B9D1',
+          downBg: 'rgba(163, 185, 209, 0.14)',
+          downRowHighlight: 'rgba(163, 185, 209, 0.11)',
+          flatColor: '#C3B4A9',
+          flatBg: 'rgba(195, 180, 169, 0.12)',
+          gridLine: '#413731',
+          axisLine: '#927B6E',
+          badgeBg: 'rgba(255, 208, 158, 0.09)',
+          badgeBorder: 'rgba(255, 208, 158, 0.27)',
+          badgeText: '#FFD09E'
         },
-        morandi_sage: {
-          id: 'morandi_sage',
-          name: '莫兰迪绿野',
-          isDark: false,
-          swatches: ['#eef3ef', '#d97706', '#2d6a4f'],
-          bgTop: '#eef3ef',
-          bgBottom: '#e2eae4',
-          cardBg: '#f9fbf9',
-          cardBorder: '#cbd8ce',
-          textPrimary: '#1b2e23',
-          textSecondary: '#4a6354',
-          textMuted: '#748c7d',
-          upColor: '#d97706',
-          upBg: 'rgba(217, 119, 6, 0.13)',
-          upRowHighlight: 'rgba(217, 119, 6, 0.11)',
-          downColor: '#2d6a4f',
-          downBg: 'rgba(45, 106, 79, 0.13)',
-          downRowHighlight: 'rgba(45, 106, 79, 0.11)',
-          flatColor: '#748c7d',
-          flatBg: 'rgba(116, 140, 125, 0.12)',
-          gridLine: '#dce6de',
-          axisLine: '#748c7d',
-          badgeBg: 'rgba(217, 119, 6, 0.10)',
-          badgeBorder: 'rgba(217, 119, 6, 0.28)',
-          badgeText: '#92400e'
+        near_black: {
+          id: 'near_black',
+          name: '暗黑',
+          isDark: true,
+          bgTop: '#181818',
+          bgBottom: '#070707',
+          cardBg: '#111111',
+          cardBorder: '#373737',
+          textPrimary: '#F2F2F2',
+          textSecondary: '#C9C9C9',
+          textMuted: '#A7A7A7',
+          upColor: '#ECECEC',
+          upBg: 'rgba(236, 236, 236, 0.14)',
+          upRowHighlight: 'rgba(236, 236, 236, 0.11)',
+          downColor: '#929292',
+          downBg: 'rgba(146, 146, 146, 0.14)',
+          downRowHighlight: 'rgba(146, 146, 146, 0.11)',
+          flatColor: '#B5B5B5',
+          flatBg: 'rgba(181, 181, 181, 0.12)',
+          gridLine: '#2D2D2D',
+          axisLine: '#767676',
+          badgeBg: 'rgba(236, 236, 236, 0.09)',
+          badgeBorder: 'rgba(236, 236, 236, 0.27)',
+          badgeText: '#ECECEC'
         }
       };
 
@@ -186,8 +182,8 @@
     Object.entries(RAW_PALETTES).map(([id, base]) => [
       id, Object.freeze({
         ...base,
-        // All reports share a white foreground surface; themes color the exterior.
-        cardBg:'#ffffff',
+        // Light themes share a white foreground; dark themes use their own panel.
+        cardBg:base.isDark?base.cardBg:'#ffffff',
         swatches:Object.freeze([base.bgTop,base.upColor,base.downColor])
       })
     ])
@@ -195,11 +191,11 @@
   const estimatorPalettes = Object.freeze(Object.fromEntries(
     Object.entries(palettes).map(([id,p]) => {
       return [id,Object.freeze({
-        id:p.id, name:p.name,
+        id:p.id, name:p.name, isDark:p.isDark,
         bg:p.bgTop, bgTop:p.bgTop, bgBottom:p.bgBottom,
         panel:p.cardBg, panel2:p.upRowHighlight,
         ink:p.textPrimary, sub:p.textSecondary, muted:p.textMuted,
-        hair:p.cardBorder, gridLine:p.gridLine,
+        hair:p.cardBorder, gridLine:p.gridLine, axisLine:p.axisLine,
         // In a ranking, primary=leader and secondary=ordinary bar.
         // In market share, up/down retain their trend semantics.
         bar:p.downColor, bar2:p.upColor, accent:p.upColor,

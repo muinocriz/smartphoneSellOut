@@ -6,6 +6,11 @@
   const StudioPref = root.StudioPreferences;
 
   const visualKeys=['ratio','theme','safeEnabled','safeRight','safeBottom','safeGuides'];
+  const replacedThemes=new Map([
+   ['lilac_cloud','midnight_ice'],
+   ['coral_sunset','graphite_apricot'],
+   ['morandi_sage','near_black']
+  ]);
 
   function getVisualPreferences(){return {state:Object.fromEntries(visualKeys.map(k=>[k,namespace.studioContext.socialState[k]])),controls:StudioPref.values(['posterExportWidth']),watermark:{...namespace.studioContext.watermarkState},typography:PosterTypography.clean(namespace.studioContext.posterTypographyConfig)};}
 
@@ -13,7 +18,8 @@
    namespace.studioContext.posterTypographyConfig=PosterTypography.clean(p?.typography);
    const state=p?.state||{};
    if(['3:4','9:16'].includes(state.ratio))namespace.studioContext.socialState.ratio=state.ratio;
-   if(Object.prototype.hasOwnProperty.call(namespace.studioContext.socialPalettes,state.theme))namespace.studioContext.socialState.theme=state.theme;
+   const theme=replacedThemes.get(state.theme)??state.theme;
+   if(Object.prototype.hasOwnProperty.call(namespace.studioContext.socialPalettes,theme))namespace.studioContext.socialState.theme=theme;
    for(const k of ['safeEnabled','safeGuides'])if(typeof state[k]==='boolean')namespace.studioContext.socialState[k]=state[k];
    for(const [k,id] of [['safeRight','safeRight'],['safeBottom','safeBottom']])if(Number.isFinite(state[k]))namespace.studioContext.socialState[k]=Math.max(0,Math.min(Number($(id).max),state[k]));
    for(const [id,key] of [['posterRatio','ratio'],['safeEnable','safeEnabled'],['safeGuides','safeGuides'],['safeRight','safeRight'],['safeBottom','safeBottom']])StudioPref.setControl($(id),namespace.studioContext.socialState[key]);

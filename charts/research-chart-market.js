@@ -260,6 +260,7 @@
     };
     const base=segments('base'),compare=segments('compare'),pathL=lx+barW,pathR=rx,
           c1=pathL+(pathR-pathL)*.43,c2=pathL+(pathR-pathL)*.57;
+    const riseColor=p.isDark?p.primary:'#c93630',fallColor=p.isDark?p.secondary:'#265a87';
     base.forEach((a,i)=>{
      const b=compare[i];if(a.h<=0&&b.h<=0)return;
      ctx.save();ctx.globalAlpha=.18;ctx.fillStyle=a.color;
@@ -281,7 +282,7 @@
       const bg=rise?'rgba(239,68,68,0.13)':'rgba(34,197,94,0.13)';
       researchPosterLayout.rounded(ctx,dx-2,cy-textSize*.82,Math.max(36,x+w-dx-7),textSize*1.55,Math.max(2,4*f),bg);
      }
-     drawText('chartValue',delta,dx+Math.max(3,5*f),cy+textSize*.35,textSize,d>0?'#c93630':d<0?'#265a87':p.sub,'800','left',Math.max(24,x+w-dx-13));
+     drawText('chartValue',delta,dx+Math.max(3,5*f),cy+textSize*.35,textSize,d>0?riseColor:d<0?fallColor:p.sub,'800','left',Math.max(24,x+w-dx-13));
     });
    }
    drawOne(panels[0],top);

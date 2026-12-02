@@ -115,7 +115,7 @@ function drawPosterWithTypography(type,canvas,o,showGuides,pixelRatio,publicatio
  if(!layoutOK){salesPosterLayout.posterFitText(ctx,'布局空间不足，请调整留白或附注',L.left,Math.min(L.safeBottom-20,360),32,p.warn,'800','left',L.width);}
  if(layoutOK&&!(publication?publication.ready:canDownloadSocial(o,type))){
   ctx.save();ctx.translate(L.left+L.width/2,L.bodyTop+L.bodyHeight/2);ctx.rotate(-.18);
-  salesPosterLayout.rounded(ctx,-L.width*.46,-58,L.width*.92,120,researchTemplate?15:0,'#dfe7ef');ctx.globalAlpha=.96;
+  salesPosterLayout.rounded(ctx,-L.width*.46,-58,L.width*.92,120,researchTemplate?15:0,p.isDark?p.bgBottom:'#dfe7ef');ctx.globalAlpha=.96;
   salesPosterLayout.posterFitText(ctx,researchTemplate?'当前专题无可发布数据':o.canPublish?'名称待补全 · 暂勿发布':o.fit.k?'标定冲突 · 请核对':'待标定 · 不可发布',0,19,59,p.warn,'900','center',L.width*.85);
   ctx.restore();
  }

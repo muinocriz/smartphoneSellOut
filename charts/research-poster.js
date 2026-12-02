@@ -83,20 +83,21 @@
    const c1=L+(R-L)*.45,c2=L+(R-L)*.55;
    base.forEach((s,i)=>{const t=comp[i];ctx.save();ctx.fillStyle=s.color;ctx.globalAlpha=.20;ctx.beginPath();ctx.moveTo(L,s.top);ctx.bezierCurveTo(c1,s.top,c2,t.top,R,t.top);ctx.lineTo(R,t.bottom);ctx.bezierCurveTo(c2,t.bottom,c1,s.bottom,L,s.bottom);ctx.closePath();ctx.fill();ctx.restore();for(const [seg,x] of [[s,lx],[t,rx]])if(seg.h>0)salesPosterLayout.rounded(ctx,x,seg.top,bw,Math.max(0,seg.h-Math.min(1,seg.h*.08)),salesPosterLayout.posterDp(2),seg.color);});
    const ink=color=>{const m=/^#([0-9a-f]{6})$/i.exec(color||'');if(!m)return '#17263c';const rgb=m[1].match(/../g).map(v=>parseInt(v,16)/255).map(v=>v<=.04045?v/12.92:Math.pow((v+.055)/1.055,2.4));return .2126*rgb[0]+.7152*rgb[1]+.0722*rgb[2]>.179?'#000000':'#ffffff';};
+   const riseColor=p.isDark?p.primary:'#b72f2a',fallColor=p.isDark?p.secondary:'#265a87';
    function lead(x1,y1,x2,y2){ctx.save();ctx.strokeStyle=p.sub;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();ctx.restore();}
    base.forEach((s,i)=>{
     const t=comp[i],d=t.v-s.v;
     if(Math.abs(ay[i]-s.mid)>2)lead(lx-S.xs/2,ay[i],lx,s.mid);
     if(Math.abs(by[i]-t.mid)>2)lead(rx+bw,t.mid,rx+bw+S.xs/2,by[i]);
     salesPosterLayout.posterRoleFit(ctx,'stackLabel',s.name,lx-S.xs,ay[i]+label*.32,label,p.ink,'550','right',nw);
-    salesPosterLayout.posterRoleFit(ctx,'chartValue',change(s.v,t.v),right,by[i]+sz*.32,sz,d>=.05?'#b72f2a':d<=-.05?'#265a87':p.sub,'600','right',dw);
+    salesPosterLayout.posterRoleFit(ctx,'chartValue',change(s.v,t.v),right,by[i]+sz*.32,sz,d>=.05?riseColor:d<=-.05?fallColor:p.sub,'600','right',dw);
     for(const [seg,x,y,side] of [[s,lx,ay[i],1],[t,rx,by[i],-1]]){
      const val=fmt(seg.v),fits=seg.h>=pitch&&Math.abs(y-seg.mid)<=Math.max(0,(seg.h-pitch)/2);
      if(fits&&salesPosterChartLayout.posterStackValueFits(ctx,val,bw,seg.h)){salesPosterChartLayout.posterStackValueText(ctx,val,x+bw/2,y,ink(seg.color));continue;}
      // Prefer an outside callout in the ribbon, falling back to an opaque label in its column.
      const w=salesPosterChartLayout.posterStackValueMetrics(ctx,val).width+S.xs,external=R-L>=2*(w+S.xs),cx=external?(side===1?L+S.xs+w/2:R-S.xs-w/2):x+bw/2;
      lead(side===1?x+bw:x,seg.mid,external?cx-side*w/2:cx+side*w/2,y);
-     salesPosterLayout.rounded(ctx,cx-w/2,y-pitch/2,w,pitch,salesPosterLayout.posterDp(2),'#ffffff');
+     salesPosterLayout.rounded(ctx,cx-w/2,y-pitch/2,w,pitch,salesPosterLayout.posterDp(2),p.panel||'#ffffff');
      salesPosterChartLayout.posterStackValueText(ctx,val,cx,y,p.ink);
      salesPosterLayout.auditIssue(ctx,'部分较小色块使用引导标注，已保留原始占比与数值');
     }

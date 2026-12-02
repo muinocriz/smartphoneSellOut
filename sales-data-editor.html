@@ -1235,13 +1235,15 @@ function buildSyncPlan(incomingTable){
 }
 function renderSyncPlan(plan){
  const weibo=!!plan.weibo;
- const from=weibo?'微博':plan.isLong?'GitHub':'数据表';
+ const local=plan.source==='local';
+ const longSource=local?'本地扩展销量表':'GitHub 扩展销量表';
+ const from=weibo?'微博':plan.isLong?(local?'本地':'GitHub'):'数据表';
  const difference=plan.isLong?'数值或运算符冲突':'数值冲突';
- $('syncTitle').textContent=weibo?'微博文本导入预览':plan.isLong?'GitHub 扩展销量表导入':'数据表增量同步';
+ $('syncTitle').textContent=weibo?'微博文本导入预览':plan.isLong?longSource+'导入':'数据表增量同步';
  $('weiboDiagnostics').hidden=!weibo;$('weiboBack').hidden=!weibo;
- $('syncSourceColumn').textContent=weibo?'微博销量':plan.isLong?'GitHub 扩展销量表':'来源数据表';
+ $('syncSourceColumn').textContent=weibo?'微博销量':plan.isLong?longSource:'来源数据表';
  $('syncHint').textContent=weibo?'默认勾选新增记录；数值或运算符冲突需逐条确认覆盖。已有机型资料保持不变。未识别或同批冲突的行不会添加。应用后仅更新草稿，需另行保存到数据库。':plan.isLong
-  ?'新增记录直接加入草稿；同一机型、周次和销量类型的差异可逐条勾选覆盖。GitHub 缺少的记录继续保留。应用同步后，确认「保存到数据库」才会更新正式数据。'
+  ?'新增记录直接加入草稿；同一机型、周次和销量类型的差异可逐条勾选覆盖。来源中缺少的记录继续保留。应用同步后，确认「保存到数据库」才会更新正式数据。'
   :'默认追加缺失的精确累计记录；精确数值冲突可逐条勾选使用数据表值。特殊记录及元数据差异仅列出供人工处理。已有周增量及数据表空白对应的扩展销量表记录全部保留。确认前不修改扩展销量表。';
  $('syncSource').textContent='来源：'+plan.sourceName;const rows=$('syncRows');rows.replaceChildren();
  const counts=()=>{
@@ -1374,9 +1376,13 @@ async function readGitHubSales(){
  if(!response.ok)throw Error('GitHub sales-long.csv 读取失败（HTTP '+response.status+'）。');
  return readLocal(response);
 }
-async function previewSync(read,sourceName,fromGitHub=false){
+async function previewSync(read,sourceName,source='project'){
  if(syncBusy||$('syncDialog').open)return;
- if(fromGitHub&&(!adminEditor||databaseRevision.tracking===null||$('projectSales').disabled)){
+ if(draftReads.tracking.phase==='loading'){
+  status('扩展销量表正在读取，请稍后再导入。',true);
+  return;
+ }
+ if(source==='github'&&(!adminEditor||databaseRevision.tracking===null)){
   status('请先读取数据库扩展销量表，再从 GitHub 导入。',true);
   return;
  }
@@ -1392,16 +1398,20 @@ async function previewSync(read,sourceName,fromGitHub=false){
   const oldSerial=serial;
   let incoming;
   try{incoming=parseFile(txt);}finally{serial=oldSerial;}
-  if(fromGitHub&&!incoming.isLong)throw Error('GitHub sales-long.csv 不是有效的 V3 扩展销量表。');
-  if(!fromGitHub&&incoming.isLong)throw Error('所选文件是扩展销量表，请使用数据表 data.csv 进行增量同步。');
-  pendingSync=buildSyncPlan(incoming);pendingSync.sourceName=sourceName;renderSyncPlan(pendingSync);
+  if(source==='github'&&!incoming.isLong)throw Error('GitHub sales-long.csv 不是有效的 V3 扩展销量表。');
+  if(incoming.isLong&&source!=='github'){
+   if(source!=='local'||!adminEditor)throw Error('所选文件是扩展销量表，请使用数据表 data.csv 进行增量同步。');
+   if(databaseRevision.tracking===null)throw Error('请先从数据库读取扩展销量表，再导入本地长表。');
+  }
+  pendingSync={...buildSyncPlan(incoming),source,sourceName};
+  renderSyncPlan(pendingSync);
  }catch(err){pendingSync=null;status('增量同步失败：'+err.message,true);}
  finally{finishDraftRead(readJob);syncBusy=false;$('syncProject').disabled=$('syncLocal').disabled=$('githubSalesSync').disabled=false;}
 }
-$('githubSalesSync').onclick=()=>previewSync(readGitHubSales,'GitHub master / sales-long.csv',true);
+$('githubSalesSync').onclick=()=>previewSync(readGitHubSales,'GitHub master / sales-long.csv','github');
 $('syncProject').onclick=()=>previewSync(()=>readProject('data.csv'),'项目数据表 (data.csv)');
 $('syncLocal').onclick=()=>{try{requireLongBaseline();$('syncFile').click();}catch(err){status('增量同步失败：'+err.message,true);}};
-$('syncFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await previewSync(()=>readLocal(file),'本地 '+file.name);};
+$('syncFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await previewSync(()=>readLocal(file),'本地 '+file.name,'local');};
 $('syncApply').onclick=()=>{
  const plan=pendingSync;if(!plan)return;
  try{
@@ -1434,7 +1444,7 @@ if(adminEditor){
  syncRankingModelList();
  loadRankings(true);
  if(state.ready||master)$('draftStatus').textContent='草稿已恢复；可从数据库重新读取正式数据。';
- $('editorImportHint').textContent='默认读取数据库（已有录入草稿时优先恢复）。宽表导入先预览增量和冲突，确认后合并到当前表格。';
+ $('editorImportHint').textContent='默认读取数据库（已有录入草稿时优先恢复）。「从本地导入」支持宽表和扩展销量长表。确认增量预览后合并到草稿，再保存到数据库。';
 }
 if(!state.ready)loadProjectSales(true);
 else if(!state.isLong)status('已恢复旧版数据表草稿。请先导出备份，再从项目导入或新建扩展销量表。');

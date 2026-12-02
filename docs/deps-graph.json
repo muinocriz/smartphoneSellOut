@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-02T03:24:16.463Z",
+  "generatedAt": "2026-12-02T03:45:58.913Z",
   "entries": [
     "index.html",
     "sales-data-editor.html",
@@ -10,7 +10,7 @@
     "totalPages": 4,
     "totalReferencedJs": 73,
     "sharedJsCount": 10,
-    "unreferencedJsCount": 13
+    "unreferencedJsCount": 8
   },
   "sharedFiles": [
     {
@@ -95,11 +95,6 @@
     "ranking-editor-database.mjs",
     "ranking-ocr.mjs",
     "sales-editor-database.mjs",
-    "scripts/build-cloudflare.mjs",
-    "scripts/export-db-snapshot.mjs",
-    "scripts/generate-sales-panel.mjs",
-    "scripts/prepare-image-fonts.mjs",
-    "scripts/sync-github-csv.mjs",
     "studio-assets.mjs",
     "weibo-draft.mjs"
   ],
@@ -2565,6 +2560,7 @@
         }
       ],
       "calledBy": [
+        "studio-preferences.js",
         "charts/poster-layout.js",
         "charts/poster-chart-layout.js",
         "charts/ranking-poster.js",
@@ -2575,8 +2571,7 @@
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
         "sales-studio.js",
-        "research/controller.js",
-        "studio-preferences.js"
+        "research/controller.js"
       ]
     },
     {
@@ -3299,6 +3294,13 @@
       ],
       "calls": [],
       "calledBy": [
+        "charts/research-chart-core.js",
+        "charts/research-chart-lines.js",
+        "charts/research-chart-composition.js",
+        "charts/research-chart-market.js",
+        "charts/research-chart-lifecycle.js",
+        "charts/research-chart-heatmap.js",
+        "charts/research-chart-board-flow.js",
         "charts/research-poster.js",
         "research/topics/lifecycle-health.js",
         "research/topics/market-coverage.js",
@@ -3309,14 +3311,7 @@
         "research/topics/long-tail.js",
         "research/topics/board-flow.js",
         "research/topics/brand-concentration.js",
-        "research/controller.js",
-        "charts/research-chart-core.js",
-        "charts/research-chart-lines.js",
-        "charts/research-chart-composition.js",
-        "charts/research-chart-market.js",
-        "charts/research-chart-lifecycle.js",
-        "charts/research-chart-heatmap.js",
-        "charts/research-chart-board-flow.js"
+        "research/controller.js"
       ]
     },
     {
@@ -4223,14 +4218,14 @@
         }
       ],
       "calledBy": [
-        "studio/studio-poster-copy.js",
-        "studio/studio-export.js",
-        "sales-studio.js",
-        "research/controller.js",
         "charts/poster-frame.js",
         "charts/ranking-poster.js",
         "charts/research-poster.js",
-        "charts/poster-png-export.js"
+        "charts/poster-png-export.js",
+        "studio/studio-poster-copy.js",
+        "studio/studio-export.js",
+        "sales-studio.js",
+        "research/controller.js"
       ]
     },
     {
@@ -4518,6 +4513,19 @@
         }
       ],
       "calledBy": [
+        "csv-utils.js",
+        "image-fonts.js",
+        "sales-series.js",
+        "sales-fusion.js",
+        "research/shared/lifecycle-model.js",
+        "product-research.js",
+        "poster-typography.js",
+        "charts/research-chart-composition.js",
+        "charts/research-chart-market.js",
+        "charts/research-chart-heatmap.js",
+        "charts/ranking-poster.js",
+        "charts/research-poster.js",
+        "sales-poster.js",
         "studio-panel-layout.js",
         "studio/studio-poster-copy.js",
         "studio/studio-weibo.js",
@@ -4543,20 +4551,7 @@
         "research/preferences.js",
         "research/ui-common.js",
         "research/controller.js",
-        "sales-estimate-archive.js",
-        "csv-utils.js",
-        "image-fonts.js",
-        "sales-series.js",
-        "sales-fusion.js",
-        "research/shared/lifecycle-model.js",
-        "product-research.js",
-        "poster-typography.js",
-        "charts/research-chart-composition.js",
-        "charts/research-chart-market.js",
-        "charts/research-chart-heatmap.js",
-        "charts/ranking-poster.js",
-        "charts/research-poster.js",
-        "sales-poster.js"
+        "sales-estimate-archive.js"
       ]
     },
     {
@@ -5976,8 +5971,6 @@
         }
       ],
       "calledBy": [
-        "research/controller.js",
-        "sales-estimate-archive.js",
         "poster-export.js",
         "charts/poster-frame.js",
         "charts/ranking-poster.js",
@@ -5988,7 +5981,9 @@
         "studio/studio-weibo.js",
         "studio/studio-publication.js",
         "studio/studio-export.js",
-        "studio/studio-publication-preferences.js"
+        "studio/studio-publication-preferences.js",
+        "research/controller.js",
+        "sales-estimate-archive.js"
       ]
     },
     {

@@ -58,6 +58,20 @@
 
 ## 2026-11-30
 
+- [21db80a](https://github.com/muinocriz/smartphoneSellOut/commit/21db80a)：热销机型与榜单研究模块的榜单覆盖率与榜内外品牌竞争专题新增扩展销量样本口径：覆盖率销量分层增加榜外已追踪与纯未知榜外，展示 TOP30 与扩展样本双覆盖率区间；品牌竞争双周份额变化拆分为榜内、榜外已追踪、纯未知榜外三层，多周流向图支持扩展样本品牌结构。价格带专题新增「占估算全市场份额（%）」指标，以同周估算市场规模中点为分母，输出价格带及品牌×价格带的全市场估算份额。保留原始榜单模式。
+
+- [6e16ca4](https://github.com/muinocriz/smartphoneSellOut/commit/6e16ca4)：补充 5 条 2026-W47 机型累计销量记录，涉及华为 Pura X View、Mate 90系列、小米 17 Ultra、18系列及苹果 iPhone 18 Pro系列。
+
+- [029e086](https://github.com/muinocriz/smartphoneSellOut/commit/029e086)：销量数据处理模块管理员后台新增 TOP30 榜单表编辑，可选择期次、搜索机型、修改名称并联想机型表标准名，自动联动母品牌；排名、像素、估算销量与标定参数保持只读，支持导出及确认保存到 D1。机型表编辑新增 DeepSeek 一键填入资料，按标准机型名称查询并整理字段，已有内容冲突时须确认是否覆盖。
+
+- [0534822](https://github.com/muinocriz/smartphoneSellOut/commit/0534822)：销量增量追踪模块将全部品牌机型选择改为按品牌分行分组，显示各品牌已选／可见数量，支持按品牌一键全选或清空可见机型；新增类别快筛、机型或品牌搜索、开售日排序及跨品牌已选摘要，可直接移除已选机型，「全选当前可见」遵循当前筛选。
+
+- [1a0ca5c](https://github.com/muinocriz/smartphoneSellOut/commit/1a0ca5c)：新增 [销量增量追踪模块数据计算与显示逻辑规范](docs/SALES_INCREMENT_LOGIC.md)，集中记录销量计算及显示口径，并接入代码索引。
+
+- [bd326f2](https://github.com/muinocriz/smartphoneSellOut/commit/bd326f2) / [c926bc2](https://github.com/muinocriz/smartphoneSellOut/commit/c926bc2) / [8a683f4](https://github.com/muinocriz/smartphoneSellOut/commit/8a683f4)：销量增量追踪模块在线性插值与历史趋势约束模式下，将约数累计值（`≈`）纳入有效端点，支持估算非负周增量；从原始精确或约数累计值出发，使用连续非负直接周销量向后递推参考累计值，遇缺周、界限值或新原始累计时停止或重置。紧接新原始累计且无直接周记录时可反算非负断点周增量。估算统一以约数、空心点和虚线标识，不覆盖直接周记录，仅原始观测模式保持原口径。
+
+- [1168e40](https://github.com/muinocriz/smartphoneSellOut/commit/1168e40)：销量增量追踪模块在累计销量的插值模式下新增可选误差带，默认关闭，可选择线性累加或随机 √n 模型及 ±1%–±15% 单周误差率；仅对约数周增量累积误差，遇新原始累计时收口，同步应用于网页、悬停区间读数及桌面／手机 PNG 导出。
+
 - 热销机型与榜单研究模块在「热销机型追踪 → 生命周期研究」新增「W1–W4–W8 生命周期健康度」专题：同时支持原始榜单全量与扩展样本（榜单 + 销量增量追踪模块），以 `model-master.csv` 开售日对齐完整销售周，仅开放全部观察周有效的合法机型选择并提供未准入诊断；支持 W4×W8 分级象限图、W1–W8 完整周曲线、指标表、可调 S–D 试行双门槛及图文工作台图卡与直出 PNG 导出。
 
 ## 2026-11-29

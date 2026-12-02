@@ -465,6 +465,91 @@ function editMasterCells(edits) {
  return changed;
 }
 
+function formatRefList(items,limit=5){
+ return items.length>limit?items.slice(0,limit).join('、')+' 等':items.join('、');
+}
+
+function findMasterModelReferences(targetIndex){
+ const target=master?.rows?.[targetIndex];
+ if(!target)return null;
+ const salesRefs=[];
+ for(const r of state.rows){
+  const match=matchTracked(r);
+  if(match.kind!=='unmatched'&&match.kind!=='unmatched_series'&&match.members.includes(target)){
+   const count=r.values.size+r.weekly.size;
+   const scope=match.kind==='series'?'系列/统计组':'单机';
+   salesRefs.push((r.brand+' '+r.model).trim()+'（'+scope+(count?'，'+count+' 条记录':'')+'）');
+  }
+ }
+ const targetKeys=new Set(aliases(target).map(a=>BrandUtils.normalize(a)).filter(Boolean));
+ const rankingMatches=[];
+ if(rankingRows&&targetKeys.size){
+  for(const row of rankingRows){
+   const eff=rankingEffective(row);
+   if(targetKeys.has(BrandUtils.normalize(eff.model)))rankingMatches.push(row);
+  }
+  rankingMatches.sort((a,b)=>b[RANKING_COL.period_end].localeCompare(a[RANKING_COL.period_end])||Number(a[RANKING_COL.rank])-Number(b[RANKING_COL.rank]));
+ }
+ const rankingPeriods=new Set(rankingMatches.map(r=>r[RANKING_COL.period]));
+ const rankingRefs=rankingMatches.map(r=>r[RANKING_COL.period]+' 第 '+r[RANKING_COL.rank]+' 名');
+ const targetId=String(target.model_id||'').trim();
+ const predecessorRefs=targetId
+  ? master.rows
+     .filter((m,idx)=>idx!==targetIndex&&String(m.predecessor_id||'').trim()===targetId)
+     .map(m=>m.model_name&&m.model_id?m.model_name+'（'+m.model_id+'）':m.model_name||m.model_id)
+  : [];
+ return {target,salesRefs,rankingRefs,rankingPeriods,predecessorRefs};
+}
+
+function deleteMasterModel(targetIndex){
+ if(!adminEditor||!master||!master.rows[targetIndex])return;
+ const target=master.rows[targetIndex];
+ const label=target.model_name&&target.model_id
+  ? target.model_name+'（'+target.model_id+'）'
+  : target.model_name||target.model_id||'该机型';
+ if(!state.ready||draftReads.tracking.phase==='loading'){
+  const message='无法删除「'+label+'」：扩展销量表尚未读取完成，暂无法检查关联销量，请稍后再试。';
+  $('masterStatus').textContent=message;
+  alert(message);
+  return;
+ }
+ if(!rankingRows||$('projectRankings').disabled){
+  const message='无法删除「'+label+'」：TOP30 历史榜单尚未读取完成，暂无法检查关联榜单，请等待读取完成或重新读取后重试。';
+  $('masterStatus').textContent=message;
+  alert(message);
+  return;
+ }
+ try{flush();}catch(_){}
+ const refs=findMasterModelReferences(targetIndex);
+ const reasons=[],summaryParts=[];
+ if(refs.salesRefs.length){
+  reasons.push('• 关联扩展销量（'+refs.salesRefs.length+' 项）：'+formatRefList(refs.salesRefs));
+  summaryParts.push('扩展销量 '+refs.salesRefs.length+' 项');
+ }
+ if(refs.rankingRefs.length){
+  reasons.push('• 关联历史榜单（'+refs.rankingRefs.length+' 条记录，涉及 '+refs.rankingPeriods.size+' 期）：'+formatRefList(refs.rankingRefs));
+  summaryParts.push('历史榜单 '+refs.rankingRefs.length+' 条');
+ }
+ if(refs.predecessorRefs.length){
+  reasons.push('• 被其他机型引用为前代（'+refs.predecessorRefs.length+' 款）：'+formatRefList(refs.predecessorRefs));
+  summaryParts.push('前代引用 '+refs.predecessorRefs.length+' 款');
+ }
+ if(reasons.length){
+  $('masterStatus').textContent='无法删除「'+label+'」：存在关联数据（'+summaryParts.join('、')+'）。';
+  alert('无法删除机型「'+label+'」，检测到以下关联引用：\n\n'+reasons.join('\n')+'\n\n请先解除上述关联后再尝试删除。');
+  return;
+ }
+ if(!confirm('确认从机型表草稿中删除「'+label+'」吗？\n\n此操作仅更新本地草稿（可撤销），点击「保存到数据库」后才会正式写入数据库。'))return;
+ master.rows.splice(targetIndex,1);
+ masterDirty=sourceMaster===null||masterContent()!==sourceMaster;
+ draftReads.models.draftRevision++;
+ captureChange();
+ clearTimeout(checkTimer);
+ renderMaster();
+ runChecks();
+ $('masterStatus').textContent=master.name+' · '+master.rows.length+' 条机型 · 已从草稿删除「'+label+'」（可撤销，保存后写入数据库）';
+}
+
 function renderDatabaseMaster(body,list){
  const fields=[...master.head];
  const head=node('tr');
@@ -507,9 +592,12 @@ function renderDatabaseMaster(body,list){
    td.append(input);
    tr.append(td);
   });
-  const actions=node('td'),button=node('button','编辑');
+  const actions=node('td'),button=node('button','编辑'),remove=node('button','删除','remove');
+  button.type='button';
+  remove.type='button';
   button.onclick=()=>openMaster(i);
-  actions.append(button);
+  remove.onclick=()=>deleteMasterModel(i);
+  actions.append(button,remove);
   tr.append(actions);
   body.append(tr);
  });

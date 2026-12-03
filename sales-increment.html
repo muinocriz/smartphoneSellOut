@@ -159,6 +159,9 @@ main label.inline-field:not([hidden]) {
   .choice-brand-row{flex-direction:column;gap:6px}
   .choice-brand-toggle{flex:0 0 auto;width:100%}
 }
+main .comparison-details{margin:0}
+.comparison-details summary{font-weight:700}
+.comparison-details[open] summary{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -258,7 +261,12 @@ main label.inline-field:not([hidden]) {
 </div>
 </section>
 <div id="content" hidden>
-<section class="scroll"><table id="matrix"><caption>所选机型对比（万台）</caption></table></section>
+<section>
+  <details class="comparison-details">
+    <summary id="matrixTitle">多机对比（万台）</summary>
+    <div class="scroll"><table id="matrix" aria-labelledby="matrixTitle"></table></div>
+  </details>
+</section>
 <section>
 <h2>销量数据编辑 <small id="editCount"></small></h2>
 <div class="edit-actions">

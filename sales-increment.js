@@ -580,7 +580,7 @@ function draw({resetRange=false}={}){
   byId('fullRange').disabled=dataStart<0;
   byId('hoverReadout').textContent='';
   const matrix=byId('matrix');matrix.replaceChildren();
-  matrix.createCaption().textContent='多机对比 · '+filterLabel('metric')+'（万台）';
+  byId('matrixTitle').textContent='多机对比 · '+filterLabel('metric')+'（万台）';
   const columns=[...ticks].reverse();
   const header=matrix.createTHead().insertRow();
   for(const name of ['机型',...columns.map(v=>rangeLabel(v))]){

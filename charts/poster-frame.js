@@ -8,11 +8,6 @@
    const gradient=ctx.createLinearGradient(0,0,0,H);
    gradient.addColorStop(0,p.bgTop);gradient.addColorStop(1,p.bgBottom);
    ctx.fillStyle=gradient;ctx.fillRect(0,0,W,H);
-   if(p.isDark){
-    const inset=Math.round(W*PosterThemes.layout.outerInsetRatio);
-    ctx.fillStyle=p.panel;ctx.fillRect(inset,inset,W-2*inset,H-2*inset);
-    ctx.strokeStyle=p.hair;ctx.lineWidth=2;ctx.strokeRect(inset,inset,W-2*inset,H-2*inset);
-   }
    ctx.restore();
   }
 

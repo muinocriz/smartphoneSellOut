@@ -21,15 +21,15 @@ function syncStudioSourceActions(){
  back.hidden=!(research||archive);back.textContent=research?'返回热销机型追踪':'返回历史榜单';
  current.hidden=!(research||archive);
 }
-function calibrationCount(o){return o.d.archiveRows?o.d.archiveCalibrationCount:o.d.calibrations.length}
-function rejectedCount(o){return o.d.archiveRows?o.d.archiveCalibrationCount-o.d.archiveAcceptedCount:o.fit.statuses.filter(v=>v==='outlier').length}
+function calibrationCount(o){return o.d.archiveRows ? o.d.archiveCalibrationCount : o.fit.preserved ? o.fit.count : o.d.calibrations.length}
+function rejectedCount(o){return o.d.archiveRows ? o.d.archiveCalibrationCount-o.d.archiveAcceptedCount : o.fit.preserved ? o.fit.count-o.fit.acceptedCount : o.fit.statuses.filter(v=>v==='outlier').length}
 function socialSourceName(o){return o.d.archiveSource||'RD观测'}
 function setSocialArchiveDataset(d){
  if(socialArchiveDataset!==d){socialArchiveDataset=d;if(!researchStudioActive())for(const k of Object.keys(socialCopyDirty))socialCopyDirty[k]=false;}
  updateSocial();
 }
 function deriveDataset(d,fit){const bars=d.bars||[],total=bars.reduce((x,b)=>x+b.pixels,0);
- const models=bars.map((b,i)=>({name:b.name,rank:b.rank,pixels:b.pixels,brand:window.BrandUtils.classify(b.name,d.archiveRows?b.archiveBrand:'')||'未识别品牌',sale:fit.k===null?null:d.archiveRows?b.archiveSale:fit.k*b.pixels,share:total?b.pixels/total:0,rel:bars[0]?b.pixels/bars[0].pixels:0,index:i}));
+ const models=bars.map((b,i)=>({name:b.name,rank:b.rank,pixels:b.pixels,brand:window.BrandUtils.classify(b.name,d.archiveRows ? b.archiveBrand : b.name === b.originalName ? b.originalBrand : '')||'未识别品牌',sale:d.archiveRows ? b.archiveSale : estimatedSale(b,fit),share:total?b.pixels/total:0,rel:bars[0]?b.pixels/bars[0].pixels:0,index:i}));
  const brands=[],by=Object.create(null);
  models.forEach(m=>{if(!by[m.brand]){by[m.brand]={brand:m.brand,count:0,pixels:0,sale:fit.k===null?null:0,share:0,hero:m.name,heroPixels:m.pixels,heroRank:m.rank};brands.push(by[m.brand])}
   const b=by[m.brand];b.count++;b.pixels+=m.pixels;if(fit.k!==null)b.sale+=m.sale;if(m.pixels>b.heroPixels){b.hero=m.name;b.heroPixels=m.pixels;b.heroRank=m.rank}

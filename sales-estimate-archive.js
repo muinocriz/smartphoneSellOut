@@ -1,6 +1,6 @@
 /* Popular Models and Ranking Research: normalized historical estimates.
  * The site loader selects the official data source. Local CSV import and export remain available.
- * History contains final estimates, not the original image/calibration workspace.
+ * History retains enough information to reopen the original ranked bar lengths.
  */
 (function () {
   'use strict';
@@ -47,6 +47,7 @@
 
   function syncTrackingCalibrations() {
     const dataset = ds();
+    if (dataset.sourceRows) return;
     const meta = datasetMeta(dataset);
     let week = null;
     if (meta.type === 'weekly' && dataset.bars.length === 30 && (!meta.top || Number(meta.top) === 30)) {
@@ -74,7 +75,7 @@
     if (!candidates.length) return;
 
     loadTracking().then(tracking => {
-      if (ds() !== dataset || trackingCalibrationState.get(dataset) !== state || state.cleared) return;
+      if (dataset !== currentDataset || trackingCalibrationState.get(dataset) !== state || state.cleared) return;
       const { WEEK, key: trackingKey, period } = window.SalesTracking;
       const prior = week - WEEK;
       const relevantWeeks = new Set([period(week), period(prior)]);
@@ -95,7 +96,7 @@
           isDifference: true, trackingModel: target.model
         });
       }
-      renderAll(false);
+      if (ds() === dataset) renderAll(false);
     }).catch(() => {
       if (ds() === dataset && trackingCalibrationState.get(dataset) === state && !state.cleared) {
         setInfo('销量长表暂不可用，可手动添加标定。', 'warn');
@@ -127,10 +128,21 @@
     // A fresh value is captured once for the entire snapshot.
     const m = normalizeMeta(datasetMeta(d), o.models.length);
     const at = new Date().toISOString();
-    return o.models.map(b => {
+    return o.models.map((b, i) => {
+      const source = d.sourceRows?.[i];
+      const name = String(b.name).trim();
+      const brand = source && name === source[col.model] ? source[col.brand_group] : b.brand;
+      if (f.preserved) {
+        const row = source.slice();
+        row[col.model] = name;
+        row[col.brand_group] = brand;
+        row[col.saved_at] = at;
+        return row;
+      }
       const units = Math.round(b.sale);
-      return [m.id,m.source,m.series,m.type,m.period,m.start,m.end,m.top,
-        String(o.models.length),String(b.rank),String(b.name).trim(),b.brand,String(b.pixels),
+      const metadata = source ? source.slice(0, col.rank) :
+        [m.id,m.source,m.series,m.type,m.period,m.start,m.end,m.top,String(o.models.length)];
+      return [...metadata, String(b.rank),name,brand,String(b.pixels),
         String(units),(units / 10000).toFixed(4),String(f.k),f.fitMode,
         String(d.calibrations.length),String(f.accepted.length),String($('outlier').value),'1',at];
     });
@@ -198,7 +210,7 @@
     if($('archiveSelect').value)SalesSite.sessionWrite(historyChoiceKey,$('archiveSelect').value);
   });
   window.addEventListener('beforeunload',event=>{
-    if(pending){
+    if(pending || historicalDraftChanged()){
       event.preventDefault();
       event.returnValue='';
     }
@@ -292,7 +304,13 @@
   }
   function updateControls(reset = false) {
     const m = datasetMeta(ds());
-    if (reset) for (const [key,id] of Object.entries(controls)) $(id).value = m[key];
+    if (reset) {
+      for (const [key,id] of Object.entries(controls)) {
+        $(id).value = m[key];
+        $(id).disabled = Boolean(ds().sourceRows);
+      }
+      $('archivePublish').textContent = ds().sourceRows ? '核对并保存到数据库' : '保存本期榜单到数据库';
+    }
     $('archivePeriodWrap').hidden = m.type === 'custom';
     $('archiveDatesWrap').hidden = m.type !== 'custom';
     $('archivePeriod').placeholder = m.type === 'monthly' ? '2026-M11' : '2026-W46';
@@ -327,6 +345,7 @@
     }
     select.disabled = !map.size;
     $('archiveUseStudio').disabled = !map.size;
+    $('archiveReestimate').disabled = !map.size || historyLoading() || publishing;
     $('archiveReload').disabled = historyLoading();
     $('archiveHistoryStatus').className = 'msg' + (!loaded || pending ? ' warn' : ' good');
     $('archiveHistoryStatus').textContent = message || (loaded ?
@@ -361,6 +380,67 @@
   }
   $('archiveSelect').onchange = () => { research?.advanceIntent(); showHistoryRows(); bindSelectedHistory(); };
   $('archiveUseStudio').onclick = () => bindSelectedHistory(true);
+
+  function historicalDraftChanged() {
+    const draft = historyEstimateDraft;
+    return draft && (draft.calibrations.length ||
+      draft.bars.some(bar => bar.name !== bar.originalName));
+  }
+
+  function returnToRankingHistory() {
+    activateModuleTab('history');
+    $('archiveReestimate').focus();
+  }
+
+  function openHistoryEstimateDraft() {
+    const list = groups(history).get($('archiveSelect').value);
+    if (historyLoading() || publishing || !list?.length) return;
+    const existing = historyEstimateDraft;
+    if (!existing || existing.sourceRows[0][col.saved_at] !== list[0][col.saved_at] ||
+        !equalGroup(existing.sourceRows, list)) {
+      if (historicalDraftChanged() && !window.confirm('当前有未保存的历史榜单编辑。确认打开所选榜单并放弃该草稿？')) return;
+      const first = list[0];
+      const sourceRows = list.map(row => row.slice());
+      const threshold = Array.from($('outlier').options).find(option =>
+        Number(option.value) === Number(first[col.outlier_threshold]));
+      const draft = {
+        id: first[col.dataset_id],
+        label: labelOf(first),
+        archiveSource: first[col.source],
+        sourceRows,
+        outlier: threshold?.value ?? '0.15',
+        originalFit: {
+          k: Number(first[col.fit_k]),
+          fitMode: first[col.fit_mode],
+          count: Number(first[col.calibration_count]),
+          acceptedCount: Number(first[col.accepted_count])
+        },
+        bars: sourceRows.map(row => ({
+          rank: Number(row[col.rank]),
+          pixels: Number(row[col.pixels]),
+          name: row[col.model],
+          originalName: row[col.model],
+          originalBrand: row[col.brand_group],
+          originalSale: Number(row[col.estimated_units])
+        })),
+        calibrations: []
+      };
+      metaByDataset.set(draft, {
+        source: first[col.source], series: first[col.series], type: first[col.period_type],
+        period: first[col.period], start: first[col.period_start], end: first[col.period_end], top: first[col.top_n]
+      });
+      showHistoryEstimateDraft(draft);
+    }
+    activateModuleTab('estimate');
+    $('historyEstimateTitle').focus();
+  }
+  $('archiveReestimate').onclick = openHistoryEstimateDraft;
+  $('historyEstimateBack').onclick = returnToRankingHistory;
+  $('historyEstimateExit').onclick = () => {
+    if (historicalDraftChanged() && !window.confirm('退出历史榜单编辑并放弃未保存的改动？')) return;
+    showHistoryEstimateDraft(null);
+    $('module3-tab-estimate').focus();
+  };
   $('archiveImport').onclick = () => $('archiveFile').click();
   $('archiveFile').onchange = async ev => {
     const file = ev.target.files[0]; ev.target.value = ''; if (!file) return;
@@ -395,12 +475,24 @@
   $('archiveMerge').onclick = () => {
     try {
       if (!loaded || historyLoading()) fail('请先加载完整历史 CSV。');
-      const rows = buildRows(), merged = mergeRows(history,rows);
+      const rows = buildRows(), source = ds().sourceRows;
+      if (source) {
+        const current = groups(history).get(source[0][col.dataset_id]) || [];
+        if (current[0]?.[col.saved_at] !== source[0][col.saved_at] || !equalGroup(source, current)) {
+          fail('历史榜单已有变化，请重新打开所选榜单再编辑。');
+        }
+      }
+      const merged = mergeRows(history,rows);
       if (!merged) return;
       exportCSVBlob([HEADER,...merged.rows],FILE);
       history = merged.rows; pending = pending || merged.changed;
       if (merged.changed) historyRead.draftRevision++;
-      showHistory(); notify('完整历史 CSV 已导出，请提交到 GitHub');
+      showHistory();
+      if (source) {
+        showHistoryEstimateDraft(null);
+        returnToRankingHistory();
+      }
+      notify('完整历史 CSV 已导出，请提交到 GitHub');
     } catch (err) { notify('导出失败：' + err.message); }
   };
 
@@ -475,6 +567,7 @@
     publishing = busy;
     $('archivePublishCancel').disabled = busy;
     updateControls();
+    $('archiveReestimate').disabled = busy || historyLoading() || !$('archiveSelect').value;
   }
 
   function publishError(error) {
@@ -490,6 +583,7 @@
   $('archivePublish').onclick = async () => {
     if (publishing || historyLoading()) return;
     let rows;
+    const sourceRows = ds().sourceRows;
     try { rows = buildRows(); }
     catch (error) { notify(error.message); return; }
 
@@ -503,7 +597,7 @@
     publishDialog.showModal();
     publishBusy(true);
     try {
-      const review = await requestRanking({action:'review', rows});
+      const review = await requestRanking({action:'review', rows, sourceRows});
       const existing = review.existingCount > 0;
       $('archivePublishTitle').textContent = existing ? '替换已有榜单' : '保存新榜单';
       $('archivePublishSummary').textContent = labelOf(rows[0]);
@@ -512,11 +606,16 @@
         $('archivePublishSummary').textContent += '。数据库已保存相同结果。';
         return;
       }
-      if (existing) {
+      if (sourceRows) {
+        const renamed = rows.filter((row, i) => row[col.model] !== sourceRows[i][col.model]).length;
+        const salesChanged = rows.filter((row, i) => row[col.estimated_units] !== sourceRows[i][col.estimated_units]).length;
+        $('archivePublishSummary').textContent += '。更名 ' + renamed + ' 条，销量变更 ' + salesChanged +
+          ' 条。确认后替换本期榜单，沿用全部 ' + rows.length + ' 条排名与柱长。';
+      } else if (existing) {
         $('archivePublishSummary').textContent += '。同一来源、系列和周期已有 ' +
           review.existingCount + ' 条，确认后整期替换为 ' + rows.length + ' 条。';
       }
-      reviewedRanking = {rows, revision:review.revision, phase:'ready', confirmation:existing ? '确认替换整期' : '确认保存'};
+      reviewedRanking = {rows, sourceRows, revision:review.revision, phase:'ready', confirmation:existing ? '确认替换整期' : '确认保存'};
       $('archivePublishConfirm').textContent = existing ? '确认替换整期' : '确认保存';
       $('archivePublishConfirm').disabled = false;
     } catch (error) {
@@ -533,7 +632,7 @@
     event.preventDefault();
     const review = reviewedRanking;
     if (!review || publishing || !['ready','verify_needed'].includes(review.phase)) return;
-    const {rows, revision} = review;
+    const {rows, sourceRows, revision} = review;
     const verifying = review.phase === 'verify_needed';
     review.phase = verifying ? 'reviewing' : 'saving';
     const historyRevision = historyRead.draftRevision;
@@ -542,7 +641,7 @@
     $('archivePublishError').textContent = '';
     publishBusy(true);
     try {
-      const result = await requestRanking({action:verifying?'review':'save', rows, revision});
+      const result = await requestRanking({action:verifying?'review':'save', rows, sourceRows, revision});
       if (verifying && !result.unchanged) {
         if (result.revision !== revision) {
           review.phase = 'conflict';
@@ -567,6 +666,11 @@
         else message += '已保留当前历史操作，请按需刷新数据库历史。';
       }
       $('archivePublishStatus').textContent = message;
+      if (sourceRows && ds().sourceRows === sourceRows) {
+        showHistoryEstimateDraft(null);
+        returnToRankingHistory();
+        notify(message);
+      }
     } catch (error) {
       publishError(error);
       if (error.loginRequired || error.status === 409) {

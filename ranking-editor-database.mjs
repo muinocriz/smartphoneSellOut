@@ -152,9 +152,24 @@ export async function publishRanking(db, readQuery, email, input) {
   const unchanged = data.length === rows.length && rows.every((row, index) =>
     HEADER.every((field, column) => field === 'saved_at' || row[column] === String(data[index][field] ?? '')));
   const existingCount = data.length;
+  const conflict = () => new EditorError(409, '榜单历史已有更新，请重新核对这期榜单后再保存。');
+  if (input.sourceRows !== undefined) {
+    const source = validateRanking(input.sourceRows);
+    if (source.length !== rows.length || rows.some((row, i) =>
+      row.slice(0, col.rank).some((value, j) => value !== source[i][j]) ||
+      Number(row[col.rank]) !== Number(source[i][col.rank]) ||
+      Number(row[col.pixels]) !== Number(source[i][col.pixels]))) {
+      throw new EditorError(400, '重新估算必须沿用原榜单信息、排名和柱长。');
+    }
+    if (!unchanged) {
+      if (!existingCount) throw conflict();
+      const current = validateRanking(data.map(record => HEADER.map(field => String(record[field] ?? ''))));
+      if (source.length !== current.length || source.some((row, i) =>
+        row.some((value, j) => value !== current[i][j]))) throw conflict();
+    }
+  }
   if (input.action === 'review' || unchanged) return { revision, existingCount, unchanged };
 
-  const conflict = () => new EditorError(409, '榜单历史已有更新，请重新核对这期榜单后再保存。');
   if (input.revision !== revision) throw conflict();
 
   const counts = { added: existingCount ? 0 : 1, updated: existingCount ? 1 : 0, removed: 0 };

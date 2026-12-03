@@ -7,6 +7,7 @@
 
 | 范围 | 已提交状态或已知问题 | 对应提交 / 核对点 |
 | --- | --- | --- |
+| 热销机型与榜单研究模块 · 历史榜单重新估算 | 历史回填、机型更名、重标定及整期保存已接入，待人工验收。 | 随本次改动，`openHistoryEstimateDraft` / `publishRanking` |
 | 热销机型与榜单研究模块 · 专题调度与微博文案 | 用户切换页签、专题、有效参数或出图台模板时，旧专题发送失效。微博草稿响应需匹配图卡、风格、有效提示词与草稿文本。待人工验收。 | 随本次改动，`research/context.js`、`research/controller.js`、`studio/studio-weibo.js` |
 | 销量增量追踪模块 · 追踪图导出 | 下载与剪贴板共用单任务锁，PNG 根据点击时的数据、主题、控件与附注生成。待人工验收。 | `53dbd8c`，`captureChartExport` / `runChartExport` |
 | 销量数据处理模块与热销机型与榜单研究模块 · 异步读写 | 异步导入、刷新与发布回读保护读取期间的本地草稿。保存结果不明时复用只读核对，版本冲突或登录失效后停用旧确认。待人工验收。 | `d29ae0e`、`4909b1d`，`sales-data-editor.html`、`sales-estimate-archive.js` |

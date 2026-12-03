@@ -219,7 +219,9 @@
 :root[data-theme="dark"] body.studio-ui .studio-controls::-webkit-scrollbar-track{background:var(--site-bg)}
 :root[data-theme="dark"] body.studio-ui .studio-controls::-webkit-scrollbar-thumb{background:var(--site-muted);border-color:var(--site-bg)}
 :root[data-theme="dark"] body.studio-ui .poster-viewport{background:var(--site-bg)}
-#archivePublish[hidden],#archivePublishLogin[hidden]{display:none}
+#archivePublish[hidden],#archivePublishLogin[hidden],#uploadPanel[hidden],#historyEstimatePanel[hidden]{display:none}
+#rows [data-history-rank]{min-width:10rem;font:inherit}
+.estimate-delta{font-variant-numeric:tabular-nums;white-space:nowrap}
 #archivePublishLogin{text-decoration:none}
 #archivePublishError:empty,#archivePublishStatus:empty{display:none}
 </style><link rel="stylesheet" href="studio-ui.css"></head><body class="studio-ui">
@@ -227,6 +229,14 @@
 <main class="shell">
 <nav id="module3-nav" aria-label="模块3功能" role="tablist" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin:0 0 16px"><button type="button" role="tab" id="module3-tab-estimate" aria-controls="module3-estimate" aria-selected="true" class="module-tab-button">榜单估算</button><button type="button" role="tab" id="module3-tab-history" aria-controls="module3-history" aria-selected="false" class="module-tab-button">历史榜单</button><button type="button" role="tab" id="module3-tab-tracker" aria-controls="module3-tracker" aria-selected="false" class="module-tab-button">热销机型追踪</button><button type="button" role="tab" id="module3-tab-social" aria-controls="socialStudio" aria-selected="false" class="module-tab-button">图文工作台</button></nav>
 <div id="module3-estimate" role="tabpanel" aria-labelledby="module3-tab-estimate">
+<section class="panel" id="historyEstimatePanel" hidden>
+  <h2 class="panel-title" id="historyEstimateTitle" tabindex="-1"></h2>
+  <p class="panel-desc">可直接更正表内机型名称，或加入当周已知销量重新标定。排名、柱长和统计口径从原榜单带入。</p>
+  <div class="table-actions">
+    <button type="button" class="secondary" id="historyEstimateBack">返回历史榜单</button>
+    <button type="button" class="secondary" id="historyEstimateExit">退出历史榜单编辑</button>
+  </div>
+</section>
 <div class="metrics"><div class="metric"><div class="k">识别到的机型</div><div class="v" id="mRows">0 款</div></div><div class="metric"><div class="k">最长柱条</div><div class="v" id="mMax">0 px</div></div><div class="metric"><div class="k">有效标定数据</div><div class="v" id="mCal">0 组</div></div><div class="metric"><div class="k">拟合比例 · 台 / px</div><div class="v" id="mRate">尚未标定</div></div></div>
 <div class="layout"><aside class="sidebar">
 <section class="panel" id="uploadPanel"><h2 class="panel-title">导入新榜单截图</h2><div class="uploadbox"><label class="lbl" for="imageUpload">图片文件（PNG / JPG / WebP）</label><input type="file" id="imageUpload" accept="image/png,image/jpeg,image/webp"></div><p id="uploadResult" class="stepnote">自动测量图中的蓝色水平柱长。请使用白底、蓝色水平柱条的榜单截图。</p>
@@ -290,7 +300,7 @@
 
 </section>
 <section class="panel"><div class="righttop"><div><h2 class="panel-title">销量估算结果</h2><p class="panel-desc" id="tableDesc">导入截图识别柱长；标定后自动填写销量。</p></div><button id="exportCsv" class="secondary" type="button">导出 CSV</button></div>
-<div class="table-actions"><input id="searchRows" class="field ui-field search" placeholder="搜索品牌 / 机型"><div class="actions-right"><span class="caption" id="visibleCount"></span><button class="secondary" id="resetSearch" type="button">全部</button></div></div><div class="tablewrap"><table class="ranktable"><thead><tr><th>排名</th><th>机型</th><th class="num">柱长 / px</th><th>相对柱长</th><th class="num">估算销量 / 万台</th></tr></thead><tbody id="rows"></tbody></table></div><div class="explain method">估算销量统一以万台为单位展示一位小数，仅为方便比较，并非真实销量的精度保证；计算及 CSV 存储精度不变。条纹和 JPEG 边缘可能引入约 ±1–2 像素的测量误差；较短柱条的不确定性相对更高。</div></section>
+<div class="table-actions"><input id="searchRows" class="field ui-field search" placeholder="搜索品牌 / 机型"><div class="actions-right"><span class="caption" id="visibleCount"></span><button class="secondary" id="resetSearch" type="button">全部</button></div></div><div class="tablewrap"><table class="ranktable"><thead><tr><th>排名</th><th>机型</th><th class="num">柱长 / px</th><th>相对柱长</th><th class="num" id="originalEstimateHeading" hidden>原估算 / 万台</th><th class="num" id="estimateHeading">估算销量 / 万台</th><th class="num" id="estimateDeltaHeading" hidden>变化 / 万台</th></tr></thead><tbody id="rows"></tbody></table></div><div class="explain method">估算销量统一以万台为单位展示一位小数，仅为方便比较，并非真实销量的精度保证；计算及 CSV 存储精度不变。条纹和 JPEG 边缘可能引入约 ±1–2 像素的测量误差；较短柱条的不确定性相对更高。</div></section>
 </div></div></div>
 <section class="panel" id="module3-history" role="tabpanel" aria-labelledby="module3-tab-history" hidden style="display:none"><div id="historyActions" style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="secondary" id="archiveReload" disabled>刷新仓库历史</button>
 <button type="button" class="secondary" id="archiveImport">导入已有历史 CSV</button>
@@ -298,7 +308,10 @@
 </div><div class="msg" id="archiveHistoryStatus" aria-live="polite">正在读取仓库历史数据…</div>
 <details id="archiveHistoryDetails" open style="margin-top:12px"><summary>查看历史榜单（只读）</summary>
 <label class="lbl" for="archiveSelect">选择历史榜单（同步图文工作台）</label><select id="archiveSelect" class="field ui-field"></select>
-<button type="button" class="primary" id="archiveUseStudio" style="margin-top:8px" disabled>用所选历史榜单生成图卡</button>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px">
+  <button type="button" class="secondary" id="archiveReestimate" disabled>重新估算所选榜单</button>
+  <button type="button" class="primary" id="archiveUseStudio" disabled>用所选历史榜单生成图卡</button>
+</div>
 <div class="tablewrap" style="margin-top:8px"><table class="ranktable"><thead><tr><th>排名</th><th>机型</th><th>品牌系列</th><th class="num">估算销量 / 万台</th></tr></thead><tbody id="archiveRows"></tbody></table></div></details></section>
 <section class="panel" id="module3-tracker" role="tabpanel" aria-labelledby="module3-tab-tracker" hidden style="display:none">
 <div id="modelMasterStatus" class="msg" aria-live="polite">正在读取机型主数据…</div><button id="modelMasterRetry" type="button" class="secondary" hidden>重试读取机型主数据</button>

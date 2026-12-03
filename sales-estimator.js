@@ -2,6 +2,8 @@
 'use strict';
 let currentDataset={id:'custom',label:'未导入榜单',base:0,width:0,height:0,bars:[],calibrations:[]};
 let mode='single', picked=[], timer;
+let historyEstimateDraft = null;
+let newRankingControls = null;
 function $(id){return document.getElementById(id)};
 function e(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function fmt(v,d=2){return Number(v).toLocaleString('zh-CN',{minimumFractionDigits:d,maximumFractionDigits:d})}
@@ -9,14 +11,53 @@ function tf(v){return !Number.isFinite(v)?'—':fmt(v,Math.abs(v)>=100?1:Math.ab
 // 只接受单个非负数或两个非负累计值相减；不执行任意 JavaScript 表达式。
 function parseAmount(raw){const normalized=String(raw).trim().replace(/[－−–—]/g,'-').replace(/\s+/g,'');const match=normalized.match(/^(\d+(?:\.\d+)?|\.\d+)(?:-(\d+(?:\.\d+)?|\.\d+))?$/);if(!match)return null;const a=Number(match[1]),b=match[2]===undefined?null:Number(match[2]);const result=b===null?a:Number((a-b).toPrecision(12));return Number.isFinite(result)?{value:result,isDifference:b!==null,normalized}:null}
 function previewAmount(){const raw=$('amount').value,parsed=parseAmount(raw),unit=$('inputUnit').selectedOptions[0].textContent,el=$('amountPreview');if(!raw.trim()){el.textContent='支持直接输入销量，或用“本期累计销量 - 上期累计销量”自动计算本期销量。';el.style.color='light-dark(#8d9cae,var(--site-muted))';return}if(!parsed){el.textContent='格式错误：请输入数字，或两个累计销量相减（例如 782.87-689.03）。';el.style.color='light-dark(#b43333,var(--red))';return}if(parsed.value<=0){el.textContent='差值必须大于 0，请确认累计销量的前后顺序。';el.style.color='light-dark(#b43333,var(--red))';return}el.textContent=parsed.isDifference?`差值 = ${fmt(parsed.value,Math.min(8,Math.max(2,(String(parsed.value).split('.')[1]||'').length)))} ${unit}，将作为本期销量参与标定`:`将以 ${fmt(parsed.value,2)} ${unit} 参与标定`;el.style.color='light-dark(#266943,var(--green))'}
-function ds(){return currentDataset}
+function ds(){return historyEstimateDraft || currentDataset}
+
+function showHistoryEstimateDraft(draft) {
+  const fields = ['outlier', 'singleSelect', 'amount', 'inputUnit', 'poolSearch', 'searchRows'];
+  if (draft && !historyEstimateDraft) {
+    if (rankingOcrRequest) resetRankingOCR();
+    newRankingControls = {mode, picked, values: fields.map(id => $(id).value)};
+  }
+  historyEstimateDraft = draft;
+  $('uploadPanel').hidden = Boolean(draft);
+  $('historyEstimatePanel').hidden = !draft;
+  resetCalibrationInputs();
+  if (draft) {
+    $('historyEstimateTitle').textContent = '重新估算 · ' + draft.label;
+    $('outlier').value = draft.outlier;
+  } else if (newRankingControls) {
+    const previous = newRankingControls;
+    newRankingControls = null;
+    renderOptions();
+    fields.forEach((id, i) => { $(id).value = previous.values[i]; });
+    picked = previous.picked;
+    $(previous.mode === 'group' ? 'modeGroup' : 'modeSingle').click();
+    previewAmount();
+  } else {
+    $('outlier').value = '0.15';
+  }
+  const selected = $('singleSelect').value;
+  renderAll(true, true);
+  if (Array.from($('singleSelect').options).some(option => option.value === selected)) {
+    $('singleSelect').value = selected;
+  }
+}
+
+function estimatedSale(bar, fit) {
+  if (fit.k === null) return null;
+  return fit.preserved ? bar.originalSale : fit.k * bar.pixels;
+}
 function notify(t){const q=$('toast');q.textContent=t;q.classList.add('show');clearTimeout(timer);timer=setTimeout(()=>q.classList.remove('show'),2700)}
 function setInfo(msg,kind=''){let el=$('addInfo');el.className='msg'+(kind?' '+kind:'');el.textContent=msg}
 function resetCalibrationInputs(){mode='single';picked=[];$('searchRows').value='';$('poolSearch').value='';$('amount').value='';previewAmount();$('modeSingle').classList.add('on');$('modeGroup').classList.remove('on');$('singlePane').hidden=false;$('groupPane').hidden=true;}
 function renderOptions(){const bars=ds().bars;$('singleSelect').innerHTML=bars.map((m,i)=>`<option value="${i}">#${m.rank} ${e(m.name)} · ${m.pixels} px</option>`).join('');renderPool()}
 function renderPool(){const term=$('poolSearch').value.trim().toLowerCase(), bars=ds().bars;$('pickedCount').textContent=`已选 ${picked.length} / 5 · ${picked.reduce((t,i)=>t+bars[i].pixels,0)} px`;$('pool').innerHTML=bars.map((m,i)=>({m,i})).filter(({m})=>!term||m.name.toLowerCase().includes(term)||String(m.rank).includes(term)).map(({m,i})=>`<label class="option"><input type="checkbox" value="${i}" ${picked.includes(i)?'checked':''}><span class="rank">#${m.rank}</span><span class="name">${e(m.name)}</span><span class="len">${m.pixels} px</span></label>`).join('')||'<div class="empty">没有匹配的机型</div>'; $('pool').querySelectorAll('input').forEach(x=>x.addEventListener('change',()=>{const i=Number(x.value);if(x.checked){if(picked.length>=5){x.checked=false;notify('每组最多选择 5 款机型');return}picked.push(i)}else picked=picked.filter(n=>n!==i);picked.sort((a,b)=>a-b);renderPool()}))}
 function getFit(){const cs=ds().calibrations||[];let k=null, warn=[], statuses=[], fitMode='none', accepted=[];const th=+$('outlier').value;
- if(!cs.length)return {k,warn,statuses,fitMode,accepted};
+ if (!cs.length) {
+   const original = ds().originalFit;
+   return original ? {...original, preserved:true, warn, statuses, accepted} : {k,warn,statuses,fitMode,accepted};
+ }
  const rates=cs.map(x=>x.value/x.pixels),n=rates.length,sorted=[...rates].sort((a,b)=>a-b),med=n%2?sorted[(n-1)/2]:(sorted[n/2-1]+sorted[n/2])/2;
  const relative=rates.map(v=>Math.abs(v/med-1));
  if(n===1){accepted=[0]; statuses=['ok'];fitMode='single'}
@@ -29,30 +70,59 @@ function getFit(){const cs=ds().calibrations||[];let k=null, warn=[], statuses=[
  return {k,warn,statuses,fitMode,accepted,med,rates};
 }
 function renderCalibration(fit){const cs=ds().calibrations||[],b=ds().bars;
- if(!cs.length){$('calList').innerHTML='<div class="empty">还没有标定数据</div>'; $('fitInfo').className='msg'; $('fitInfo').textContent='添加一组已知销量后，即可推算全部机型。';return}
+ if(!cs.length){$('calList').innerHTML='<div class="empty">还没有标定数据</div>'; $('fitInfo').className='msg'; $('fitInfo').textContent=fit.preserved?'当前沿用原估算。历史存档只保留标定结果；可加入新的已知销量重算。':'添加一组已知销量后，即可推算全部机型。';return}
  $('calList').innerHTML=cs.map((a,i)=>{const status=fit.statuses[i],pct=fit.k?((a.value/a.pixels)/fit.k-1)*100:0;return `<div class="cal"><div class="calhead"><div class="calname">#${i+1} ${a.ids.map(idx=>e(b[idx].name)).join(' + ')} ${a.trackingModel?' <span class="labelchip">长表自动标定</span>':''}${a.ids.length>1?`<span class="labelchip">合计 ${a.ids.length} 款</span>`:''}</div><div class="calval">${fmt(a.value/10000,a.value/10000<1?3:2)} 万台</div><button type="button" class="xbtn" data-rm="${i}" title="移除该组标定">×</button></div><div class="smallline">柱长合计 ${a.pixels} px · ${tf(a.value/a.pixels)} 台/px · 相对拟合 ${pct>=0?'+':''}${fmt(pct,1)}%</div>${a.isDifference?`<div class="smallline">累计销量差值：${e(a.rawInput)} ${e(a.unit)} = ${fmt(a.value/(a.unit==='万台'?10000:1),2)} ${e(a.unit)}</div>`:''}${status==='outlier'?'<div class="flag">⚠ 明显偏离其他数据；已暂时排除</div>':status==='conflict'?'<div class="flag">⚠ 与另一组冲突，无法判定哪组有误</div>':status==='suspicious'?'<div class="flag">⚠ 与中位数偏差较大，建议核对</div>':''}</div>`}).join('');
  document.querySelectorAll('[data-rm]').forEach(b=>b.addEventListener('click',()=>{ds().calibrations.splice(Number(b.dataset.rm),1);renderAll(false)}));
  let msg;if(fit.warn.length){msg=fit.warn.join(' ');$('fitInfo').className='msg warn'}else if(cs.length===1){msg='只有 1 组标定，已按比例推算；添加更多已知销量可以交叉校验。';$('fitInfo').className='msg'}else{msg=`${cs.length} 组标定比例在允许偏差内，当前拟合结果可供比较。`;$('fitInfo').className='msg good'}$('fitInfo').textContent=msg;
 }
 function renderRows(fit){const d=ds(),bars=d.bars,max=bars.length?bars[0].pixels:0,term=$('searchRows').value.trim().toLowerCase(),matched=bars.filter(m=>!term||m.name.toLowerCase().includes(term)||String(m.rank)===term);$('visibleCount').textContent=`显示 ${matched.length} / ${bars.length} 款`;
- $('rows').innerHTML=matched.map(m=>{const sale=fit.k!=null?displayWan(fit.k*m.pixels):'待标定',rel=m.pixels/max*100;return `<tr><td class="rankcell">${m.rank}</td><td class="namecol">${e(m.name)}</td><td class="num">${m.pixels.toLocaleString('zh-CN')}</td><td><div class="barline"><span style="width:${rel.toFixed(2)}%"></span></div><div class="relative">${fmt(rel,1)}%</div></td><td class="num ${fit.k!=null?'sale':'pending-sale'}">${sale}</td></tr>`}).join('')||'<tr><td colspan="5" class="empty">'+(bars.length?'没有匹配的机型':'请先导入新榜单截图')+'</td></tr>';
+ const revising = Boolean(d.sourceRows);
+ $('originalEstimateHeading').hidden = $('estimateDeltaHeading').hidden = !revising;
+ $('estimateHeading').textContent = revising ? '本次估算 / 万台' : '估算销量 / 万台';
+ $('rows').innerHTML = matched.map(bar => {
+   const units = estimatedSale(bar, fit);
+   const sale = displayWan(units);
+   const rel = bar.pixels / max * 100;
+   const name = revising
+     ? `<input class="field ui-field" data-history-rank="${bar.rank}" aria-label="第 ${bar.rank} 名机型名称" value="${e(bar.name)}">`
+     : e(bar.name);
+   const previous = revising ? `<td class="num">${displayWan(bar.originalSale)}</td>` : '';
+   const delta = revising && units !== null ? Math.round(units) - bar.originalSale : 0;
+   const change = Math.abs(delta) < 500 ? '—' : (delta > 0 ? '+' : '−') + displayWan(Math.abs(delta));
+   return `<tr><td class="rankcell">${bar.rank}</td><td class="namecol">${name}</td><td class="num">${bar.pixels.toLocaleString('zh-CN')}</td><td><div class="barline"><span style="width:${rel.toFixed(2)}%"></span></div><div class="relative">${fmt(rel,1)}%</div></td>${previous}<td class="num ${units !== null ? 'sale' : 'pending-sale'}">${sale}</td>${revising ? `<td class="num estimate-delta">${change}</td>` : ''}</tr>`;
+ }).join('') || `<tr><td colspan="${revising ? 7 : 5}" class="empty">${bars.length ? '没有匹配的机型' : '请先导入新榜单截图'}</td></tr>`;
  $('mRows').textContent=bars.length+' 款';$('mMax').textContent=(max||0)+' px';$('mCal').textContent=d.calibrations.length+' 组';$('mRate').textContent=fit.k!=null?tf(fit.k)+' 台':'尚未标定';
  $('tableDesc').textContent=fit.k!=null?`${d.label} · 拟合系数 ${tf(fit.k)} 台/px · 每个机型的销量依据自身柱长推算`:`${d.label} · 已测量全部 ${bars.length} 条柱长，输入至少一组真实销量即可计算。`;
 }
 function renderCalibrationView(changeOptions=true){let d=ds();if(changeOptions)renderOptions();let fit=getFit();renderCalibration(fit);renderRows(fit);if(!d.bars.length)setInfo('导入截图后自动测量柱条。');else setInfo('确认输入的是当前榜单同一统计周期、同一口径的销量。')}
 function renderAll(changeOptions=true,switched=false){
- if(switched)$('outlier').value='0.15';
  window.SalesEstimateArchive.syncTrackingCalibrations();
  renderCalibrationView(changeOptions);
  if(!socialArchiveDataset&&!researchStudioActive())updateSocial();
  if(switched&&socialArchiveDataset)setSocialArchiveDataset(null);
  window.SalesEstimateArchive.updateControls(switched);
 }
+$('rows').addEventListener('input', event => {
+  const rank = event.target.dataset.historyRank;
+  if (!rank || !historyEstimateDraft) return;
+  const bar = ds().bars.find(item => item.rank === Number(rank));
+  bar.name = event.target.value.trim();
+  const select = $('singleSelect');
+  const selected = select.selectedIndex;
+  renderOptions();
+  select.selectedIndex = selected;
+  renderCalibration(getFit());
+  if (!socialArchiveDataset && !researchStudioActive()) updateSocial();
+  window.SalesEstimateArchive.updateControls();
+});
+
 function addCal(){const d=ds(),ids=mode==='single'?[Number($('singleSelect').value)]:[...picked];const parsed=parseAmount($('amount').value);const q=parsed?.value;const factor=Number($('inputUnit').value);if(!ids.length||ids.some(i=>!d.bars[i])){setInfo('先选择至少一款机型。','bad');return}if(mode==='group'&&(ids.length<2||ids.length>5)){setInfo('合计标定需选 2–5 款机型。','bad');return}if(!Number.isFinite(q)||q<=0){setInfo('请输入大于 0 的销量，可填数字或“本期累计-上期累计”，例如 782.87-689.03。','bad');$('amount').focus();return}let pixels=ids.reduce((sum,i)=>sum+d.bars[i].pixels,0);if(pixels<=0){setInfo('像素长度不可为 0，请检查榜单。','bad');return}
- if(d.calibrations.length>=50){setInfo('单张榜单最多加入 50 组标定。','bad');return}
- d.calibrations=d.calibrations.filter(entry=>!entry.trackingModel||entry.ids.join(',')!==ids.join(','));
+ const sameGroup = entry => entry.ids.join(',') === ids.join(',');
+ const replaceGroup = entry => (d.sourceRows || entry.trackingModel) && sameGroup(entry);
+ if(d.calibrations.length>=50&&!d.calibrations.some(replaceGroup)){setInfo('单张榜单最多加入 50 组标定。','bad');return}
+ d.calibrations=d.calibrations.filter(entry=>!replaceGroup(entry));
  d.calibrations.push({ids:[...ids],pixels,value:q*factor,rawInput:parsed.normalized,unit:$('inputUnit').selectedOptions[0].textContent,isDifference:parsed.isDifference});$('amount').value='';previewAmount();if(mode==='group'){picked=[];renderPool()};renderAll(false);notify('已加入计算列表，估算结果已更新')}
-function exportCSV(){const d=ds(),f=getFit(),rows=[['榜单','排名','机型','柱长（像素）','估算销量（台）','估算销量（万台）','相对第一名柱长（%）']];for(const m of d.bars){const v=f.k===null?'':f.k*m.pixels;rows.push([d.label,m.rank,m.name,m.pixels,v===''?'':v.toFixed(0),v===''?'':(v/10000).toFixed(4),(m.pixels/d.bars[0].pixels*100).toFixed(2)])}rows.push([]);rows.push(['标定组别','机型','合计像素','输入已知销量（台）','原始输入（数字或累计差值）','输入单位','比例（台/px）','状态']);d.calibrations.forEach((c,i)=>rows.push([i+1,c.ids.map(idx=>d.bars[idx].name).join('+'),c.pixels,c.value,c.rawInput||'',c.unit||'',(c.value/c.pixels).toFixed(6),f.statuses[i]||'']));rows.push([]);rows.push(['拟合比例 台/px',f.k??'无']);const str='﻿'+rows.map(row=>row.map(val=>'"'+String(val).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([str],{type:'text/csv;charset=utf-8-sig'}));const a=document.createElement('a');a.href=url;a.download=(d.label.replace(/[^a-zA-Z0-9一-龥]+/g,'_')||'榜单')+'_销量像素推算.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('CSV 已导出')}
+function exportCSV(){const d=ds(),f=getFit(),rows=[['榜单','排名','机型','柱长（像素）','估算销量（台）','估算销量（万台）','相对第一名柱长（%）']];for(const m of d.bars){const v=estimatedSale(m,f)??'';rows.push([d.label,m.rank,m.name,m.pixels,v===''?'':v.toFixed(0),v===''?'':(v/10000).toFixed(4),(m.pixels/d.bars[0].pixels*100).toFixed(2)])}rows.push([]);rows.push(['标定组别','机型','合计像素','输入已知销量（台）','原始输入（数字或累计差值）','输入单位','比例（台/px）','状态']);d.calibrations.forEach((c,i)=>rows.push([i+1,c.ids.map(idx=>d.bars[idx].name).join('+'),c.pixels,c.value,c.rawInput||'',c.unit||'',(c.value/c.pixels).toFixed(6),f.statuses[i]||'']));rows.push([]);rows.push(['拟合比例 台/px',f.k??'无']);const str='﻿'+rows.map(row=>row.map(val=>'"'+String(val).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([str],{type:'text/csv;charset=utf-8-sig'}));const a=document.createElement('a');a.href=url;a.download=(d.label.replace(/[^a-zA-Z0-9一-龥]+/g,'_')||'榜单')+'_销量像素推算.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('CSV 已导出')}
 function parseImage(image){const canvas=document.createElement('canvas'),w=image.naturalWidth,h=image.naturalHeight;canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,w,h).data;const y0=Math.floor(h*.07),y1=Math.floor(h*.97),x0=Math.floor(w*.08),x1=Math.floor(w*.96),minCount=Math.max(35,Math.floor(w*.025));let lines=[];
  for(let y=y0;y<y1;y++){let count=0,first=-1,last=-1;for(let x=x0;x<x1;x++){let p=(y*w+x)*4,r=data[p],g=data[p+1],b=data[p+2];if(b-r>23&&b-g>8&&r<175){count++;if(first<0)first=x;last=x}}if(count>=minCount)lines.push({y,first,last,count})}
  let groups=[];for(let line of lines){const last=groups.at(-1);if(!last||line.y>last.at(-1).y+1)groups.push([line]);else last.push(line)}groups=groups.filter(g=>g.length>=3&&g.length<=Math.max(22,Math.ceil(h*.025)));
@@ -370,8 +440,12 @@ $('imageUpload').onchange = async event => {
     $('uploadResult').textContent = `已识别 ${data.bars.length} 条蓝色柱条。起点 x ≈ ${data.base}px。请核对排名及柱长。`;
     $('customNames').value = '';
     $('nameImportStatus').hidden = true;
-    resetCalibrationInputs();
-    renderAll(true, true);
+    newRankingControls = null;
+    if (!historyEstimateDraft) {
+      $('outlier').value = '0.15';
+      resetCalibrationInputs();
+      renderAll(true, true);
+    }
 
     rankingImage = image;
     rankingCropRight.max = data.width;

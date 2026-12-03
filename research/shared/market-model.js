@@ -3,12 +3,6 @@
   const namespace = root.SalesResearch;
 
   // Apple capture rate is a derived range, not an independent input.
-  function coverageReportedTrend(value){
-    const match=String(value||'').normalize('NFKC').match(/(下降|下跌|下滑|回落|减少|降低|上升|上涨|增长|提升|增加|回升)[^\d%+\-]*(\d+(?:\.\d+)?)\s*%/);
-    if(!match)return null;
-    const v=Number(match[2]),down=/下降|下跌|下滑|回落|减少|降低/.test(match[1]);
-    return !Number.isFinite(v)||(down&&v>100)?null:down?-v:v;
-  }
   function marketModelRecords({boards,marketRows,expandedByPeriod,sixGroups,col},cfg){
     const markets=new Map((marketRows||[]).map(m=>[m.week.replace('W','-W'),m]));
     const records=boards.map(w=>{
@@ -66,7 +60,7 @@
         rankLayers,period:w.period,originalCount:w.originalCount,count:w.count,total:w.valid?w.total:null,
         A,p,cutoff,market,valid,status,anchor,low,high,center,interval,skuConflict,bindingAnchor,brandTightening,brandConflict,
         captureMin,captureMax,captureMid,coverageMin,coverageMax,expandedCoverageMin,expandedCoverageMax,expandedCoverageMid,
-        reported:market?.trend||'',reportedGrowth:coverageReportedTrend(market?.trend),modelGrowth:null,gap:null,
+        reported:market?.trend||'',reportedGrowth:root.MarketShareData.parseReportedTrend(market?.trend),modelGrowth:null,gap:null,
         growthLow:null,growthHigh:null,check:'证据不足',alert:'',streak:0};
     });
     let streak=0;

@@ -49,10 +49,10 @@
   --model-width:min(var(--model-custom-width,128px),var(--model-max));
  }
 }
-.database-date-check{margin:12px 0;padding:10px 12px;border:1px solid currentColor;border-radius:8px;background:var(--gtbg);color:var(--green)}
-.database-date-check.has-missing{background:var(--ltbg);color:var(--red)}
-.database-date-check p{margin:6px 0 0;color:inherit}
-.database-date-check ul{margin:6px 0 0;padding-inline-start:24px;max-height:24vh;overflow:auto;overflow-wrap:anywhere}
+.database-save-check{margin:12px 0;padding:10px 12px;border:1px solid currentColor;border-radius:8px;background:var(--gtbg);color:var(--green)}
+.database-save-check.has-missing{background:var(--ltbg);color:var(--red)}
+.database-save-check p{margin:6px 0 0;color:inherit}
+.database-save-check ul{margin:6px 0 0;padding-inline-start:24px;max-height:24vh;overflow:auto;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -140,10 +140,10 @@
  <form id="databaseForm">
   <div class="dialog-head"><h2 id="databaseTitle">保存整张表的改动</h2></div>
   <p id="databaseReview" role="status"></p>
-  <div id="databaseDateCheck" class="database-date-check" role="status" hidden>
-   <strong id="databaseDateTitle"></strong>
-   <ul id="databaseDateModels"></ul>
-   <p id="databaseDateHint"></p>
+  <div id="databaseSaveCheck" class="database-save-check" role="status" hidden>
+   <strong id="databaseCheckTitle"></strong>
+   <ul id="databaseCheckIssues"></ul>
+   <p id="databaseCheckHint"></p>
   </div>
   <p id="databaseError" class="error-text" role="alert"></p>
   <div class="dialog-actions"><button id="cancelDatabaseSave" type="button">取消</button><button id="confirmDatabaseSave" class="primary" type="submit" disabled>确认保存</button></div>
@@ -1165,7 +1165,7 @@ function setDatabasePhase(pending,phase,message=''){
  const button=$('confirmDatabaseSave');
  button.disabled=phase!=='ready'&&phase!=='verify_needed';
  button.textContent=phase==='verify_needed'?'核实保存结果':phase==='saving'?'正在保存…'
-  :phase==='ready'&&pending.missingSaleDates.length?'仍要保存':'确认保存';
+  :phase==='ready'&&pending.check?.issues.length?'仍要保存':'确认保存';
  $('databaseError').textContent=message;
 }
 function databaseFailure(pending,error,next){
@@ -1187,20 +1187,38 @@ function trackingModelsMissingSaleDate(rows){
  }
  return [...missing.values()];
 }
-function showDatabaseDateCheck(missing){
- const hasMissing=missing.length>0;
- const result=$('databaseDateCheck'),list=$('databaseDateModels');
- result.classList.toggle('has-missing',hasMissing);
- $('databaseDateTitle').textContent=hasMissing
-  ? '提醒：'+missing.length+' 个机型或系列未填写正式开售日期'
-  : '正式开售日期检查通过';
- list.replaceChildren(...missing.map(label=>node('li',label)));
- list.hidden=!hasMissing;
- $('databaseDateHint').textContent=hasMissing
-  ? '请返回扩展销量表，在「正式开售日期」列补填。继续保存会保留这些空白日期。'
-  : '本次核对的机型或系列均已填写正式开售日期。';
+function databaseSaveCheck(sheet,rows){
+ if(sheet==='tracking'){
+  const issues=trackingModelsMissingSaleDate(rows);
+  return {
+   issues,
+   title:issues.length?'提醒：'+issues.length+' 个机型或系列未填写正式开售日期':'正式开售日期检查通过',
+   hint:issues.length?'请返回扩展销量表，在「正式开售日期」列补填。继续保存会保留这些空白日期。'
+    :'本次核对的机型或系列均已填写正式开售日期。'
+  };
+ }
+ if(sheet==='market-share'){
+  const issues=rows.filter(([,trend])=>MarketShareData.parseReportedTrend(trend)===null)
+   .map(([period,trend])=>period.replace('-W','W')+' · '+(String(trend??'').trim()?'「'+trend+'」':'未填写趋势'));
+  return {
+   issues,
+   title:issues.length?'提醒：'+issues.length+' 周趋势无法识别为涨跌百分比':'趋势格式检查通过',
+   hint:issues.length?'例如「上升约10%」或「下降接近10%」。继续保存会保留原文，该周无法用于大盘涨跌幅校验。'
+    :'本次核对的趋势均可解析为涨跌百分比。'
+  };
+ }
+ return null;
+}
+function showDatabaseSaveCheck({issues,title,hint}){
+ const hasIssues=issues.length>0;
+ const result=$('databaseSaveCheck'),list=$('databaseCheckIssues');
+ result.classList.toggle('has-missing',hasIssues);
+ $('databaseCheckTitle').textContent=title;
+ list.replaceChildren(...issues.map(label=>node('li',label)));
+ list.hidden=!hasIssues;
+ $('databaseCheckHint').textContent=hint;
  result.hidden=false;
- $('cancelDatabaseSave').textContent=hasMissing?'返回检查':'取消';
+ $('cancelDatabaseSave').textContent=hasIssues?'返回检查':'取消';
 }
 
 async function reviewDatabase(sheet){
@@ -1230,12 +1248,12 @@ async function reviewDatabase(sheet){
   const rows=isRankings?null:isTracking?longRows():isMarket
    ? marketRows.map(([period,...shares])=>[parsePeriod(period,NaN),...shares])
    : master.rows.map(record=>MASTER_HEADER.map(field=>record[field]??''));
-  const missingSaleDates=isTracking?trackingModelsMissingSaleDate(rows):[];
-  pending={sheet,name,content:sheetContent(sheet),rows,edits,missingSaleDates,revision:databaseRevision[sheet],restored:snapshotRestoreVersion};
+  const check=databaseSaveCheck(sheet,rows);
+  pending={sheet,name,content:sheetContent(sheet),rows,edits,check,revision:databaseRevision[sheet],restored:snapshotRestoreVersion};
   databaseSave=pending;
   $('databaseTitle').textContent='保存'+name;
   $('databaseReview').textContent='正在核对当前表格与数据库的差异…';
-  $('databaseDateCheck').hidden=true;
+  $('databaseSaveCheck').hidden=true;
   $('cancelDatabaseSave').textContent='取消';
   $('databaseError').textContent='';
   setDatabasePhase(pending,'reviewing');
@@ -1248,7 +1266,7 @@ async function reviewDatabase(sheet){
    return;
   }
   const {added,updated,removed}=result;
-  if(isTracking)showDatabaseDateCheck(pending.missingSaleDates);
+  if(pending.check)showDatabaseSaveCheck(pending.check);
   if(!hasDatabaseChanges(result)){
    if(isTracking){sourceSales=pending.content;dirty=false;}
    else if(isMarket)sourceMarket=pending.content;

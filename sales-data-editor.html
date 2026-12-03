@@ -49,6 +49,10 @@
   --model-width:min(var(--model-custom-width,128px),var(--model-max));
  }
 }
+.database-date-check{margin:12px 0;padding:10px 12px;border:1px solid currentColor;border-radius:8px;background:var(--gtbg);color:var(--green)}
+.database-date-check.has-missing{background:var(--ltbg);color:var(--red)}
+.database-date-check p{margin:6px 0 0;color:inherit}
+.database-date-check ul{margin:6px 0 0;padding-inline-start:24px;max-height:24vh;overflow:auto;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -136,6 +140,11 @@
  <form id="databaseForm">
   <div class="dialog-head"><h2 id="databaseTitle">保存整张表的改动</h2></div>
   <p id="databaseReview" role="status"></p>
+  <div id="databaseDateCheck" class="database-date-check" role="status" hidden>
+   <strong id="databaseDateTitle"></strong>
+   <ul id="databaseDateModels"></ul>
+   <p id="databaseDateHint"></p>
+  </div>
   <p id="databaseError" class="error-text" role="alert"></p>
   <div class="dialog-actions"><button id="cancelDatabaseSave" type="button">取消</button><button id="confirmDatabaseSave" class="primary" type="submit" disabled>确认保存</button></div>
  </form>
@@ -1155,7 +1164,8 @@ function setDatabasePhase(pending,phase,message=''){
  pending.phase=phase;
  const button=$('confirmDatabaseSave');
  button.disabled=phase!=='ready'&&phase!=='verify_needed';
- button.textContent=phase==='verify_needed'?'核实保存结果':phase==='saving'?'正在保存…':'确认保存';
+ button.textContent=phase==='verify_needed'?'核实保存结果':phase==='saving'?'正在保存…'
+  :phase==='ready'&&pending.missingSaleDates.length?'仍要保存':'确认保存';
  $('databaseError').textContent=message;
 }
 function databaseFailure(pending,error,next){
@@ -1169,6 +1179,29 @@ function databasePayload(pending,action){
 }
 const hasDatabaseChanges = ({added,updated,removed}) => Boolean(added||updated||removed);
 function sheetContent(sheet){return sheet==='tracking'?salesContent():sheet==='models'?masterContent():sheet==='rankings'?rankingContent():marketContent();}
+
+function trackingModelsMissingSaleDate(rows){
+ const missing=new Map();
+ for(const [brand,model,,date] of rows){
+  if(!String(date??'').trim())missing.set(rowKey(brand,model),brand+' '+model);
+ }
+ return [...missing.values()];
+}
+function showDatabaseDateCheck(missing){
+ const hasMissing=missing.length>0;
+ const result=$('databaseDateCheck'),list=$('databaseDateModels');
+ result.classList.toggle('has-missing',hasMissing);
+ $('databaseDateTitle').textContent=hasMissing
+  ? '提醒：'+missing.length+' 个机型或系列未填写正式开售日期'
+  : '正式开售日期检查通过';
+ list.replaceChildren(...missing.map(label=>node('li',label)));
+ list.hidden=!hasMissing;
+ $('databaseDateHint').textContent=hasMissing
+  ? '请返回扩展销量表，在「正式开售日期」列补填。继续保存会保留这些空白日期。'
+  : '本次核对的机型或系列均已填写正式开售日期。';
+ result.hidden=false;
+ $('cancelDatabaseSave').textContent=hasMissing?'返回检查':'取消';
+}
 
 async function reviewDatabase(sheet){
  const isTracking=sheet==='tracking',isMarket=sheet==='market-share',isRankings=sheet==='rankings';
@@ -1197,10 +1230,13 @@ async function reviewDatabase(sheet){
   const rows=isRankings?null:isTracking?longRows():isMarket
    ? marketRows.map(([period,...shares])=>[parsePeriod(period,NaN),...shares])
    : master.rows.map(record=>MASTER_HEADER.map(field=>record[field]??''));
-  pending={sheet,name,content:sheetContent(sheet),rows,edits,revision:databaseRevision[sheet],restored:snapshotRestoreVersion};
+  const missingSaleDates=isTracking?trackingModelsMissingSaleDate(rows):[];
+  pending={sheet,name,content:sheetContent(sheet),rows,edits,missingSaleDates,revision:databaseRevision[sheet],restored:snapshotRestoreVersion};
   databaseSave=pending;
   $('databaseTitle').textContent='保存'+name;
   $('databaseReview').textContent='正在核对当前表格与数据库的差异…';
+  $('databaseDateCheck').hidden=true;
+  $('cancelDatabaseSave').textContent='取消';
   $('databaseError').textContent='';
   setDatabasePhase(pending,'reviewing');
   databaseDialog.showModal();
@@ -1212,6 +1248,7 @@ async function reviewDatabase(sheet){
    return;
   }
   const {added,updated,removed}=result;
+  if(isTracking)showDatabaseDateCheck(pending.missingSaleDates);
   if(!hasDatabaseChanges(result)){
    if(isTracking){sourceSales=pending.content;dirty=false;}
    else if(isMarket)sourceMarket=pending.content;

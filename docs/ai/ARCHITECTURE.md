@@ -39,6 +39,7 @@ GitHub Actions 在读取静态站快照前，可将四份正式 CSV 的变更增
 独立 MCP Worker 仅通过主站已有公开只读 API 获取正式数据，不绑定 D1 或复用管理凭据。客户端部署与访问规范见 [AI 数据读取](DATABASE_ACCESS.md)。
 
 ## 运行、发布与验收
+- 主站仅由 Cloudflare Workers Builds 的 master 自动部署；Wrangler 构建入口 `npm run build:worker` 经 `scripts/guard-worker-deploy.mjs` 检查 CI 环境和分支，根目录 `npm run deploy` 拒绝手动部署。普通 `npm run build` 及 GitHub Pages 不受影响。独立 MCP 部署与公开数据读取保持独立。详见 [部署指南](../CLOUDFLARE_DEPLOYMENT.md)。
 
 - 前端架构看板是独立维护页面。本地静态 HTTP 服务、Cloudflare Workers 和 GitHub Pages 均可在站点基路径下打开 `docs/arch-map.html`。构建按白名单将看板及同目录的 `deps-graph.json` 发布到 `dist/docs/`，页面启动时读取该快照。通过「导入 / 预览 JSON」可选择一份或多份全站或分页面报告，重叠页面采用扫描时间最新的一份。导入结果在当前标签页内生效。直接打开 HTML 文件时可手动选择报告。
 - 本地在仓库根目录执行 `python3 -m http.server 8000`，访问 `http://localhost:8000/`（跳转销量增量追踪模块）；热销机型与榜单研究模块本地入口为 `/sales-estimator.html`。本地静态预览无需构建；仓库已包含固定版本的 OFL WOFF2 字体、许可文件和 cmap 字形清单（`image-fonts/`），正常本地预览及生产构建无需重新下载或压缩。`npm run build` 复用并复制该目录，生成 WOFF2 不可变缓存头；资源缺失或需要重建时先安装开发依赖，再执行 `npm run fonts`。两模块共用根路径字体资源，首屏预热等宽字体，中文字体按导出需求加载，已缓存字体可从 Cache Storage 恢复；PNG 导出遇字体加载失败或缺字时阻止下载。

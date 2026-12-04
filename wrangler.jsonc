@@ -14,7 +14,7 @@
     }
   },
   "build": {
-    "command": "npm run build"
+    "command": "npm run build:worker"
   },
   "assets": {
     "directory": "./dist",

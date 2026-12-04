@@ -9,6 +9,7 @@
 | 共用 ISO 自然周 | iso-sales-week.js | `isoWeek1Monday`、`isoWeekMonday`；销量数据处理、微博销量解析、Worker 和榜单研究复用，各入口继续校验各自的日期格式和年份范围 |
 | 共用销量长表结构与校验 | sales-long-data.js | `COLUMNS`、`isRecordType`、`isDecimal`、`numberText`、`recordKey`、`sameModelMetadata`、`addUniqueRecord`；表头策略与品牌名归一化由读取入口决定 |
 | 全站导航、主题、首页跳转、页面会话状态 | index.html、site-shell.js | `routes`（默认销量增量追踪模块）、`pages`、`applyTheme` / `toggleTheme` / `createDeploymentLink`、`sessionRead` / `sessionWrite`；生产路径另看 scripts/build-cloudflare.mjs |
+| 主站部署防误操作 | package.json、wrangler.jsonc、scripts/guard-worker-deploy.mjs | 根目录 `deploy` 拒绝；`build:worker` 核对 Workers Builds CI 与 master 后调用普通构建；MCP 独立入口 `services/data-mcp/package.json`。 |
 | 全站导航 · 当前部署提交 | scripts/build-cloudflare.mjs、site-shell.js、site-shell.css | `prepareModulePage` 将构建工作区的 Git HEAD 写入页面及导航资源 URL；导航显示 7 位短 SHA 并链接完整提交；`createDeploymentLink` 使用 `data-platform` 标识当前部署平台，图标与窄屏布局由 site-shell.css 控制。 |
 | AI 客户端正式数据读取 | services/data-mcp/src.mjs、docs/ai/DATABASE_ACCESS.md | `get_data_status` / `query_sales_data` → 固定主站公开 GET API；跨表分析使用 `/api/snapshot` |
 | D1 运行时读取（含 GitHub Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readProject` / `projectSupportsAdmin` → `readData`；构建注入 `SALES_PAGES_API_ORIGIN`，公开四表允许跨域 |

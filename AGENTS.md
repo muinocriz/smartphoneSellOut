@@ -36,6 +36,13 @@ git log -4 --oneline -- sales-increment.js
 
 需要生产销量数据时，优先按 [AI 数据读取](docs/ai/DATABASE_ACCESS.md) 使用现有公开 API 或 MCP；跨表分析使用同一快照，不访问管理员接口。
 
+## Cloudflare 部署安全规则
+
+- 主站 `smartphonesellout` 只通过 GitHub master 触发 Cloudflare Workers Builds 自动部署；日常开发提交并推送即可。未经用户明确授权，不得手动部署、上传/切换生产版本、回滚或通过 API 修改生产部署。
+- 主站根目录的 `npm run deploy` 已禁用；不要执行 `wrangler deploy`、`wrangler versions upload/deploy` 或绕过构建保护。不要用旧工作区或旧 dist 覆盖线上版本。授权的紧急恢复优先使用 Cloudflare 控制台回滚到已核对的 master 构建版本。
+- 独立 MCP Worker `smartphonesellout-data-mcp` 按 [AI 数据读取](docs/ai/DATABASE_ACCESS.md) 的显式目录及配置命令部署；部署前核对 Worker 名称、配置路径及 Git 版本。MCP 部署不得影响主站。
+- 公开 API/MCP 只读查询无需部署或终端登录，继续按 AI 正式数据读取约定执行。部署保护不改变 D1 数据或读写接口权限。
+
 ## 开发与交付
 
 - 默认直接提交 `master`；用户指定工作分支或审核流程时按当次要求执行。

@@ -2,10 +2,14 @@
 
 ## Cloudflare Workers
 
-Cloudflare 从公开仓库的 `master` 分支部署 `smartphonesellout`。构建命令为 `npm run build`，部署命令为 `npx wrangler deploy`。静态资源目录为 `dist/`，发布文件由 `studio-assets.mjs` 列出。
+Cloudflare 从公开仓库的 `master` 分支部署 `smartphonesellout`。Cloudflare 控制台的构建命令留空，部署命令为 `npx wrangler deploy`，由 `wrangler.jsonc` 的自定义构建命令 `npm run build:worker` 先校验 Workers Builds 的 `WORKERS_CI=1`、`WORKERS_CI_BRANCH=master`，再运行普通静态构建。静态资源目录为 `dist/`，发布文件由 `studio-assets.mjs` 列出。
 
 三个模块及其已发布数据均允许匿名访问。热销机型与榜单研究模块在生产环境使用 `/studio/`，同目录包含榜单历史、研究脚本及构建生成的销量面板。市场份额模块的页面已下线，市场份额 CSV 和解析器仍保留根路径及 `/studio/` 副本，供热销机型与榜单研究模块研究使用；旧版销量追踪模块已下线，根路径通过轻量 index.html 跳转销量增量追踪模块，扩展销量表 `sales-long.csv` 随站点发布，历史宽表 `data.csv` 保留在仓库。本地开发直接从仓库根目录读取文件。
 
+
+### 部署防误操作
+
+主站日常发布只需同步、提交并推送 master。根目录 `npm run deploy` 始终拒绝；根目录直接运行 Wrangler 的构建命令也会在非 Workers Builds master 环境中停止（包括使用该构建入口的本地 Wrangler 开发）。本地静态预览仍可运行 `npm run build`，GitHub Pages 工作流仍使用原构建命令。该保护是防误操作而非权限边界：旧检出、跳过构建、伪造环境变量或直接 API 操作仍可能绕过。不要给日常 AI/终端不必要的生产写权限；不要绕过保护。授权的紧急恢复优先在 Cloudflare 控制台选择已核对的 master 构建版本回滚，并核对网页导航提交号；Worker 回滚不回滚 D1。MCP 独立发布按 [AI 数据读取](ai/DATABASE_ACCESS.md) 执行，公开只读查询无需部署。
 
 ### 初始化 D1
 

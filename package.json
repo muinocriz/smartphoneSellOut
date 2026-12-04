@@ -4,7 +4,8 @@
   "scripts": {
     "build": "node scripts/build-cloudflare.mjs",
     "fonts": "node scripts/prepare-image-fonts.mjs",
-    "deploy": "wrangler deploy",
+    "deploy": "node scripts/guard-worker-deploy.mjs --manual",
+    "build:worker": "node scripts/guard-worker-deploy.mjs",
     "snapshot:d1": "node scripts/export-db-snapshot.mjs",
     "generate:panel": "node scripts/generate-sales-panel.mjs"
   },

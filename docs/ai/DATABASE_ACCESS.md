@@ -7,12 +7,12 @@
 在已授权 Cloudflare 的终端运行：
 
 ```sh
-git pull --autostash
-cd services/data-mcp
-npm install
-npx wrangler login
-npm run deploy
+git pull --autostash && \
+npm --prefix services/data-mcp install && \
+npm --prefix services/data-mcp run deploy
 ```
+
+从仓库根目录执行上述命令，前一步失败即停止。若尚未登录，先执行 `npm --prefix services/data-mcp exec -- wrangler login`；登录不等于部署。脚本显式指定独立配置与 Worker 名称，不运行主站部署命令。仅查询数据时无需执行这些命令。
 
 以 Wrangler 输出的实际 URL 加 /mcp 为连接地址。若账号使用既有 zirconium 子域名，预计为 https://smartphonesellout-data-mcp.zirconium.workers.dev/mcp 。首次安装生成的依赖锁文件应由维护者核对后提交。独立 Worker 不使用主站构建或 D1 迁移。
 

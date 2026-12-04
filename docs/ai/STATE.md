@@ -1,5 +1,7 @@
 # 开发状态 · 2026-11-29
 
+主站部署防误操作：2026-12-04 21:54 的 Wrangler 手动版本 `4fc5e136` 覆盖 master 自动构建 `09b32bfe`，具体终端来源未确认。新增根目录部署拒绝与 Wrangler CI 构建保护，MCP 显式目标不变；待维护者验收自动部署及查询，未执行测试。见 `scripts/guard-worker-deploy.mjs`（随本次改动）。
+
 独立 AI 数据读取 MCP 已新增（`services/data-mcp/`，随本次改动）；尚未部署及连接客户端，待用户验收。操作见 [AI 数据读取](DATABASE_ACCESS.md)。
 
 热销机型与榜单研究模块出图台支持面板折叠、拖动排序和浏览器本地恢复（studio-panel-layout.js，随本次改动，待用户验收）。

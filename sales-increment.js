@@ -76,6 +76,54 @@ function groupRecordsByKey(){
   }
   return grouped;
 }
+function isTrustedWeekly(row){
+  return Boolean(row.weekly&&!row.weekly.estimated&&['=','≈'].includes(row.weekly.op)&&row.weekly.value>=0);
+}
+function fillWeeklyGaps(rows,fitMode){
+  const maxGap=3;
+  const trusted=[];
+  for(let i=0;i<rows.length;i++)if(isTrustedWeekly(rows[i]))trusted.push(i);
+  for(let idx=0;idx<trusted.length-1;idx++){
+    const l=trusted[idx],r=trusted[idx+1],gap=r-l-1;
+    if(gap<1||gap>maxGap)continue;
+    if(rows.slice(l+1,r).some(row=>row.weekly||row.cumulative))continue;
+    const dL=rows[l].weekly.value,dR=rows[r].weekly.value;
+    let est=Array.from({length:gap},(_,j)=>{
+      const u=(j+1)/(gap+1);
+      return fitMode&&dL>0&&dR>0?Math.exp((1-u)*Math.log(dL)+u*Math.log(dR)):(1-u)*dL+u*dR;
+    });
+    let leftAnchor=-1,rightAnchor=-1,knownSum=0;
+    for(let k=l;k>=0;k--){
+      const c=rows[k].cumulative;
+      if(c){
+        if(!c.estimated&&['=','≈'].includes(c.op))leftAnchor=k;
+        break;
+      }
+      if(!isTrustedWeekly(rows[k]))break;
+      knownSum+=rows[k].weekly.value;
+    }
+    if(leftAnchor>=0){
+      for(let k=r;k<rows.length;k++){
+        if(!isTrustedWeekly(rows[k]))break;
+        knownSum+=rows[k].weekly.value;
+        const c=rows[k].cumulative;
+        if(c){
+          if(!c.estimated&&['=','≈'].includes(c.op))rightAnchor=k;
+          break;
+        }
+      }
+    }
+    if(leftAnchor>=0&&rightAnchor>=0){
+      const rem=rows[rightAnchor].cumulative.value-rows[leftAnchor].cumulative.value-knownSum;
+      if(rem<-1e-9)continue;
+      const target=Math.max(0,rem),sum=est.reduce((a,b)=>a+b,0);
+      est=sum>0?est.map(v=>v*target/sum):Array.from({length:gap},()=>target/gap);
+    }
+    for(let j=0;j<gap;j++){
+      rows[l+1+j].weekly={value:est[j],op:'≈',estimated:true,gapFill:true};
+    }
+  }
+}
 function seriesRows(key,grouped){
   const date=metadata[key][3].split(/[/.\-]/).map(Number);
   const first=IsoSalesWeek.firstFullWeekMonday(date);
@@ -87,7 +135,8 @@ function seriesRows(key,grouped){
     const t=monday(period);
     return {period,cumulative,direct,weekly:diff||direct,life:IsoSalesWeek.lifecycleWeekIndex(t,first)};
   });
-  if(byId('gap').dataset.value==='raw')return rows;
+  const gapMode=byId('gap').dataset.value;
+  if(gapMode==='raw')return rows;
   let left=-1;
   for(let i=0;i<rows.length;i++){
     const right=rows[i].cumulative;
@@ -101,7 +150,7 @@ function seriesRows(key,grouped){
     if(i-start===1&&!lower&&!approx)continue;
     // A direct weekly record constrains the interval; leave the other weeks unestimated.
     if(rows.slice(start+1,i+1).some(r=>r.direct))continue;
-    const slope=byId('gap').dataset.value==='fit'?trendSlope(rows,start):0;
+    const slope=gapMode==='fit'?trendSlope(rows,start):0;
     const count=i-start,total=right.value-anchor.value;
     const shift=Math.max(0,(count-1)*slope);
     const weights=Array.from({length:count},(_,j)=>Math.exp(j*slope-shift));
@@ -114,27 +163,28 @@ function seriesRows(key,grouped){
       if(j<count-1)row.cumulative={value:cumulative,op:'≈',estimated:true,lowerBound:lower};
     }
   }
+  fillWeeklyGaps(rows,gapMode==='fit');
   const errorBand=byId('errorBand').value;
   const errorRate=Number(byId('errorRate').value)/100;
   let linearErr=0,sqErr=0;
   for(let i=1;i<rows.length;i++){
-    const row=rows[i],prev=rows[i-1].cumulative,direct=row.direct;
+    const row=rows[i],prev=rows[i-1].cumulative,step=row.direct||(row.weekly?.gapFill?row.weekly:null);
     if(row.cumulative){
       if(!row.weekly&&!row.cumulative.estimated&&['=','≈'].includes(row.cumulative.op)&&prev?.derivedFromWeekly&&row.cumulative.value>=prev.value){
         row.weekly={value:row.cumulative.value-prev.value,op:'≈',estimated:true};
       }
       linearErr=0;sqErr=0;continue;
     }
-    if(!prev||!direct){linearErr=0;sqErr=0;continue}
+    if(!prev||!step){linearErr=0;sqErr=0;continue}
     if((prev.estimated&&!prev.derivedFromWeekly)||!['=','≈'].includes(prev.op)){linearErr=0;sqErr=0;continue}
-    if(!['=','≈'].includes(direct.op)||direct.value<0){linearErr=0;sqErr=0;continue}
-    if(direct.op==='≈'){
-      const stepErr=errorRate*direct.value;
+    if(!['=','≈'].includes(step.op)||step.value<0){linearErr=0;sqErr=0;continue}
+    if(step.op==='≈'){
+      const stepErr=errorRate*step.value;
       linearErr+=stepErr;
       sqErr+=stepErr*stepErr;
     }
     const err=errorBand==='linear'?linearErr:errorBand==='sqrt'?Math.sqrt(sqErr):0;
-    const next={value:prev.value+direct.value,op:'≈',estimated:true,derivedFromWeekly:true};
+    const next={value:prev.value+step.value,op:'≈',estimated:true,derivedFromWeekly:true};
     if(err>0)next.error=err;
     row.cumulative=next;
   }

@@ -51,6 +51,16 @@
    - 区间中间缺失周（`j < count - 1`）写入 `row.cumulative = { value: cumulative, op: '≈', estimated: true, lowerBound }`；
    - 终点 `i` 保留原始 `cumulative`，不覆写。
 
+### 阶段 2.5：短缺口夹逼周增量插补（`linear` / `fit` 执行，`fillWeeklyGaps`）
+
+当两个可信非负周增量（阶段 1 原始 `=`/`≈` 直接周记录或相邻双 `=` 精确累计差，不含估算值）之间连续缺失 **1～3 周**，且缺口内部既无周记录也无原始累计时：
+
+1. **内插先验**：
+   - **线性插值（`linear`）**：按两侧可信周增量做算术线性内插；
+   - **历史趋势约束（`fit`）**：两侧均大于 0 时做对数内插 $\exp((1-u)\ln d_L + u\ln d_R)$，任一端为 0 时退回算术线性内插。
+2. **锚点总量校正**：若该缺口恰好唯一夹在两侧原始 `=`/`≈` 累计锚点之间（其余周均为可信周增量），按剩余总量 $C_{\text{右}} - C_{\text{左}} - \sum d_{\text{已知}}$ 对先验权重归一化（剩余量为负表示原始数据矛盾，跳过插补）。
+3. **输出结果**：写入 `row.weekly = { value, op: '≈', estimated: true, gapFill: true }`（不修改原始 `direct`），不在最后一条观测之后外推。
+
 ### 阶段 3：周增量向后递推累计、交替断点反算与误差带（`linear` / `fit` 执行）
 
 从 `i = 1` 到末尾顺序扫描 `rows`，维护当前连续递推的误差累积量 `linearErr` 与 `sqErr`：
@@ -60,12 +70,12 @@
      `row.weekly = { value: row.cumulative.value - prev.value, op: '≈', estimated: true }`。
    - **锚点重置**：无论是否触发反算，均将 `linearErr = 0; sqErr = 0`，不覆写原始 `cumulative`。
 2. **本周无 `row.cumulative`**：
-   - **向后递推条件**：前一周 `prev` 存在且为原始 `=`/`≈` 累计或上一步递推累计（排除阶段 2 缺失周插值结果，即不允许 `prev.estimated && !prev.derivedFromWeekly`），且本周存在直接周记录 `direct` 满足 `['=', '≈'].includes(direct.op)` 与 `direct.value >= 0`。
-   - 任一条件不满足（如遇 `>=`、`<` 或缺周）：停止递推并归零 `linearErr`、`sqErr`。
+   - **向后递推条件**：前一周 `prev` 存在且为原始 `=`/`≈` 累计或上一步递推累计（排除阶段 2 缺失周插值结果，即不允许 `prev.estimated && !prev.derivedFromWeekly`），且本周存在直接周记录 `direct` 或阶段 2.5 夹逼插补增量（`weekly.gapFill`）满足 `['=', '≈'].includes(step.op)` 与 `step.value >= 0`。
+   - 任一条件不满足（如遇 `>=`、`<` 或超过 3 周缺口/尾部缺失）：停止递推并归零 `linearErr`、`sqErr`。
    - 满足时生成参考累计：
-     `row.cumulative = { value: prev.value + direct.value, op: '≈', estimated: true, derivedFromWeekly: true }`。
+     `row.cumulative = { value: prev.value + step.value, op: '≈', estimated: true, derivedFromWeekly: true }`。
 3. **可选误差带累积**：
-   - 仅当 `direct.op === '≈'` 时累积单周误差 `stepErr = errorRate * direct.value`（`direct.op === '='` 不增加误差）：
+   - 仅当 `step.op === '≈'`（含原始 `≈` 周增量及阶段 2.5 夹逼插补周）时累积单周误差 `stepErr = errorRate * step.value`（`step.op === '='` 不增加误差）：
      - `linear`（线性累加）：`linearErr += stepErr`，`err = linearErr`；
      - `sqrt`（随机独立）：`sqErr += stepErr²`，`err = √sqErr`；
      - `off`（关闭，默认）：`err = 0`。

@@ -4,7 +4,23 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-12-04
+
+- [cd1251f](https://github.com/muinocriz/smartphoneSellOut/commit/cd1251f2dd7613418e01ec28dc04b7c11e18dd54) / [bab7ae4](https://github.com/muinocriz/smartphoneSellOut/commit/bab7ae49430afc3964009985fbb02938c72a4a13)：销量数据处理模块的市场份额微博导入新增 DeepSeek 解析入口，支持用品牌代称撰写的周报，并核对华为集团与星芒口径。保留标准格式入口；AI 结果须经格式校验和人工勾选，仅合入可撤销草稿。
+
+- [dd6ea4e](https://github.com/muinocriz/smartphoneSellOut/commit/dd6ea4ed8c5b3b5e4525c0d226ddfe7f35f14f4b)：为 Cloudflare 主站增加部署防误操作保护，阻止从仓库根目录手动部署，日常发布由 master 触发 Workers Builds；本地静态构建、GitHub Pages 和独立数据 MCP 不受该限制。
+
+- [9ac4d49](https://github.com/muinocriz/smartphoneSellOut/commit/9ac4d4968cb441f51333ca6a701554f0cc6a250f) / [30b1835](https://github.com/muinocriz/smartphoneSellOut/commit/30b18358c3053a06ddb51e1e647c044e0904428a)：新增独立只读数据 MCP，支持查询正式机型资料、销量追踪、榜单和市场份额，以及查看各表记录数；通过公开 API 读取，不授予数据写权限。
+
 ## 2026-12-03
+
+- [060232d](https://github.com/muinocriz/smartphoneSellOut/commit/060232d51cc5649d9068a0acc7a82d14a3fb439f)：热销机型与榜单研究模块移除深色海报背景的内框，保留渐变背景。
+
+- [cbc404d](https://github.com/muinocriz/smartphoneSellOut/commit/cbc404d1a00009d691c6b3d17b146a23c1eaf7b3) / [7d34a6c](https://github.com/muinocriz/smartphoneSellOut/commit/7d34a6cc8a01881fb55d085ebb8a9fa17538b802)：销量数据处理模块保存到数据库前提示扩展销量表缺失的正式开售日期，以及市场份额表无法识别为涨跌百分比的趋势。仍可确认保存原值；无法量化的趋势不参与大盘涨跌幅校验。
+
+- [e2b8e4c](https://github.com/muinocriz/smartphoneSellOut/commit/e2b8e4cfaff73e63831453b6fac127b5e57da3b7)：销量增量追踪模块的「多机对比」表默认折叠，可按需展开。
+
+- [f303aad](https://github.com/muinocriz/smartphoneSellOut/commit/f303aad829eaa49a957a346c1a00c96efb7daedf)：销量数据处理模块的扩展销量表支持拖动调整品牌、机型、类别和正式开售日期四列的宽度，并可恢复默认列宽。
 
 - [e360ee0](https://github.com/muinocriz/smartphoneSellOut/commit/e360ee0c8da9ca942ea782fd86c5c9d6386c5e2e)：补齐 3 条 2026-W47 累计销量记录，涉及华为 nova 16 系列、小米 17T 系列及 vivo S60 系列。
 

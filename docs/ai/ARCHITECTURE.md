@@ -34,6 +34,10 @@ GitHub Actions 在读取静态站快照前，可将四份正式 CSV 的变更增
 
 热销机型与榜单研究模块出图台排版覆盖值随 `StudioPreferences` 的 visual / publication 本地保存；公共元素跨图卡共享，主体按模板或研究专题隔离，缺省继承原渲染器。发布快照冻结排版配置，与 PNG、ZIP 同步；排版 JSON 仅含视觉设置。专题研究页直接导出不受出图台排版覆盖值影响。发布 ZIP 包含图卡、CSV、统计说明和配置清单。出图台和销量增量追踪模块均支持将渲染完成的 PNG 写入系统剪贴板，无需触发文件下载；浏览器兼容性仍待人工验收。出图台的微博草稿独立于导出，点击生成才将当前图卡显示的数据和可编辑的模板发送至 DeepSeek。Cloudflare 同源页面经 `/admin/api/weibo-draft` 验证 Access 管理员身份，Worker Secret `DEEPSEEK_API_KEY` 用于调用模型。默认文案集中在仓库根目录 `studio-copy.json`，由 `studio-copy.js` 异步读取校验，含 `salesIncrement.footer`（销量增量追踪模块导出附注）、`salesEstimator.disclaimer` / `crossMarketDisclaimer`（前者用于基础图卡及榜单／扩展样本专题，后者用于跨市场双周、覆盖率及品牌竞争热力图）和 DeepSeek 风格模板。构建将两文件发布到根目录及 `/studio/`；加载失败阻止对应导出或生成。模板数组的 ID、显示名和顺序决定风格按钮及默认第一项；本地覆盖按 ID 保存，恢复默认读取 JSON。销量增量追踪模块恢复附注时清除本地覆盖。草稿仅保留在当前页面。旧 visual / publication 存储迁移时保留图卡设置并移除已退役字段。
 
+## AI 数据读取
+
+独立 MCP Worker 仅通过主站已有公开只读 API 获取正式数据，不绑定 D1 或复用管理凭据。客户端部署与访问规范见 [AI 数据读取](DATABASE_ACCESS.md)。
+
 ## 运行、发布与验收
 
 - 前端架构看板是独立维护页面。本地静态 HTTP 服务、Cloudflare Workers 和 GitHub Pages 均可在站点基路径下打开 `docs/arch-map.html`。构建按白名单将看板及同目录的 `deps-graph.json` 发布到 `dist/docs/`，页面启动时读取该快照。通过「导入 / 预览 JSON」可选择一份或多份全站或分页面报告，重叠页面采用扫描时间最新的一份。导入结果在当前标签页内生效。直接打开 HTML 文件时可手动选择报告。

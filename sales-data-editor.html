@@ -111,10 +111,10 @@
 <dialog id="masterDialog"><form id="masterForm"><div class="dialog-head"><h2>编辑机型表</h2><button type="button" data-close="masterDialog">×</button></div><p class="muted" style="margin-bottom:10px">新机型 ID 根据品牌与标准名称自动生成，保存后保持不变。系列合计不是一个单机型，请为实际成员建立机型表。</p><div class="master-fields" id="masterFields"></div><p class="muted" id="masterAutofillStatus" role="status" style="margin-top:4px"></p><p class="error-text" id="masterError"></p><div class="dialog-actions"><button type="button" id="masterAutofill" hidden>DeepSeek 一键填入</button><button type="button" data-close="masterDialog">取消</button><button class="primary" type="submit">保存机型表</button></div></form></dialog>
 <dialog id="weiboMarketDialog" style="width:min(1050px,calc(100% - 24px));max-height:88vh;overflow:auto">
  <div class="dialog-head"><h2>市场份额微博导入</h2><button type="button" data-close="weiboMarketDialog" aria-label="关闭">×</button></div>
- <p class="muted">支持多篇 ISO 周报；月报跳过。集团份额包含子品牌，新增默认选中，冲突需人工确认。仅更新草稿。</p>
+ <p class="muted">支持多篇 ISO 周报；月报跳过。集团份额包含子品牌，新增默认选中，冲突需人工确认。仅更新草稿。新版代称格式使用 DeepSeek 解析；请核对原文及标准化结果，华为须确认含星芒口径。</p>
  <label for="weiboMarketRaw">微博原文</label>
  <textarea id="weiboMarketRaw" rows="10" style="display:block;width:100%;box-sizing:border-box;resize:vertical;font:inherit" placeholder="粘贴市场份额周报"></textarea>
- <div class="dialog-actions"><button type="button" id="weiboMarketClear">清空</button><button type="button" id="weiboMarketParse" class="primary">解析并预览</button></div>
+ <div class="dialog-actions"><button type="button" id="weiboMarketClear">清空</button><button type="button" id="weiboMarketAI">DeepSeek 解析并预览</button><button type="button" id="weiboMarketParse" class="primary">标准格式解析并预览</button></div>
  <p id="weiboMarketSummary" role="status"></p>
  <div class="check-wrap" id="weiboMarketPreview" hidden><table><thead><tr><th>确认 / 状态</th><th>ISO 周</th><th>当前草稿</th><th>微博数据</th></tr></thead><tbody id="weiboMarketRows"></tbody></table></div>
  <details id="weiboMarketDiagnostics" hidden><summary>解析报告</summary><textarea id="weiboMarketReport" readonly rows="8" style="width:100%;box-sizing:border-box"></textarea></details>
@@ -828,12 +828,15 @@ $('marketExport').onclick=()=>download('market-share.csv',[
 ]);
 
 
-let marketImportPlan=null;
+let marketImportPlan=null,marketImportSeq=0;
 function requireMarketImport(){
  if(!adminEditor||!marketRows||databaseRevision['market-share']===null||$('projectMarket').disabled)throw Error('请先读取正式市场份额表。');
  if(!globalThis.WeiboMarketParser||!globalThis.MarketShareData||!globalThis.IsoSalesWeek)throw Error('解析器未加载，请刷新页面。');
 }
 function resetMarketImport(){
+ marketImportSeq++;
+ $('weiboMarketAI').disabled=false;
+ $('weiboMarketParse').disabled=false;
  marketImportPlan=null;
  $('weiboMarketApply').disabled=true;
  $('weiboMarketPreview').hidden=true;
@@ -847,6 +850,7 @@ $('weiboMarketImport').onclick=()=>{
  try{requireMarketImport();resetMarketImport();$('weiboMarketDialog').showModal();$('weiboMarketRaw').focus();}
  catch(e){$('marketStatus').textContent=e.message;}
 };
+$('weiboMarketDialog').addEventListener('close',resetMarketImport);
 $('weiboMarketRaw').oninput=resetMarketImport;
 $('weiboMarketClear').onclick=()=>{$('weiboMarketRaw').value='';resetMarketImport();$('weiboMarketRaw').focus();};
 function marketImportIndex(){
@@ -862,15 +866,32 @@ function marketImportText(row){
  if(!row)return '—';
  return MARKET_HEADER.slice(1).map((key,i)=>key+'：'+(row[i+1]||'未披露')+(i>0&&row[i+1]!==''?'%':'')).join('；');
 }
-$('weiboMarketParse').onclick=()=>{
+async function previewMarketImport(useAI){
  resetMarketImport();
+ const seq=marketImportSeq;
  try{
   requireMarketImport();
-  if(!$('weiboMarketRaw').value.trim())throw Error('请粘贴微博原文。');
-  const result=WeiboMarketParser.parse($('weiboMarketRaw').value),index=marketImportIndex();
+  const raw=$('weiboMarketRaw').value;
+  if(!raw.trim())throw Error('请粘贴微博原文。');
+  let normalized=raw;
+  if(useAI){
+   $('weiboMarketAI').disabled=true;$('weiboMarketParse').disabled=true;
+   $('weiboMarketSummary').textContent='DeepSeek 正在解析…';
+   const response=await databaseRequest('weibo-market-parse',{raw});
+   if(seq!==marketImportSeq||!$('weiboMarketDialog').open||$('weiboMarketRaw').value!==raw)return;
+   requireMarketImport();
+   if(typeof response?.normalized!=='string'||!response.normalized.trim())throw Error('DeepSeek 未返回标准化文本。');
+   normalized=response.normalized;
+  }
+  const result=WeiboMarketParser.parse(normalized),index=marketImportIndex();
+  if(useAI&&(!result.records.length||result.reports.some(x=>!x.reason.startsWith('解析成功')&&!x.reason.includes('已去重')))){
+   $('weiboMarketReport').value=normalized+'\n\n'+result.reports.map(x=>x.reason+'｜'+x.text).join('\n');
+   $('weiboMarketDiagnostics').hidden=false;$('weiboMarketDiagnostics').open=true;
+   throw Error('DeepSeek 输出未通过标准格式校验，请核对解析报告。');
+  }
   const items=result.records.map(row=>{
    const old=index.get(row[0]),kind=!old?'add':WeiboMarketParser.equal([row[0],...old.row.slice(1)],row)?'same':'conflict';
-   return {row,old,kind,chosen:kind==='add'};
+   return {row,old,kind,chosen:!useAI&&kind==='add'};
   });
   const plan={items,baseline:marketContent(),revision:databaseRevision['market-share']};
   marketImportPlan=plan;
@@ -896,12 +917,15 @@ $('weiboMarketParse').onclick=()=>{
    tr.append(td,node('td',item.row[0]),before,after);$('weiboMarketRows').append(tr);
   }
   $('weiboMarketPreview').hidden=!items.length;
-  $('weiboMarketReport').value=result.reports.map(x=>'第 '+x.line+' 行｜'+x.reason+'｜'+x.text).join('\n')||'没有识别到数据块。';
+  $('weiboMarketReport').value=(useAI?'DeepSeek 标准化结果（请与原文核对）：\n'+normalized+'\n\n':'')+(result.reports.map(x=>'第 '+x.line+' 行｜'+x.reason+'｜'+x.text).join('\n')||'没有识别到数据块。');
   $('weiboMarketDiagnostics').hidden=false;
-  $('weiboMarketDiagnostics').open=result.reports.some(x=>!x.reason.startsWith('解析成功'));
+  $('weiboMarketDiagnostics').open=useAI||result.reports.some(x=>!x.reason.startsWith('解析成功'));
   counts();
- }catch(e){$('weiboMarketError').textContent=e.message;}
-};
+ }catch(e){if(seq===marketImportSeq&&$('weiboMarketDialog').open){$('weiboMarketSummary').textContent='';$('weiboMarketError').textContent=e.message;}}
+ finally{if(seq===marketImportSeq){$('weiboMarketAI').disabled=false;$('weiboMarketParse').disabled=false;}}
+}
+$('weiboMarketParse').onclick=()=>previewMarketImport(false);
+$('weiboMarketAI').onclick=()=>previewMarketImport(true);
 $('weiboMarketApply').onclick=()=>{
  try{
   requireMarketImport();

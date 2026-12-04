@@ -10,6 +10,7 @@
 | 共用销量长表结构与校验 | sales-long-data.js | `COLUMNS`、`isRecordType`、`isDecimal`、`numberText`、`recordKey`、`sameModelMetadata`、`addUniqueRecord`；表头策略与品牌名归一化由读取入口决定 |
 | 全站导航、主题、首页跳转、页面会话状态 | index.html、site-shell.js | `routes`（默认销量增量追踪模块）、`pages`、`applyTheme` / `toggleTheme` / `createDeploymentLink`、`sessionRead` / `sessionWrite`；生产路径另看 scripts/build-cloudflare.mjs |
 | 全站导航 · 当前部署提交 | scripts/build-cloudflare.mjs、site-shell.js、site-shell.css | `prepareModulePage` 将构建工作区的 Git HEAD 写入页面及导航资源 URL；导航显示 7 位短 SHA 并链接完整提交；`createDeploymentLink` 使用 `data-platform` 标识当前部署平台，图标与窄屏布局由 site-shell.css 控制。 |
+| AI 客户端正式数据读取 | services/data-mcp/src.mjs、docs/ai/DATABASE_ACCESS.md | `get_data_status` / `query_sales_data` → 固定主站公开 GET API；跨表分析使用 `/api/snapshot` |
 | D1 运行时读取（含 GitHub Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readProject` / `projectSupportsAdmin` → `readData`；构建注入 `SALES_PAGES_API_ORIGIN`，公开四表允许跨域 |
 | D1 数据快照、静态站发布与派生销量面板 | cloudflare-worker.mjs、scripts/export-db-snapshot.mjs、scripts/build-cloudflare.mjs、.github/workflows/pages.yml | `readPublicSnapshot` → `snapshotCSV` / `verifySnapshot` → `generateSalesPanel`；部署元数据 `sales-snapshot.json` |
 | GitHub CSV 自动同步与结果邮件 | .github/workflows/pages.yml、scripts/sync-github-csv.mjs、cloudflare-worker.mjs、github-csv-sync.mjs | `changedSchemas` / `planSheet` → `githubSyncRoute` → `applyGitHubCSV`；`deliverReports` → `scripts/send-icloud-mail.py` 通过 iCloud SMTP 发送结果 |

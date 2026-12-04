@@ -31,9 +31,9 @@ for(const id of ['brand','metric','axis','gap']){
     const button=event.target.closest('button[data-value]');
     if(!button||button.disabled)return;
     const value=button.dataset.value;
-    const resetRecent=id==='brand'&&value==='';
+    const resetAllBrands=id==='brand'&&value==='';
     if(id==='brand'&&activeEdit)return;
-    if(!resetRecent&&byId(id).dataset.value===value)return;
+    if(!resetAllBrands&&byId(id).dataset.value===value)return;
     selectFilter(id,value);
     if(id==='brand')syncBrand();
     else draw({resetRange:id==='metric'||id==='axis'});
@@ -266,17 +266,9 @@ function milestoneLists(){
   }
   return [weekly,cross];
 }
-function recentModelKeys(){
-  const end=records.reduce((max,r)=>Math.max(max,monday(r[1])),-Infinity);
-  const active=new Set(records.map(r=>r[0]));
-  return Object.keys(metadata).filter(key=>{
-    const t=IsoSalesWeek.isoMonday(metadata[key][3].split(/[/.\-]/).map(Number));
-    return active.has(key)&&t!=null&&t<=end&&t>=end-11*weekMs;
-  });
-}
 function presets(){
   const [weekly,cross]=milestoneLists();
-  return [{name:'近12周新机',keys:recentModelKeys()},{name:'本周里程碑',keys:weekly},{name:'跨期里程碑',keys:cross},...savedLists];
+  return [{name:'本周里程碑',keys:weekly},{name:'跨期里程碑',keys:cross},...savedLists];
 }
 const incrementBrandKey=v=>['OSTA','星芒','OSTA星芒','星芒OSTA'].includes(String(v??'').normalize('NFKC').toUpperCase().replace(/\s+/g,''))?'OSTA':v;
 const brandDisplayName=brand=>brand==='OSTA'?'OSTA 星芒':brand;
@@ -317,7 +309,6 @@ function renderCategoryFilters(){
   }
 }
 function choiceKeys(){
-  if(activeList===recentListIndex)return recentChoices;
   const brand=byId('brand').dataset.value;
   return Object.keys(metadata).filter(key=>!brand||incrementBrandKey(metadata[key][0])===brand);
 }
@@ -393,13 +384,6 @@ function choices(){
   box.replaceChildren();
   const baseKeys=choiceKeys();
   const keys=visibleChoiceKeys();
-  if(!baseKeys.length&&activeList===recentListIndex){
-    const empty=document.createElement('div');
-    empty.className='choices-empty';
-    empty.textContent='近12周暂无符合条件的新机';
-    box.append(empty);
-    return;
-  }
   if(!keys.length){
     const empty=document.createElement('div');
     empty.className='choices-empty';
@@ -488,16 +472,32 @@ function applyKeys(keys,{resetRange=true}={}){
   drawEditor();
   choices();draw({resetRange});
 }
-const recentListIndex=0;
-const presetCount=3;
-let activeList=-1;
-let recentChoices=[];
-function selectList(index){
-  activeList=index;
-  for(const button of byId('lists').children){
-    button.setAttribute('aria-pressed',String(Number(button.dataset.index)===index));
+const presetCount=2;
+const activeLists=new Set();
+function syncListButtons(entries=presets()){
+  for(const index of [...activeLists]){
+    if(!Number.isInteger(index)||index<0||index>=entries.length)activeLists.delete(index);
+    else if(index<presetCount&&!entries[index].keys.some(key=>metadata[key]))activeLists.delete(index);
   }
-  byId('deleteList').disabled=index<presetCount;
+  for(const button of byId('lists').children){
+    button.setAttribute('aria-pressed',String(activeLists.has(Number(button.dataset.index))));
+  }
+  byId('deleteList').disabled=![...activeLists].some(index=>index>=presetCount);
+}
+function clearActiveLists(){
+  activeLists.clear();
+  syncListButtons();
+}
+function activeListKeys(entries=presets()){
+  const union=[],seen=new Set();
+  for(const index of [...activeLists].sort((a,b)=>a-b)){
+    const list=entries[index];
+    if(!list)continue;
+    for(const key of list.keys){
+      if(metadata[key]&&!seen.has(key)){seen.add(key);union.push(key)}
+    }
+  }
+  return union;
 }
 function renderLists(){
   const lists=byId('lists');
@@ -509,27 +509,18 @@ function renderLists(){
     button.type='button';
     button.dataset.index=index;
     button.textContent=list.name+'（'+keys.length+'）';
-    button.disabled=keys.length===0&&index<presetCount&&index!==recentListIndex;
+    button.disabled=keys.length===0&&index<presetCount;
     button.onclick=()=>{
       if(activeEdit)return;
-      if(activeList===index){
-        selectList(-1);
-        choices();
-        if(keys.length)draw({resetRange:true});
-        return;
-      }
-      if(index===recentListIndex){
-        selectFilter('brand','');
-        syncBrand();
-        return;
-      }
-      selectList(index);
-      if(keys.length)applyKeys(keys,{resetRange:true});
-      else choices();
+      if(activeLists.has(index))activeLists.delete(index);
+      else activeLists.add(index);
+      const currentEntries=presets();
+      syncListButtons(currentEntries);
+      applyKeys(activeListKeys(currentEntries),{resetRange:true});
     };
     if(!button.parentNode)lists.append(button);
   });
-  selectList(activeList);
+  syncListButtons(entries);
 }
 function recentBrandKeys(){
   const keys=choiceKeys();
@@ -538,16 +529,20 @@ function recentBrandKeys(){
   const active=new Set(records.filter(r=>recentWeeks.has(r[1])).map(r=>r[0]));
   return keys.filter(key=>active.has(key));
 }
-function syncBrand(){
-  const brand=byId('brand').dataset.value;
-  if(brand){
-    selectList(-1);
-    applyKeys(recentBrandKeys(),{resetRange:true});
-  }else{
-    recentChoices=recentModelKeys();
-    selectList(recentListIndex);
-    applyKeys(choiceKeys(),{resetRange:true});
+function brandTopKeys(){
+  const best=new Map(),grouped=groupRecordsByKey();
+  for(const key of Object.keys(metadata)){
+    const row=seriesRows(key,grouped).reverse().find(r=>r.weekly?.op==='=');
+    if(!row)continue;
+    const brand=metadata[key][0],prior=best.get(brand);
+    if(!prior||row.period>prior.row.period||(row.period===prior.row.period&&row.weekly.value>prior.row.weekly.value))best.set(brand,{key,row});
   }
+  return [...best.values()].map(item=>item.key);
+}
+function syncBrand(){
+  clearActiveLists();
+  const brand=byId('brand').dataset.value;
+  applyKeys(brand?recentBrandKeys():brandTopKeys(),{resetRange:true});
 }
 
 byId('all').onclick=()=>{
@@ -556,17 +551,10 @@ byId('all').onclick=()=>{
   choices();draw({resetRange:true});drawEditor();
 };
 byId('brandTops').onclick=()=>{
-  const best=new Map(),grouped=groupRecordsByKey();
-  for(const key of Object.keys(metadata)){
-    const row=seriesRows(key,grouped).reverse().find(r=>r.weekly?.op==='=');
-    if(!row)continue;
-    const brand=metadata[key][0],prior=best.get(brand);
-    if(!prior||row.period>prior.row.period||(row.period===prior.row.period&&row.weekly.value>prior.row.weekly.value))best.set(brand,{key,row});
-  }
-  selectList(-1);
-  applyKeys([...best.values()].map(item=>item.key));
+  clearActiveLists();
+  applyKeys(brandTopKeys(),{resetRange:true});
 };
-byId('none').onclick=()=>{if(activeList!==recentListIndex)selectList(-1);applyKeys([])};
+byId('none').onclick=()=>{clearActiveLists();applyKeys([],{resetRange:true})};
 byId('milestoneStep').onchange=event=>{
   const input=event.target,value=input.valueAsNumber;
   if(!Number.isSafeInteger(value)||value<1){
@@ -575,7 +563,9 @@ byId('milestoneStep').onchange=event=>{
     return;
   }
   milestoneStep=value;
+  const hadAuto=[...activeLists].some(index=>index<presetCount);
   renderLists();
+  if(hadAuto)applyKeys(activeListKeys(),{resetRange:true});
 };
 function saveLists(){try{localStorage.setItem('increments.lists',JSON.stringify(savedLists))}catch{}renderLists()}
 byId('saveList').onclick=()=>{
@@ -584,15 +574,22 @@ byId('saveList').onclick=()=>{
   if(index>=0&&!confirm('更新同名列表？'))return;
   const list={name,keys:[...selected]};
   if(index>=0)savedLists[index]=list;else savedLists.push(list);
-  activeList=presetCount+(index>=0?index:savedLists.length-1);
+  activeLists.clear();
+  activeLists.add(presetCount+(index>=0?index:savedLists.length-1));
   saveLists();
   choices();
 };
 byId('deleteList').onclick=()=>{
-  if(activeList<presetCount||!confirm('删除这个自建列表？'))return;
-  savedLists.splice(activeList-presetCount,1);
-  activeList=-1;
+  const customIndices=[...activeLists].filter(index=>index>=presetCount).sort((a,b)=>a-b);
+  if(!customIndices.length)return;
+  const message=customIndices.length===1?'删除这个自建列表？':'删除已选中的 '+customIndices.length+' 个自建列表？';
+  if(!confirm(message))return;
+  for(let i=customIndices.length-1;i>=0;i--){
+    savedLists.splice(customIndices[i]-presetCount,1);
+    activeLists.delete(customIndices[i]);
+  }
   saveLists();
+  applyKeys(activeListKeys(),{resetRange:true});
 };
 
 const svgNS='http://www.w3.org/2000/svg';
@@ -1119,10 +1116,11 @@ function captureChartExport(mobile){
   const chart=Object.freeze({
     sets:Object.freeze(sets),ticks:Object.freeze(current.ticks.slice()),rangeLabel:current.rangeLabel
   });
-  const list=activeList>=0?presets()[activeList]:null;
+  const entries=presets();
+  const listNames=[...activeLists].sort((a,b)=>a-b).map(i=>entries[i]?.name).filter(Boolean);
   const weekly=byId('metric').dataset.value==='weekly';
   const filename=SalesChartLayout.exportFilename({
-    weekly,subject:list?.name||byId('brand').dataset.value||'全部',
+    weekly,subject:listNames.join('+')||byId('brand').dataset.value||'全部',
     salesWeek:byId('axis').dataset.value==='life',mobile
   });
   return Object.freeze({
@@ -1518,7 +1516,7 @@ const localSourceKey='phoneSales.incrementLocalSource';
 const viewFilters=['metric','axis','brand','gap'];
 window.addEventListener('pagehide',()=>{
   if(!sourceText)return;
-  SalesSite.sessionWrite(incrementViewKey,{sourceKey,selected:[...selected],recentList:activeList===recentListIndex,filters:Object.fromEntries(
+  SalesSite.sessionWrite(incrementViewKey,{sourceKey,selected:[...selected],activeLists:[...activeLists],filters:Object.fromEntries(
     viewFilters.filter(id=>byId(id)).map(id=>[id,byId(id).dataset.value])
   )});
 });
@@ -1574,25 +1572,26 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   renderCategoryFilters();
   selectFilter('brand','');
   selected.clear();
-  recentChoices=recentModelKeys();
-  activeList=recentListIndex;
-  for(const key of recentChoices)selected.add(key);
+  activeLists.clear();
+  for(const key of brandTopKeys())selected.add(key);
   const view=liveView??SalesSite.sessionRead(incrementViewKey);
   if(view?.sourceKey===sourceKey&&Array.isArray(view.selected)){
     const restored=view.selected.filter(id=>Object.hasOwn(metadata,id));
     if(restored.length||!view.selected.length){
       selected.clear();
-      activeList=liveView&&Number.isInteger(view.activeList)&&view.activeList>=-1&&view.activeList<presetCount+savedLists.length
-        ?view.activeList:view.recentList?recentListIndex:-1;
-      const visibleKeys=activeList===recentListIndex?new Set(recentChoices):null;
-      for(const id of restored)if(!visibleKeys||visibleKeys.has(id))selected.add(id);
+      const restoredLists=Array.isArray(view.activeLists)?view.activeLists:[];
+      const maxLists=presetCount+savedLists.length;
+      for(const index of restoredLists){
+        if(Number.isInteger(index)&&index>=0&&index<maxLists)activeLists.add(index);
+      }
+      for(const id of restored)selected.add(id);
     }
     for(const id of viewFilters){
       const value=id==='brand'?incrementBrandKey(view.filters?.[id]):view.filters?.[id];
       if(byId(id)&&[...byId(id).querySelectorAll('button')].some(button=>button.dataset.value===value))selectFilter(id,value);
     }
   }
-  choices();refresh({resetRange:!liveView&&activeList===recentListIndex});
+  choices();refresh({resetRange:!liveView});
   byId('chartControls').hidden=false;
   byId('content').hidden=false;byId('loadState').hidden=true;
 }
@@ -1642,7 +1641,7 @@ async function start(kind,file){
         byId('loadState').hidden=true;
         return;
       }
-      const liveView=sourceText?{sourceKey:databaseDraftKey,selected:[...selected],activeList,recentList:activeList===recentListIndex,filters:Object.fromEntries(viewFilters.map(id=>[id,byId(id).dataset.value]))}:null;
+      const liveView=sourceText?{sourceKey:databaseDraftKey,selected:[...selected],activeLists:[...activeLists],filters:Object.fromEntries(viewFilters.map(id=>[id,byId(id).dataset.value]))}:null;
       applySource(source,{fresh:true,liveView});
       // Only remove the old database draft after the new data has loaded successfully.
       try{sessionStorage.removeItem(databaseDraftKey)}catch{}

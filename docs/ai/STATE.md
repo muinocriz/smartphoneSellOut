@@ -36,7 +36,7 @@
 | 销量数据处理模块 · D1 市场份额录入 | 管理员可以编辑周度份额并确认发布，复用全市场研究的份额校验。待应用 0003 迁移并由用户验收。 | `renderMarketGrid` / `validateMarketShares`，`a282400` |
 | 销量数据处理模块 · GitHub 扩展销量表导入 | 后台按机型、周次和销量类型核对 master 上的长表，应用到草稿后确认发布。待用户验收特殊值覆盖与仅在库记录保留。 | `readGitHubSales` / `buildSyncPlan`，`c2b12e0` |
 | 销量数据处理模块 · 管理员本地长表导入 | 「数据表 → 从本地导入」识别扩展销量长表，复用增量合并。待用户验收累计、周增量、不同运算符的冲突确认以及仅在库记录保留。 | 随本次改动，`syncFile` / `previewSync` |
-| 销量数据处理模块 · 市场份额微博导入 | 多周解析、月报跳过、ISO 日期核对、整周冲突预览和草稿合并；增加可选 DeepSeek 标准化及配置提示词（华为集团含星芒，口径不明拒绝），AI 结果仍经原解析器校验且须人工勾选。待用户验收及生产部署。 | `WeiboMarketParser.parse` / `weiboMarketApply`，`cbb1ef8`；`previewMarketImport` / `normalizeMarketWeibo` 随本次改动 |
+| 销量数据处理模块 · 市场份额微博导入 | 多周解析、月报跳过、ISO 日期核对、字段级冲突预览和草稿合并（已有周默认全部覆盖，支持逐项保留、仅显示差异及合并结果，应用前校验）；可选 DeepSeek 标准化及配置提示词（华为集团含星芒，口径不明拒绝），AI 结果仍经原解析器校验，新增周须人工勾选。待用户验收及生产部署。 | `WeiboMarketParser.parse` / `weiboMarketApply`，`cbb1ef8`；`previewMarketImport` / `normalizeMarketWeibo` 随本次改动 |
 | 销量数据处理模块 · 微博文本导入 | 后台粘贴多个数据块，解析及逐行报告、批内去重、冲突确认、批量草稿合并；待用户验收格式漂移、异常报告、撤销及生产部署。 | `b88689a` / `f7263369` / `4facddc`，`WeiboSalesParser.parse` / `buildSyncPlan` |
 | 热销机型与榜单研究模块 · D1 榜单发布 | 截图标定后可发布或整期替换榜单，使用 Access 管理员身份和数据库版本核对。待应用 0004 迁移并由用户验收。 | `requestRanking` / `publishRanking`，`fee3ae0` |
 | 销量增量追踪模块 · 品牌筛选与跨品牌机型列表 | 点击「全部品牌」时进入近12周新机列表；点击具体品牌时自动勾选该品牌最近4周至少有1条数据的机型。全部品牌视图改为按品牌分行分组列表（每行左列为品牌色点、名称与 `已选/可见` 计数，点击可一键全选/清空该品牌可见机型；右列展示机型勾选标签），并新增类别快筛、关键词搜索、开售日排序与跨品牌已选摘要条；「全选当前可见」按当前筛选结果勾选。待用户验收。 | `d29a4ce`、`0f3bf19`；`visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `renderCategoryFilters`（随本次改动） |

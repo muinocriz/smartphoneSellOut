@@ -111,12 +111,15 @@
 <dialog id="masterDialog"><form id="masterForm"><div class="dialog-head"><h2>编辑机型表</h2><button type="button" data-close="masterDialog">×</button></div><p class="muted" style="margin-bottom:10px">新机型 ID 根据品牌与标准名称自动生成，保存后保持不变。系列合计不是一个单机型，请为实际成员建立机型表。</p><div class="master-fields" id="masterFields"></div><p class="muted" id="masterAutofillStatus" role="status" style="margin-top:4px"></p><p class="error-text" id="masterError"></p><div class="dialog-actions"><button type="button" id="masterAutofill" hidden>DeepSeek 一键填入</button><button type="button" data-close="masterDialog">取消</button><button class="primary" type="submit">保存机型表</button></div></form></dialog>
 <dialog id="weiboMarketDialog" style="width:min(1050px,calc(100% - 24px));max-height:88vh;overflow:auto">
  <div class="dialog-head"><h2>市场份额微博导入</h2><button type="button" data-close="weiboMarketDialog" aria-label="关闭">×</button></div>
- <p class="muted">支持多篇 ISO 周报；月报跳过。集团份额包含子品牌，新增默认选中，冲突需人工确认。仅更新草稿。新版代称格式使用 DeepSeek 解析；请核对原文及标准化结果，华为须确认含星芒口径。</p>
+ <p class="muted">支持多篇 ISO 周报；月报跳过。集团份额包含子品牌，已有周默认全部覆盖，可逐项取消；DeepSeek 新增周须勾选。仅更新草稿。新版代称格式使用 DeepSeek 解析；请核对原文及标准化结果，华为须确认含星芒口径。</p>
  <label for="weiboMarketRaw">微博原文</label>
  <textarea id="weiboMarketRaw" rows="10" style="display:block;width:100%;box-sizing:border-box;resize:vertical;font:inherit" placeholder="粘贴市场份额周报"></textarea>
  <div class="dialog-actions"><button type="button" id="weiboMarketClear">清空</button><button type="button" id="weiboMarketAI">DeepSeek 解析并预览</button><button type="button" id="weiboMarketParse" class="primary">标准格式解析并预览</button></div>
  <p id="weiboMarketSummary" role="status"></p>
- <div class="check-wrap" id="weiboMarketPreview" hidden><table><thead><tr><th>确认 / 状态</th><th>ISO 周</th><th>当前草稿</th><th>微博数据</th></tr></thead><tbody id="weiboMarketRows"></tbody></table></div>
+ <div id="weiboMarketPreview" hidden>
+  <label><input type="checkbox" id="weiboMarketOnlyDiff"> 仅显示差异</label>
+  <div id="weiboMarketRows"></div>
+ </div>
  <details id="weiboMarketDiagnostics" hidden><summary>解析报告</summary><textarea id="weiboMarketReport" readonly rows="8" style="width:100%;box-sizing:border-box"></textarea></details>
  <p id="weiboMarketError" class="error-text" role="alert"></p>
  <div class="dialog-actions"><button type="button" data-close="weiboMarketDialog">取消</button><button type="button" id="weiboMarketApply" class="primary" disabled>添加至草稿</button></div>
@@ -844,6 +847,8 @@ function resetMarketImport(){
  $('weiboMarketSummary').textContent='';
  $('weiboMarketError').textContent='';
  $('weiboMarketRows').replaceChildren();
+ $('weiboMarketOnlyDiff').checked=false;
+ $('weiboMarketOnlyDiff').onchange=null;
  $('weiboMarketReport').value='';
 }
 $('weiboMarketImport').onclick=()=>{
@@ -862,10 +867,25 @@ function marketImportIndex(){
  }
  return index;
 }
-function marketImportText(row){
+function marketImportValue(row,i){
  if(!row)return '—';
- return MARKET_HEADER.slice(1).map((key,i)=>key+'：'+(row[i+1]||'未披露')+(i>0&&row[i+1]!==''?'%':'')).join('；');
+ const value=row[i];
+ return value==null||value===''?'未披露':String(value)+(i>1?'%':'');
 }
+function marketImportMerged(item){
+ if(!item.old)return [...item.row];
+ return [item.row[0],...item.row.slice(1).map((v,i)=>item.fields[i]?v:item.old.row[i+1])];
+}
+function marketImportChanged(item){
+ return item.kind==='add'?item.chosen:!WeiboMarketParser.equal([item.row[0],...item.old.row.slice(1)],marketImportMerged(item));
+}
+function marketImportFieldDiff(item,i){
+ if(!item.old)return true;
+ const original=[item.row[0],...item.old.row.slice(1)], candidate=[...original];
+ candidate[i]=item.row[i];
+ return !WeiboMarketParser.equal(original,candidate);
+}
+
 async function previewMarketImport(useAI){
  resetMarketImport();
  const seq=marketImportSeq;
@@ -891,31 +911,66 @@ async function previewMarketImport(useAI){
   }
   const items=result.records.map(row=>{
    const old=index.get(row[0]),kind=!old?'add':WeiboMarketParser.equal([row[0],...old.row.slice(1)],row)?'same':'conflict';
-   return {row,old,kind,chosen:!useAI&&kind==='add'};
+   return {row,old,kind,chosen:!useAI&&kind==='add',fields:MARKET_HEADER.slice(1).map(()=>true)};
   });
   const plan={items,baseline:marketContent(),revision:databaseRevision['market-share']};
   marketImportPlan=plan;
   function counts(){
-   const selected=items.filter(x=>x.chosen).length;
+   const selected=items.filter(marketImportChanged).length;
    $('weiboMarketSummary').textContent='新增 '+items.filter(x=>x.kind==='add').length+' 周 · 相同 '+items.filter(x=>x.kind==='same').length+' 周 · 冲突 '+items.filter(x=>x.kind==='conflict').length+' 周 · 已选 '+selected+' 周';
    $('weiboMarketApply').disabled=!selected;
    $('weiboMarketApply').textContent='添加至草稿（'+selected+' 周）';
+   $('weiboMarketError').textContent='';
   }
+  const diffRows=[];
   for(const item of items){
-   const tr=node('tr'),td=node('td');
-   if(item.kind==='same')td.textContent='一致，跳过';
-   else{
-    const label=node('label'),cb=node('input');cb.type='checkbox';cb.checked=item.chosen;
-    cb.onchange=()=>{item.chosen=cb.checked;counts();};
-    label.append(cb,document.createTextNode(item.kind==='add'?' 新增':' 确认覆盖整周'));td.append(label);
+   const section=node('section');section.style.cssText='border:1px solid var(--line);border-radius:8px;margin:10px 0;padding:10px';
+   section.append(node('h3',item.row[0]+' · '+(item.kind==='add'?'新增':item.kind==='same'?'一致，跳过':'已有数据')));
+   const controls=node('div');controls.style.cssText='display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:6px 0';
+   const summary=node('span',undefined,'muted');
+   const label=node('label'),all=node('input');all.type='checkbox';
+   label.append(all,document.createTextNode(item.old?' 全部覆盖':' 新增'));
+   controls.append(label);
+   const fieldInputs=[],mergedCells=[];
+   if(item.old){
+    const keep=node('button','全部保留');keep.type='button';
+    keep.onclick=()=>{item.fields.fill(false);refresh();};
+    controls.append(keep);
    }
-   const before=node('td',marketImportText(item.old?.row)),after=node('td',marketImportText(item.row));
-   if(item.old&&item.kind==='conflict'){
-    const changes=MARKET_HEADER.slice(1).filter((key,i)=>String(item.old.row[i+1])!==String(item.row[i+1]));
-    after.append(node('p','字段差异：'+changes.join('、'),'issue-warn'));
+   controls.append(summary);section.append(controls);
+   const wrap=node('div',undefined,'check-wrap');wrap.style.cssText='max-height:none;overflow-x:auto';
+   const table=node('table');table.style.cssText='min-width:0;table-layout:fixed;width:100%';
+   const head=node('thead'),hr=node('tr');
+   for(const [name,width] of [['覆盖','52px'],['字段','72px'],['当前草稿',''],['微博数据',''],['合并结果','']]){
+    const th=node('th',name);th.style.cssText='min-width:0;white-space:normal;overflow-wrap:anywhere;'+(width?'width:'+width:'');hr.append(th);
    }
-   tr.append(td,node('td',item.row[0]),before,after);$('weiboMarketRows').append(tr);
+   head.append(hr);table.append(head);
+   const body=node('tbody');
+   for(let i=1;i<MARKET_HEADER.length;i++){
+    const tr=node('tr'),diff=marketImportFieldDiff(item,i),td=node('td'),cb=node('input');
+    cb.type='checkbox';cb.setAttribute('aria-label',item.row[0]+' 覆盖'+MARKET_HEADER[i]);cb.disabled=!item.old;
+    cb.onchange=()=>{item.fields[i-1]=cb.checked;refresh();};
+    fieldInputs.push(cb);td.append(cb);
+    const before=node('td',marketImportValue(item.old?.row,i)),after=node('td',marketImportValue(item.row,i),item.old&&diff?'issue-warn':undefined),merged=node('td');
+    mergedCells.push(merged);
+    tr.append(td,node('td',MARKET_HEADER[i]),before,after,merged);
+    for(const cell of tr.children)cell.style.cssText='min-width:0;white-space:normal;overflow-wrap:anywhere';
+    body.append(tr);diffRows.push({tr,diff});
+   }
+   table.append(body);wrap.append(table);section.append(wrap);$('weiboMarketRows').append(section);
+   function refresh(){
+    all.checked=item.old?item.fields.every(Boolean):item.chosen;
+    all.indeterminate=!!item.old&&item.fields.some(Boolean)&&!all.checked;
+    const merged=marketImportMerged(item);
+    fieldInputs.forEach((cb,i)=>{cb.checked=item.old?item.fields[i]:item.chosen;mergedCells[i].textContent=marketImportValue(item.old||item.chosen?merged:null,i+1);});
+    const changed=item.old?item.fields.filter((v,i)=>v&&marketImportFieldDiff(item,i+1)).length:0;
+    summary.textContent=item.old?'已选 '+item.fields.filter(Boolean).length+'/'+item.fields.length+' 项 · 实际变化 '+changed+' 项':(item.chosen?'已选新增':'未选新增');
+    counts();
+   }
+   all.onchange=()=>{if(item.old)item.fields.fill(all.checked);else item.chosen=all.checked;refresh();};
+   refresh();
   }
+  $('weiboMarketOnlyDiff').onchange=()=>{for(const {tr,diff} of diffRows)tr.hidden=$('weiboMarketOnlyDiff').checked&&!diff;};
   $('weiboMarketPreview').hidden=!items.length;
   $('weiboMarketReport').value=(useAI?'DeepSeek 标准化结果（请与原文核对）：\n'+normalized+'\n\n':'')+(result.reports.map(x=>'第 '+x.line+' 行｜'+x.reason+'｜'+x.text).join('\n')||'没有识别到数据块。');
   $('weiboMarketDiagnostics').hidden=false;
@@ -931,18 +986,18 @@ $('weiboMarketApply').onclick=()=>{
   requireMarketImport();
   const plan=marketImportPlan;
   if(!plan||plan.baseline!==marketContent()||plan.revision!==databaseRevision['market-share'])throw Error('草稿或数据库版本已变化，请重新解析预览。');
-  const edits=plan.items.filter(x=>x.chosen);
+  const edits=plan.items.filter(marketImportChanged);
   if(!edits.length)return;
   const index=marketImportIndex(),next=marketRows.map(row=>[...row]);
   for(const item of edits){
    const existing=index.get(item.row[0]);
-   if(existing)next[existing.i]=[...item.row];else next.push([...item.row]);
+   if(existing)next[existing.i]=marketImportMerged(item);else next.push([...item.row]);
   }
   next.sort((a,b)=>parsePeriod(a[0],NaN).localeCompare(parsePeriod(b[0],NaN)));
   // Validate the merged draft using the same parser as the database.
   MarketShareData.parseMarketShareCSV(csvText([MARKET_HEADER,...next.map(([p,...v])=>[parsePeriod(p,NaN).replace('-W','W'),...v])]),IsoSalesWeek.isoWeekMonday);
   marketRows=next;captureChange();renderMarketGrid();
-  $('marketStatus').textContent='微博导入：新增 '+edits.filter(x=>x.kind==='add').length+' 周，覆盖 '+edits.filter(x=>x.kind==='conflict').length+' 周。已更新草稿，可撤销；核对后另行保存到数据库。';
+  $('marketStatus').textContent='微博导入：新增 '+edits.filter(x=>x.kind==='add').length+' 周，更新 '+edits.filter(x=>x.kind==='conflict').length+' 周。已更新草稿，可撤销；核对后另行保存到数据库。';
   $('weiboMarketDialog').close();$('weiboMarketRaw').value='';resetMarketImport();
  }catch(e){$('weiboMarketError').textContent=e.message;}
 };

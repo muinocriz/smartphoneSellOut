@@ -180,22 +180,38 @@ function trendSlope(rows,left){
 function nameOf(key){return metadata[key].slice(0,2).join(' ')}
 let milestoneStep=50;
 function milestoneLists(){
-  const latest=new Map(),history=new Map();
+  const latest=new Map(),byModel=new Map();
   for(const [key,week,kind,value,op] of records){
     const brand=metadata[key][0];
     if(!latest.has(brand)||latest.get(brand)<week)latest.set(brand,week);
-    if(kind!=='cumulative'||!['=','>='].includes(op))continue;
-    if(!history.has(key))history.set(key,[]);
-    history.get(key).push({week,value,op});
+    let weeks=byModel.get(key);
+    if(!weeks){weeks=new Map();byModel.set(key,weeks)}
+    let slot=weeks.get(week);
+    if(!slot){slot={};weeks.set(week,slot)}
+    slot[kind]={value,op};
   }
   const weekly=[],cross=[];
-  for(const [key,items] of history){
-    items.sort((a,b)=>a.week.localeCompare(b.week));
+  for(const [key,weeks] of byModel){
+    const ordered=[...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
+    let base=null;
+    const items=[];
+    for(const [week,slot] of ordered){
+      const c=slot.cumulative,w=slot.weekly;
+      if(c&&['=','>=','≈'].includes(c.op)){
+        base=c.op==='>='&&base!=null?Math.max(base,c.value):c.value;
+        items.push({week,value:base,op:c.op,derived:false});
+      }else if(base!=null&&w&&['=','>=','≈'].includes(w.op)&&w.value>=0){
+        base+=w.value;
+        items.push({week,value:base,op:'≈',derived:true});
+      }
+    }
     const end=items.at(-1),prev=items.at(-2);
-    if(end.week!==latest.get(metadata[key][0])||(!prev&&end.op==='='))continue;
+    if(!end||end.week!==latest.get(metadata[key][0]))continue;
+    if(!end.derived&&!['=','>='].includes(end.op))continue;
+    if(!prev&&!end.derived&&end.op==='=')continue;
     const peak=items.slice(0,-1).reduce((p,r)=>Math.max(p,r.value),0);
-    if(Math.floor(end.value/milestoneStep)<=Math.floor(peak/milestoneStep))continue;
-    const adjacent=prev?.op==='='&&monday(end.week)-monday(prev.week)===weekMs;
+    if(Math.floor((end.value+1e-9)/milestoneStep)<=Math.floor((peak+1e-9)/milestoneStep))continue;
+    const adjacent=!end.derived&&end.op==='='&&!prev?.derived&&prev?.op==='='&&monday(end.week)-monday(prev.week)===weekMs;
     (adjacent?weekly:cross).push(key);
   }
   return [weekly,cross];

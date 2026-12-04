@@ -6,6 +6,14 @@
 
 ## 2026-12-04
 
+- [3d17a8c](https://github.com/muinocriz/smartphoneSellOut/commit/3d17a8c)：销量增量追踪模块移除「近12周新机」列表，支持同时勾选多个里程碑或自建列表并取机型并集；「全部品牌」默认按近期周增量选中各品牌一款。
+
+- [9d3c33b](https://github.com/muinocriz/smartphoneSellOut/commit/9d3c33b)：销量增量追踪模块的线性插值和历史趋势约束可补齐两侧有可信周增量的 1–3 周内部缺口，并继续递推累计销量。估算标记为约值，不覆盖原始记录，不外推尾部。
+
+- [f5bf8a8](https://github.com/muinocriz/smartphoneSellOut/commit/f5bf8a8)：销量增量追踪模块修复有累计基准、后续只有周增量时漏判里程碑的问题；递推达标归入「跨期里程碑」，不随图表估算模式切换。
+
+- [562f139](https://github.com/muinocriz/smartphoneSellOut/commit/562f139)：销量数据处理模块的市场份额微博导入支持按字段覆盖已有周，默认全选，可逐项保留旧值；预览同时展示当前、导入及合并结果，校验后只更新草稿。
+
 - [cd1251f](https://github.com/muinocriz/smartphoneSellOut/commit/cd1251f2dd7613418e01ec28dc04b7c11e18dd54) / [bab7ae4](https://github.com/muinocriz/smartphoneSellOut/commit/bab7ae49430afc3964009985fbb02938c72a4a13)：销量数据处理模块的市场份额微博导入新增 DeepSeek 解析入口，支持用品牌代称撰写的周报，并核对华为集团与星芒口径。保留标准格式入口；AI 结果须经格式校验和人工勾选，仅合入可撤销草稿。
 
 - [dd6ea4e](https://github.com/muinocriz/smartphoneSellOut/commit/dd6ea4ed8c5b3b5e4525c0d226ddfe7f35f14f4b)：为 Cloudflare 主站增加部署防误操作保护，阻止从仓库根目录手动部署，日常发布由 master 触发 Workers Builds；本地静态构建、GitHub Pages 和独立数据 MCP 不受该限制。
@@ -94,9 +102,13 @@
 
 - [1168e40](https://github.com/muinocriz/smartphoneSellOut/commit/1168e40)：销量增量追踪模块在累计销量的插值模式下新增可选误差带，默认关闭，可选择线性累加或随机 √n 模型及 ±1%–±15% 单周误差率；仅对约数周增量累积误差，遇新原始累计时收口，同步应用于网页、悬停区间读数及桌面／手机 PNG 导出。
 
-- 热销机型与榜单研究模块在「热销机型追踪 → 生命周期研究」新增「W1–W4–W8 生命周期健康度」专题：同时支持原始榜单全量与扩展样本（榜单 + 销量增量追踪模块），以 `model-master.csv` 开售日对齐完整销售周，仅开放全部观察周有效的合法机型选择并提供未准入诊断；支持 W4×W8 分级象限图、W1–W8 完整周曲线、指标表、可调 S–D 试行双门槛及图文工作台图卡与直出 PNG 导出。
-
 ## 2026-11-29
+
+- [f97ccfd](https://github.com/muinocriz/smartphoneSellOut/commit/f97ccfd) / [b1b4f32](https://github.com/muinocriz/smartphoneSellOut/commit/b1b4f32) / [0885572](https://github.com/muinocriz/smartphoneSellOut/commit/0885572) / [2d6ea41](https://github.com/muinocriz/smartphoneSellOut/commit/2d6ea41)：热销机型与榜单研究模块新增 W1–W4–W8 生命周期健康度，原始榜单与扩展样本均按开售后首个完整销售周对齐，默认须有完整观察周才可选；支持未准入诊断、S–D 双门槛、象限图、周销量曲线、指标表及 PNG 图卡。扩展样本可将单机与合并系列同图对标，并可选从 W3 或 W4 开始按系列内约束估算，以区间宽度过滤并标注不确定性。
+
+- [3d26c37](https://github.com/muinocriz/smartphoneSellOut/commit/3d26c37)：热销机型与榜单研究模块的出图台面板支持折叠和拖动排序，浏览器记住布局。
+
+- [80aa912](https://github.com/muinocriz/smartphoneSellOut/commit/80aa912)：扩展销量表补齐 3 条 W46 折叠机型累计记录：华为 Pura X Max、Pura X Max 典藏版和小米 18 Fold。
 
 - [0b0aa13](https://github.com/muinocriz/smartphoneSellOut/commit/0b0aa13)：修复热销机型与榜单研究模块代际替代专题图卡导出时 `posterSpacedTicks` 漏传绘图上下文及右轴格式化函数导致的报错。
 
@@ -118,13 +130,13 @@
 
 ## 2026-11-28
 
+- [1626fbf](https://github.com/muinocriz/smartphoneSellOut/commit/1626fbf)：扩展销量表补齐 5 条 W46 累计销量记录：小米 17T 系列、OPPO Find N6、vivo X Fold 6、荣耀 Magic V6 和苹果 iPhone Duo。
+
+- [b84fee5](https://github.com/muinocriz/smartphoneSellOut/commit/b84fee5)：销量数据处理模块与热销机型与榜单研究模块复用 ISO 自然周计算，统一录入及研究的周次校验。
+
 - [35d6787](https://github.com/muinocriz/smartphoneSellOut/commit/35d6787) / [ce60379](https://github.com/muinocriz/smartphoneSellOut/commit/ce60379) / [a0969fe](https://github.com/muinocriz/smartphoneSellOut/commit/a0969fe) / [875d1aa](https://github.com/muinocriz/smartphoneSellOut/commit/875d1aa)：销量增量追踪模块与热销机型与榜单研究模块生成 PNG 统一使用 OFL 字体，禁止专有系统字体回退；字体封装为带版本短哈希的 WOFF2 并随仓库提交，构建直接复用。首屏预热等宽字体，中文字体按需加载，Cache Storage 复用已加载资源；加载失败或缺字阻止导出。
 
 - [32f39e8](https://github.com/muinocriz/smartphoneSellOut/commit/32f39e8)：热销机型与榜单研究模块的跨市场研究新增六大集团联合必要下界，长尾分析新增近期在榜率、窗口周均区间和散点图在榜率外环及可选区间须线。
-
-- [a8094fa](https://github.com/muinocriz/smartphoneSellOut/commit/a8094fa) / [e89b08a](https://github.com/muinocriz/smartphoneSellOut/commit/e89b08a) / [8be42f2](https://github.com/muinocriz/smartphoneSellOut/commit/8be42f2) / [93e080a](https://github.com/muinocriz/smartphoneSellOut/commit/93e080a)：热销机型与榜单研究模块支持榜单标题与机型列合图 OCR、纯文本顺序匹配和人工核对；长表自动标定扩展至两个苹果系列及三款单机。
-
-- [df8d25f](https://github.com/muinocriz/smartphoneSellOut/commit/df8d25f) / [3e8dff5](https://github.com/muinocriz/smartphoneSellOut/commit/3e8dff5) / [e320f71](https://github.com/muinocriz/smartphoneSellOut/commit/e320f71)：全站导航显示部署提交、提供站点切换链接及主题切换过渡，新增自适应 SVG favicon。
 
 - [4c5cc7c](https://github.com/muinocriz/smartphoneSellOut/commit/4c5cc7c) / [40d7d4e](https://github.com/muinocriz/smartphoneSellOut/commit/40d7d4e) / [7f52627](https://github.com/muinocriz/smartphoneSellOut/commit/7f52627)：修复 Access 过期重定向、优化编辑与追踪热路径，统一 CSV 语法与销量长表校验。
 
@@ -135,6 +147,12 @@
 - 移除销量增量追踪模块和销量数据处理模块之间的双向会话草稿导入入口及交换逻辑，正式数据通过 D1 共享；保留各自的临时编辑、草稿恢复和 CSV 导入导出。
 
 ## 2026-11-27
+
+- [0d99baa](https://github.com/muinocriz/smartphoneSellOut/commit/0d99baa) / [df8d25f](https://github.com/muinocriz/smartphoneSellOut/commit/df8d25f) / [3e8dff5](https://github.com/muinocriz/smartphoneSellOut/commit/3e8dff5) / [e320f71](https://github.com/muinocriz/smartphoneSellOut/commit/e320f71)：全站导航改用日月图标一键切换深浅色，增加主题淡入淡出、部署提交号、站点互跳和自适应 SVG 图标。
+
+- [a8094fa](https://github.com/muinocriz/smartphoneSellOut/commit/a8094fa) / [e89b08a](https://github.com/muinocriz/smartphoneSellOut/commit/e89b08a) / [8be42f2](https://github.com/muinocriz/smartphoneSellOut/commit/8be42f2) / [93e080a](https://github.com/muinocriz/smartphoneSellOut/commit/93e080a)：热销机型与榜单研究模块接入 DeepSeek 榜单 OCR，支持合图识别榜单标题与机型列、纯文本顺序匹配和人工核对；长表自动标定扩展至两组苹果系列和三款单机。
+
+- [16d0df3](https://github.com/muinocriz/smartphoneSellOut/commit/16d0df3) / [a5f6b72](https://github.com/muinocriz/smartphoneSellOut/commit/a5f6b72)：销量增量追踪模块切换机型列表时按所选机型重算可见周范围，默认新机列表同样适用。
 
 - [866b48a](https://github.com/muinocriz/smartphoneSellOut/commit/866b48a) / [36e43c0](https://github.com/muinocriz/smartphoneSellOut/commit/36e43c0) / [311db31](https://github.com/muinocriz/smartphoneSellOut/commit/311db31) / [a20ca65](https://github.com/muinocriz/smartphoneSellOut/commit/a20ca65)：出图台支持通过 DeepSeek 手动生成、编辑和复制微博草稿。可切换朴素简洁（默认）、深度分析和标题党风，各自保存提示词。草稿基于当前图卡显示数据，样本覆盖率假设和图例说明只供解读。修复 Worker 使用不受支持的重定向模式导致的 502。
 
@@ -161,6 +179,10 @@
 - 热销机型与榜单研究模块修复跨市场研究周次受榜单 CSV 上限限制的问题：全市场与 TOP30 数据独立更新，跨市场周历覆盖两源，标注缺失来源，双周默认选择最新两周，缺失数据不补零；原始榜单及扩展样本专题保留各自周历。
 
 ## 2026-11-26
+
+- [921b74f](https://github.com/muinocriz/smartphoneSellOut/commit/921b74f)：将此前共用首页标签的五个模块拆分为独立页面，复用导航、主题和会话草稿；随后按同日更新下线两个旧页面。
+
+- [b735920](https://github.com/muinocriz/smartphoneSellOut/commit/b735920) / [2c4c7c9](https://github.com/muinocriz/smartphoneSellOut/commit/2c4c7c9) / [2295401](https://github.com/muinocriz/smartphoneSellOut/commit/2295401)：销量增量追踪模块的编辑表支持直接编辑全部已选机型；网页与桌面线性图统一整数刻度，并收紧纵轴顶部留白。
 
 - [53ca9e8](https://github.com/muinocriz/smartphoneSellOut/commit/53ca9e8) / [2bd2f76](https://github.com/muinocriz/smartphoneSellOut/commit/2bd2f76) / [eb0c50b](https://github.com/muinocriz/smartphoneSellOut/commit/eb0c50b)：热销机型与榜单研究模块出图台的堆叠区块数值、图例、轴刻度／周次默认均为 8、字重 400。新老代际结构、价格带等多周堆叠图以固定列宽逐项缩字，导致调字号不明显且同图图例大小不一。现按所选字号实测文字、自动换行并预留行高，图卡预览与导出共用布局。
 
@@ -189,6 +211,16 @@
 - 热销机型与榜单研究模块出图台左栏底部新增字体与排版工作台，支持按文字元素调整逻辑字号、字体、字形、字重及加粗，实时预览、局部/全部重置、本地记忆和 JSON 导出；图文发布快照包含排版配置。
 
 ## 2026-11-25
+
+- [39a1788](https://github.com/muinocriz/smartphoneSellOut/commit/39a1788)：热销机型与榜单研究模块将品牌竞争视图改为市场份额热力图，工作台与导出共用。
+
+- [0e99abb](https://github.com/muinocriz/smartphoneSellOut/commit/0e99abb)：热销机型与榜单研究模块将双周份额对比改为三联图，随后更新为同日记录的榜内、榜外发散式贡献图。
+
+- [7f3bbb4](https://github.com/muinocriz/smartphoneSellOut/commit/7f3bbb4)：热销机型与榜单研究模块修正扩展样本的价格带归类：合并项所有成员落在同一价格带时才归入该档。
+
+- [4f2966a](https://github.com/muinocriz/smartphoneSellOut/commit/4f2966a)：补充 vivo Y60 与 OPPO Reno 15c 的机型主数据。
+
+- [34a8229](https://github.com/muinocriz/smartphoneSellOut/commit/34a8229)：热销机型与榜单研究模块调整长尾韧性的样本选取与散点图展示。
 
 - [f434c0e](https://github.com/muinocriz/smartphoneSellOut/commit/f434c0e)：双周品牌竞争改用发散式堆叠贡献图，深浅色柱显示榜内和榜外对全市场份额变化的贡献，菱形表示净变化，单位为百分点。更多口径见[维护与设计指南](docs/MAINTAINER_GUIDE.md)。
 
@@ -298,7 +330,25 @@
 - 优化左轴自适应量程：按当前有效合计周增量峰值预留5%顶部空间，独立确定刻度步长与轴上限，避免例如52.3万台峰值被粗略扩展至100万台；右轴及两条参考线保持不变。
 - 改为自然周柱线双轴图：左轴两代合计周增量（万台），右轴新代周销量占两代合计的比例（0–100%）；50%与80%只画参考虚线，取消逐点、柱顶及参考线附加数值标签。预览及PNG共用绘图，数据表、图表CSV、发布清单同步适配；沿用原缺失与插补口径。未执行测试、构建或浏览器验收。
 
+## 2026-11-23
+
+- [06befe5](https://github.com/muinocriz/smartphoneSellOut/commit/06befe5) / [729aa2c](https://github.com/muinocriz/smartphoneSellOut/commit/729aa2c) / [e51e1fa](https://github.com/muinocriz/smartphoneSellOut/commit/e51e1fa) / [63e35c8](https://github.com/muinocriz/smartphoneSellOut/commit/63e35c8)：热销机型与榜单研究模块统一对外图卡默认文案，移除内部模块号和标定术语，合并图表标题区并保留附注编辑。
+
+- [b973c23](https://github.com/muinocriz/smartphoneSellOut/commit/b973c23) / [f9413dc](https://github.com/muinocriz/smartphoneSellOut/commit/f9413dc) / [89b6df5](https://github.com/muinocriz/smartphoneSellOut/commit/89b6df5) / [eac43c5](https://github.com/muinocriz/smartphoneSellOut/commit/eac43c5)：热销机型与榜单研究模块引入基于苹果份额的 TOP30 市场覆盖率区间，可叠加榜外 SKU 数量约束、进行多周环比核对，并提示约束冲突。
+
+- [0bb6254](https://github.com/muinocriz/smartphoneSellOut/commit/0bb6254) / [5911552](https://github.com/muinocriz/smartphoneSellOut/commit/5911552) / [5a53f0b](https://github.com/muinocriz/smartphoneSellOut/commit/5a53f0b) / [72adf35](https://github.com/muinocriz/smartphoneSellOut/commit/72adf35)：热销机型与榜单研究模块新增自定义首发价筛选和交叉分析价格带，热力图按数值区间排序；价格控件独立排布，以减少筛选时布局跳动。
+
+- [6d5ee1e](https://github.com/muinocriz/smartphoneSellOut/commit/6d5ee1e) / [3048c25](https://github.com/muinocriz/smartphoneSellOut/commit/3048c25) / [299ae14](https://github.com/muinocriz/smartphoneSellOut/commit/299ae14) / [ac810f7](https://github.com/muinocriz/smartphoneSellOut/commit/ac810f7)：热销机型与榜单研究模块新增榜内与全市场品牌结构双流向视图，支持双周份额变化高亮和多周相邻同品牌色带；价格带、芯片和上市年龄等历史堆叠也统一连接样式。
+
+- [b7b7266](https://github.com/muinocriz/smartphoneSellOut/commit/b7b7266) / [651be34](https://github.com/muinocriz/smartphoneSellOut/commit/651be34)：旧版销量追踪模块的桌面与手机 PNG 支持可换行的免责附注，浏览器记住自定义文案并可恢复默认。
+
+- [9cfa327](https://github.com/muinocriz/smartphoneSellOut/commit/9cfa327) / [63d88c5](https://github.com/muinocriz/smartphoneSellOut/commit/63d88c5) / [e309465](https://github.com/muinocriz/smartphoneSellOut/commit/e309465) / [53ec36a](https://github.com/muinocriz/smartphoneSellOut/commit/53ec36a)：补录 W46 TOP30 榜单，补齐 W38–W41 市场份额，并更新 W46 华为 Mate 90 系列、Pura X View 与苹果 iPhone 18 Pro 系列累计销量。
+
+- [0535907](https://github.com/muinocriz/smartphoneSellOut/commit/0535907) / [0930114](https://github.com/muinocriz/smartphoneSellOut/commit/0930114)：补充华为 Mate 80 Pro Max 的主数据，以及 Pura X Max 和典藏版的榜单名称别名。
+
 ## 2026-11-22
+
+- [ca7e1aa](https://github.com/muinocriz/smartphoneSellOut/commit/ca7e1aa) / [0f4d6e6](https://github.com/muinocriz/smartphoneSellOut/commit/0f4d6e6)：将 W40 历史榜单由 TOP29 扩展为 TOP40，保留原 29 项销量估算；补充荣耀 Magic9 超能版及华为 nova 16 Pro 主数据。
 
 ### 热销机型与榜单研究模块机型销量与原始排名联合追踪
 
@@ -531,3 +581,69 @@
 ### 修复旧版销量追踪模块 PNG 副标题裁切
 
 - 移动端导出将指标元数据和估算/里程碑说明分行，桌面导出按宽度换行；根据副标题实际行数预留绘图区顶部空间，保持导出尺寸和字号不变。未运行构建或测试。
+
+## 2026-11-18
+
+- [df38417](https://github.com/muinocriz/smartphoneSellOut/commit/df38417)：宽表补充 5 项 2026-W45 机型累计销量。
+
+
+## 2026-11-17
+
+- [3a6ea6b](https://github.com/muinocriz/smartphoneSellOut/commit/3a6ea6b)：宽表补充 14 项 2026-W45 机型累计销量。
+
+
+## 2026-11-16
+
+- [1925ab8](https://github.com/muinocriz/smartphoneSellOut/commit/1925ab8)：宽表补充 8 项 2026-W45 机型累计销量。
+
+
+## 2026-11-15
+
+- [3178fa8](https://github.com/muinocriz/smartphoneSellOut/commit/3178fa8) / [e42ed82](https://github.com/muinocriz/smartphoneSellOut/commit/e42ed82)：旧版销量追踪模块将最新周列移到开售日期后；PNG 文件名优先使用已选列表名，并区分桌面与手机。
+
+- [5a5023a](https://github.com/muinocriz/smartphoneSellOut/commit/5a5023a)：宽表新增 2026-W45，补充 5 项机型累计销量。
+
+
+## 2026-11-14
+
+- [473505d](https://github.com/muinocriz/smartphoneSellOut/commit/473505d)：宽表补充 5 项 2026-W44 折叠机型累计销量。
+
+
+## 2026-11-13
+
+- [cd7d2da](https://github.com/muinocriz/smartphoneSellOut/commit/cd7d2da)：宽表补充 5 项 2026-W44 机型累计销量。
+
+
+## 2026-11-12
+
+- [31b692a](https://github.com/muinocriz/smartphoneSellOut/commit/31b692a) / [49ed9c3](https://github.com/muinocriz/smartphoneSellOut/commit/49ed9c3)：同步 14 项 2026-W44 累计销量并新增 2 个机型行；另补录一加 Ace 7 系列和 iQOO Neo 12 的数据。
+
+
+## 2026-11-11
+
+- [9ee974e](https://github.com/muinocriz/smartphoneSellOut/commit/9ee974e) / [3aaafe0](https://github.com/muinocriz/smartphoneSellOut/commit/3aaafe0) / [7fdb1d5](https://github.com/muinocriz/smartphoneSellOut/commit/7fdb1d5) / [c144299](https://github.com/muinocriz/smartphoneSellOut/commit/c144299)：旧版销量追踪模块恢复触屏上自然滚动，新增日间与深色切换和「本周里程碑」合集；默认按近期周增量选机，折线按品牌分配色系。
+
+- [014993a](https://github.com/muinocriz/smartphoneSellOut/commit/014993a) / [87095ac](https://github.com/muinocriz/smartphoneSellOut/commit/87095ac) / [33db06c](https://github.com/muinocriz/smartphoneSellOut/commit/33db06c)：旧版销量追踪模块统一机型短名及移动端图表展示，推出桌面／手机 PNG；用线尾机型标签或序号和下方排行取代顶部图例。
+
+- [ad6db2a](https://github.com/muinocriz/smartphoneSellOut/commit/ad6db2a)：宽表补充 7 项 2026-W44 机型累计销量。
+
+
+## 2026-11-10
+
+- [82c9e2f](https://github.com/muinocriz/smartphoneSellOut/commit/82c9e2f)：宽表新增 2026-W44 并补录 4 项机型累计销量。
+
+
+## 2026-11-07
+
+- [83a52b2](https://github.com/muinocriz/smartphoneSellOut/commit/83a52b2)：宽表补录 iPhone Duo 的 2026-W43 累计销量。
+
+
+## 2026-11-06
+
+- [3f1d288](https://github.com/muinocriz/smartphoneSellOut/commit/3f1d288)：宽表补充 12 条 2026-W43 机型累计销量。
+
+
+## 2026-11-05
+
+- [21edb98](https://github.com/muinocriz/smartphoneSellOut/commit/21edb98)：旧版销量追踪模块调整网页中文正文字体优先级。
+

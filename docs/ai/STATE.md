@@ -11,6 +11,7 @@
 
 | 范围 | 已提交状态或已知问题 | 对应提交 / 核对点 |
 | --- | --- | --- |
+| 销量数据处理模块 · 表头排序 | 扩展销量表、机型表与市场份额表已接入升降序切换，待用户验收排序后的编辑与批量粘贴。 | 随本次改动，`sortableHeader` / `sortedTableRows` |
 | 热销机型与榜单研究模块 · 历史榜单重新估算 | 历史回填、机型更名、重标定及整期保存已接入，待人工验收。 | 随本次改动，`openHistoryEstimateDraft` / `publishRanking` |
 | 热销机型与榜单研究模块 · 专题调度与微博文案 | 用户切换页签、专题、有效参数或出图台模板时，旧专题发送失效。微博草稿响应需匹配图卡、风格、有效提示词与草稿文本。待人工验收。 | 随本次改动，`research/context.js`、`research/controller.js`、`studio/studio-weibo.js` |
 | 销量增量追踪模块 · 追踪图导出 | 下载与剪贴板共用单任务锁，PNG 根据点击时的数据、主题、控件与附注生成。待人工验收。 | `53dbd8c`，`captureChartExport` / `runChartExport` |

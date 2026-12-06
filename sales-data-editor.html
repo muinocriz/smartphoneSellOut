@@ -53,6 +53,9 @@
 .database-save-check.has-missing{background:var(--ltbg);color:var(--red)}
 .database-save-check p{margin:6px 0 0;color:inherit}
 .database-save-check ul{margin:6px 0 0;padding-inline-start:24px;max-height:24vh;overflow:auto;overflow-wrap:anywhere}
+th > .sort-column{display:inline-block;width:100%;padding:0;margin:0;border:0;background:transparent;color:inherit;font:inherit;text-align:inherit;white-space:inherit}
+th > .sort-column:hover,th[aria-sort] > .sort-column{color:var(--accent)}
+.sort-column span{margin-inline-start:.35em;font-size:.85em}
 </style>
 </head>
 <body>
@@ -291,6 +294,55 @@ function validMeta(){const seen=new Set();for(const r of state.rows){if(!SalesLo
 function commitInput(el){const row=state.rows.find(r=>r.id===+el.dataset.id);if(!row)return true;try{if(el.dataset.field){const k=el.dataset.field,v=el.value.trim();el.setCustomValidity(['brand','model'].includes(k)&&!v?'不能为空':'');if(!el.checkValidity())return false;if(row[k]!==v){row[k]=v;mark();}}else{const p=el.dataset.period,target=records(row,el.dataset.metric),old=target.get(p),v=numberText(el.value);if(v===null){if(old){target.delete(p);mark();}}else if(!old||old.value!==v){target.set(p,{op:'=',value:v});mark();}el.setCustomValidity('');return true;}return true;}catch(e){el.setCustomValidity(e.message);return false;}}
 function flush(){for(const el of $('grid').querySelectorAll('input.cell')){if(!commitInput(el)){el.reportValidity();throw Error('请修正表格中的无效输入。');}}validMeta();}
 function node(tag,txt,cls){const el=document.createElement(tag);if(txt!==undefined)el.textContent=txt;if(cls)el.className=cls;return el;}
+const tableSort={};
+const tableSortText=new Intl.Collator('zh-CN',{numeric:true,sensitivity:'base'});
+function sortableHeader(table,field,label,render,cls){
+ const header=node('th',undefined,cls);
+ header.scope='col';
+ const active=tableSort[table]?.field===field?tableSort[table]:null;
+ if(active)header.setAttribute('aria-sort',active.direction===1?'ascending':'descending');
+ const button=node('button',label,'sort-column');
+ button.type='button';
+ const indicator=node('span',active?(active.direction===1?'▲':'▼'):'⇅');
+ indicator.setAttribute('aria-hidden','true');
+ button.append(indicator);
+ button.onclick=()=>{
+  if(table==='grid'){
+   try{flush();}catch(error){status(error.message,true);return;}
+  }
+  tableSort[table]={field,direction:active?-active.direction:1};
+  render();
+  $(table).tHead.querySelector('th[aria-sort] .sort-column')?.focus({preventScroll:true});
+ };
+ header.append(button);
+ return header;
+}
+function sortedTableRows(table,rows,readValue){
+ const sort=tableSort[table];
+ if(!sort)return rows;
+ return rows.map(row=>({row,value:readValue(row,sort.field)})).sort((a,b)=>{
+  if(a.value==null)return b.value==null?0:1;
+  if(b.value==null)return -1;
+  const comparison=typeof a.value==='number'?a.value-b.value:tableSortText.compare(a.value,b.value);
+  return comparison*sort.direction;
+ }).map(({row})=>row);
+}
+function textSortValue(value){return String(value??'').trim()||null;}
+function numericSortValue(value){
+ const text=textSortValue(value);
+ return text!==null&&Number.isFinite(Number(text))?Number(text):null;
+}
+function dateSortValue(value){
+ const date=validDate(textSortValue(value));
+ return date===false?null:date;
+}
+function salesSortValue(row,field){
+ if(field==='date')return dateSortValue(row.date);
+ if(META.includes(field))return textSortValue(row[field]);
+ if(!state.weeks.includes(field))return null;
+ const observation=records(row).get(field)??derive(row)[metric].get(field);
+ return numericSortValue(observation?.value);
+}
 const salesColumnMinWidths={brand:52,model:76};
 function salesColumnSize(field,suffix){
  return parseFloat(getComputedStyle($('grid')).getPropertyValue(`--${field}-${suffix}`));
@@ -346,13 +398,26 @@ $('resetSalesColumnWidths').onclick=()=>{
 matchMedia('(max-width:650px)').addEventListener('change',()=>{
  if(!$('grid').hidden)updateSalesColumnHandles();
 });
-function renderGrid(){const g=$('grid'),filter=$('search').value.trim().toLowerCase();g.hidden=!state.ready;$('empty').hidden=state.ready;for(const id of ['longExport','addModel','addWeek','addSpecial','resetSalesColumnWidths'])$(id).disabled=!state.ready||(id==='addSpecial'&&!state.rows.length);if(!state.ready)return;const tr=node('tr');for(const [i,field] of META.entries()){
- const label=['品牌','机型','类别','正式开售日期'][i];
- const header=node('th',label,['brand','model','cat','date'][i]);
- header.scope='col';
- if(field==='brand'||field==='model')header.append(salesColumnHandle(field,label));
- tr.append(header);
-}for(const p of state.weeks)tr.append(node('th',p.replace('-',''),'week'));tr.append(node('th','操作'));g.tHead.replaceChildren(tr);updateSalesColumnHandles();const body=document.createDocumentFragment();for(const row of state.rows){if(filter&&!`${row.brand} ${row.model}`.toLowerCase().includes(filter))continue;const r=node('tr');for(const [i,k] of META.entries()){const td=node('td',undefined,['brand','model','cat','date'][i]);const el=node('input',undefined,'cell');el.type='text';el.value=row[k];el.dataset.id=row.id;el.dataset.field=k;el.setAttribute('aria-label',k);td.append(el);r.append(td);}for(const p of state.weeks){const td=node('td',undefined,'week'),v=records(row).get(p);td.dataset.id=row.id;td.dataset.period=p;if(activeCell?.id===row.id&&activeCell?.period===p)td.classList.add('is-selected');if(v&&v.op!=='='){const b=node('button',signs[v.op]+v.value,'special '+classes[v.op]);b.type='button';b.title='点击编辑特殊数据';b.onclick=()=>{try{flush();openSpecial(row.id,p);}catch(e){status(e.message,true);}};td.append(b);}else{const el=node('input',undefined,'cell');el.type='text';el.inputMode='decimal';el.value=v?.value||'';el.dataset.id=row.id;el.dataset.period=p;el.dataset.metric=metric;el.setAttribute('aria-label',`${row.brand} ${row.model} ${p} ${metricLabel(metric)}`);td.append(el);}r.append(td);}const td=node('td',undefined,'ops'),del=node('button','删除','remove');del.onclick=()=>{if(!confirm(`删除 ${row.brand} ${row.model} 的全部记录？`))return;try{flush();}catch(e){status(e.message,true);return;}state.rows=state.rows.filter(x=>x.id!==row.id);mark();renderGrid();};td.append(del);r.append(td);body.append(r);}g.tBodies[0].replaceChildren(body);refreshDerived();}
+function renderGrid(){
+ const g=$('grid'),filter=$('search').value.trim().toLowerCase();
+ g.hidden=!state.ready;
+ $('empty').hidden=state.ready;
+ for(const id of ['longExport','addModel','addWeek','addSpecial','resetSalesColumnWidths'])$(id).disabled=!state.ready||(id==='addSpecial'&&!state.rows.length);
+ if(!state.ready)return;
+ const tr=node('tr');
+ for(const [i,field] of META.entries()){
+  const label=['品牌','机型','类别','正式开售日期'][i];
+  const header=sortableHeader('grid',field,label,renderGrid,['brand','model','cat','date'][i]);
+  if(field==='brand'||field==='model')header.append(salesColumnHandle(field,label));
+  tr.append(header);
+ }
+ for(const p of state.weeks)tr.append(sortableHeader('grid',p,p.replace('-',''),renderGrid,'week'));
+ tr.append(node('th','操作'));
+ g.tHead.replaceChildren(tr);
+ updateSalesColumnHandles();
+ const body=document.createDocumentFragment();
+ const visible=state.rows.filter(row=>!filter||`${row.brand} ${row.model}`.toLowerCase().includes(filter));
+ for(const row of sortedTableRows('grid',visible,salesSortValue)){const r=node('tr');for(const [i,k] of META.entries()){const td=node('td',undefined,['brand','model','cat','date'][i]);const el=node('input',undefined,'cell');el.type='text';el.value=row[k];el.dataset.id=row.id;el.dataset.field=k;el.setAttribute('aria-label',k);td.append(el);r.append(td);}for(const p of state.weeks){const td=node('td',undefined,'week'),v=records(row).get(p);td.dataset.id=row.id;td.dataset.period=p;if(activeCell?.id===row.id&&activeCell?.period===p)td.classList.add('is-selected');if(v&&v.op!=='='){const b=node('button',signs[v.op]+v.value,'special '+classes[v.op]);b.type='button';b.title='点击编辑特殊数据';b.onclick=()=>{try{flush();openSpecial(row.id,p);}catch(e){status(e.message,true);}};td.append(b);}else{const el=node('input',undefined,'cell');el.type='text';el.inputMode='decimal';el.value=v?.value||'';el.dataset.id=row.id;el.dataset.period=p;el.dataset.metric=metric;el.setAttribute('aria-label',`${row.brand} ${row.model} ${p} ${metricLabel(metric)}`);td.append(el);}r.append(td);}const td=node('td',undefined,'ops'),del=node('button','删除','remove');del.onclick=()=>{if(!confirm(`删除 ${row.brand} ${row.model} 的全部记录？`))return;try{flush();}catch(e){status(e.message,true);return;}state.rows=state.rows.filter(x=>x.id!==row.id);mark();renderGrid();};td.append(del);r.append(td);body.append(r);}g.tBodies[0].replaceChildren(body);refreshDerived();}
 function longRows(s=state){const out=[];for(const r of s.rows)for(const p of s.weeks)for(const m of METRICS){const v=records(r,m).get(p);if(v)out.push([r.brand,r.model,r.category,r.date,p,m,v.value,v.op]);}return out;}
 // Compare actual exportable records, not row IDs, empty weeks, UI settings or derived values.
 function canonicalValue(v){const [i,f='']=String(v).split('.');const a=i.replace(/^0+(?=\d)/,'')||'0',b=f.replace(/0+$/,'');return b?a+'.'+b:a;}
@@ -433,7 +498,40 @@ function runChecks(){const results=[],push=(level,area,label,message,row=null,in
 function scheduleCheck(){captureChange();clearTimeout(checkTimer);if($('autoCheck').checked)checkTimer=setTimeout(runChecks,150);else $('checkSummary').replaceChildren(node('span','数据已变化，请重新检查'));}
 function locateRow(id){const r=state.rows.find(r=>r.id===id);if(!r)return;try{flush();$('search').value=r.brand+' '+r.model;renderGrid();$('tableWrap').scrollIntoView({block:'center'});const el=$('grid').querySelector('input[data-id="'+id+'"]');el?.focus();}catch(e){status(e.message,true);}}
 function renderIssues(){const filter=$('issueFilter').value,body=$('checkRows');body.replaceChildren();const shown=issues.filter(x=>filter==='all'||filter==='issues'&&x.level!=='ok'||filter===x.area&&x.level!=='ok').sort((a,b)=>({error:0,warn:1,ok:2}[a.level]-{error:0,warn:1,ok:2}[b.level]));for(const x of shown){const tr=node('tr'),op=node('td');tr.append(node('td',({error:'错误',warn:'待核查',ok:'匹配'})[x.level],'issue-'+x.level),node('td',x.label),node('td',x.message));if(x.row!==null){const b=node('button','定位销量');b.onclick=()=>locateRow(x.row);op.append(b);}if(master&&x.index!==null){const b=node('button','编辑机型表');b.onclick=()=>openMaster(x.index);op.append(b);}if(master&&x.area==='master'&&x.level==='warn'&&x.row!==null&&x.index===null){const r=state.rows.find(q=>q.id===x.row);if(r){const b=node('button',/系列$/.test(r.model)?'新增系列成员':'补充机型');b.onclick=()=>openMaster(-1,r);op.append(b);}}tr.append(op);body.append(tr);}if(!shown.length){const tr=node('tr'),td=node('td',state.ready?'当前筛选下没有检查项。':'请先导入销量数据。');td.colSpan=4;tr.append(td);body.append(tr);}}
-function renderMaster(){const body=$('masterRows');body.replaceChildren();$('masterExport').disabled=!master;$('masterAdd').disabled=!master;if(adminEditor)syncRankingModelList();if(!master){$('masterCount').textContent='';return;}$('masterStatus').textContent=master.name+' · '+master.rows.length+' 条机型'+(masterDirty?(adminEditor?' · 有本地改动':' · 尚未导出修改'):'');const q=norm($('masterSearch').value);const list=master.rows.map((m,i)=>({m,i})).filter(({m})=>!q||norm([m.model_id,m.model_name,m.brand,m.series,m.tracking_group,m.aliases].join(' ')).includes(q));$('masterCount').textContent=list.length+' / '+master.rows.length+' 条';if(adminEditor){renderDatabaseMaster(body,list);return;}for(const {m,i} of list){const tr=node('tr'),td=node('td'),b=node('button','编辑');b.onclick=()=>openMaster(i);td.append(b);tr.append(node('td',m.model_id),node('td',m.model_name),node('td',m.brand+' / '+m.series),node('td',m.tracking_group||'—'),node('td',m.aliases),td);body.append(tr);}}
+function renderMaster(){
+ const body=$('masterRows');
+ body.replaceChildren();
+ $('masterExport').disabled=!master;
+ $('masterAdd').disabled=!master;
+ if(adminEditor)syncRankingModelList();
+ if(!master){
+  $('masterCount').textContent='';
+  return;
+ }
+ $('masterStatus').textContent=master.name+' · '+master.rows.length+' 条机型'+(masterDirty?(adminEditor?' · 有本地改动':' · 尚未导出修改'):'');
+ const q=norm($('masterSearch').value);
+ const visible=master.rows.map((m,i)=>({m,i})).filter(({m})=>
+  !q||norm([m.model_id,m.model_name,m.brand,m.series,m.tracking_group,m.aliases].join(' ')).includes(q)
+ );
+ const list=sortedTableRows('masterTable',visible,masterSortValue);
+ $('masterCount').textContent=list.length+' / '+master.rows.length+' 条';
+ if(adminEditor){
+  renderDatabaseMaster(body,list);
+  return;
+ }
+ renderMasterHead([
+  ['model_id','机型 ID'],['model_name','标准机型名称'],['brand_series','品牌 / 产品系列'],
+  ['tracking_group','累计统计组'],['aliases','别名']
+ ]);
+ for(const {m,i} of list){
+  const tr=node('tr'),td=node('td'),button=node('button','编辑');
+  button.onclick=()=>openMaster(i);
+  td.append(button);
+  tr.append(node('td',m.model_id),node('td',m.model_name),node('td',m.brand+' / '+m.series),
+   node('td',m.tracking_group||'—'),node('td',m.aliases),td);
+  body.append(tr);
+ }
+}
 async function readLocal(f){return CsvUtils.decodeCSV(await f.arrayBuffer());}
 function parseMasterFile(txt,name){const a=parseCSV(txt),head=a.shift()?.map(x=>x.trim());if(!head||new Set(head).size!==head.length||!MASTER_REQUIRED_COLUMNS.every(k=>head.includes(k)))throw Error('需要项目 model-master.csv 的完整字段；未导入。');const rows=a.map((r,i)=>{if(r.length!==head.length)throw Error('第 '+(i+2)+' 行列数错误');return {tracking_group:'',...Object.fromEntries(head.map((h,j)=>[h,r[j]]))};});return {head:head.includes('tracking_group')?head:[...head,'tracking_group'],rows,name};}
 $('masterFile').onchange=async e=>{
@@ -652,12 +750,21 @@ function deleteMasterModel(targetIndex){
  $('masterStatus').textContent=master.name+' · '+master.rows.length+' 条机型 · 已从草稿删除「'+label+'」（可撤销，保存后写入数据库）';
 }
 
-function renderDatabaseMaster(body,list){
- const fields=[...master.head];
+function masterSortValue({m},field){
+ if(field==='brand_series')return textSortValue([m.brand,m.series].filter(Boolean).join(' / '));
+ if(field==='sale_start_date')return dateSortValue(m[field]);
+ if(['launch_price','base_ram','base_rom'].includes(field))return numericSortValue(m[field]);
+ return textSortValue(m[field]);
+}
+function renderMasterHead(columns){
  const head=node('tr');
- for(const field of fields)head.append(node('th',MASTER_LABELS[field]||field));
+ for(const [field,label] of columns)head.append(sortableHeader('masterTable',field,label,renderMaster));
  head.append(node('th','操作'));
  $('masterHead').replaceChildren(head);
+}
+function renderDatabaseMaster(body,list){
+ const fields=[...master.head];
+ renderMasterHead(fields.map(field=>[field,MASTER_LABELS[field]||field]));
  list.forEach(({m,i},rowIndex)=>{
   const tr=node('tr');
   fields.forEach((field,column)=>{
@@ -740,16 +847,32 @@ function marketContent(){
  return marketRows&&JSON.stringify(marketRows.map(row=>JSON.stringify(row)).sort());
 }
 
-function renderMarketGrid(){
+function marketSortValue({row},column){
+ if(column===0){
+  const week=/^(\d{4})[-_ ]?W(\d{1,2})$/i.exec(textSortValue(row[0])??'');
+  return week?isoWeekMonday(Number(week[1]),Number(week[2])):null;
+ }
+ return column===1?textSortValue(row[column]):numericSortValue(row[column]);
+}
+function renderMarketGrid(rowToFocus){
+ $('marketHead').replaceChildren(
+  ...MARKET_HEADER.map((label,column)=>sortableHeader('marketTable',column,label,renderMarketGrid)),
+  node('th','操作')
+ );
  const body=$('marketRows');
  body.replaceChildren();
  if(!marketRows)return;
  const fragment=document.createDocumentFragment();
- for(const [index,row] of marketRows.entries()){
+ const visible=sortedTableRows('marketTable',marketRows.map((row,index)=>({row,index})),marketSortValue);
+ let focusInput;
+ for(const [rowIndex,{row,index}] of visible.entries()){
   const tr=node('tr');
   row.forEach((value,column)=>{
    const td=node('td'),input=node('input',undefined,'cell');
-   if(column===0)input.size=1;
+   if(column===0){
+    input.size=1;
+    if(row===rowToFocus)focusInput=input;
+   }
    input.value=value;
    if(column>=2)input.inputMode='decimal';
    input.setAttribute('aria-label',(row[0]||'新周次')+' · '+MARKET_HEADER[column]);
@@ -764,11 +887,11 @@ function renderMarketGrid(){
     if(!text||!/[\t\r\n]/.test(text))return;
     event.preventDefault();
     const lines=text.replace(/\r\n?/g,'\n').replace(/\n$/,'').split('\n').map(line=>line.split('\t'));
-    if(index+lines.length>marketRows.length||lines.some(line=>column+line.length>MARKET_COLUMNS.length)){
+    if(rowIndex+lines.length>visible.length||lines.some(line=>column+line.length>MARKET_COLUMNS.length)){
      $('marketStatus').textContent='粘贴范围超出表格。请先添加需要的周次。';
      return;
     }
-    lines.forEach((line,r)=>line.forEach((cell,c)=>{marketRows[index+r][column+c]=cell.trim();}));
+    lines.forEach((line,r)=>line.forEach((cell,c)=>{visible[rowIndex+r].row[column+c]=cell.trim();}));
     captureChange();
     renderMarketGrid();
     $('marketStatus').textContent='已粘贴到市场份额草稿。';
@@ -787,6 +910,7 @@ function renderMarketGrid(){
   fragment.append(tr);
  }
  body.append(fragment);
+ focusInput?.focus();
 }
 
 function readMarketRows(data){
@@ -821,10 +945,10 @@ $('addMarketWeek').onclick=()=>{
  let period;
  try{period=last?nextPeriod(parsePeriod(last,NaN)):nowPeriod();}
  catch{period=nowPeriod();}
- marketRows.push([period,...MARKET_COLUMNS.slice(1).map(()=>'')]);
+ const row=[period,...MARKET_COLUMNS.slice(1).map(()=>'')];
+ marketRows.push(row);
  captureChange();
- renderMarketGrid();
- $('marketRows').lastElementChild.querySelector('input').focus();
+ renderMarketGrid(row);
 };
 $('marketExport').onclick=()=>download('market-share.csv',[
  MARKET_HEADER,...marketRows.map(([period,...values])=>[period.replace('-W','W'),...values])
@@ -1753,9 +1877,11 @@ if(adminEditor){
  $('saveDatabaseMaster').hidden=false;
  $('masterManager').parentElement.open=true;
  $('marketEditor').hidden=false;
- $('marketHead').replaceChildren(...[...MARKET_HEADER,'操作'].map(label=>node('th',label)));
  if(marketRows)$('marketStatus').textContent='已恢复市场份额草稿。';
- else loadMarketShares(true);
+ else{
+  renderMarketGrid();
+  loadMarketShares(true);
+ }
  $('rankingEditor').hidden=false;
  syncRankingModelList();
  loadRankings(true);

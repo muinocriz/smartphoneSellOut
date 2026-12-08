@@ -46,5 +46,6 @@
 | 异步草稿与保存 | sales-data-editor.html、sales-estimate-archive.js | `beginDraftRead` / `beginHistoryRead` 检查读取归属与草稿版本；`setDatabasePhase` / `requestRanking` 处理版本冲突、登录失效及保存结果核实。 |
 | 销量增量追踪模块 · 品牌与机型列表 | sales-increment.html、sales-increment.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`；全部品牌默认及点击时按 `brandTopKeys` 选中各品牌近期增量最高机型，不自动选中列表；自动列表（本周/跨期里程碑）与自建列表支持多选并集（`activeLists` / `activeListKeys`），变化时重置图表周期 |
 | 销量增量追踪模块 · 选中机型批量编辑、草稿与长表 | sales-increment.js | `drawEditor` → `drawEditCell`；`saveEdit` / `openSpecialEdit`、`persistDraft`、`longCSV`；顶部导入及数据库更新查 `refreshDatabase` / `start` → `applySource` → `loadSource`；`pagehide` 仅保存自身视图状态 |
+| 销量增量追踪模块 · 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment` 通过 `vm.runInNewContext` 加载 `sales-increment.js` 与共用脚本执行 `T1–T5`（15 项用例，含 `sales-long.csv` 快照不变量与口径诊断）；GitHub Actions 按路径触发核心计算及共用库改动，也可 `workflow_dispatch` 手动触发 |
 
 专题算法细节按标题查 [热销机型与榜单研究模块架构](../MODULE3_ARCHITECTURE.md)，销量增量追踪模块计算与展示逻辑查 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md)，出图文案按专题查 [公众图卡规范](../PUBLIC_POSTER_COPY_GUIDE.md)。旧文档与现状的已知差异见 [状态](STATE.md)。

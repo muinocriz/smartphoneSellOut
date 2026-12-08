@@ -3,7 +3,7 @@
 仓库 `muinocriz/smartphoneSellOut`。新会话从任务中的模块名、界面文案、数据文件或故障现象进入。
 
 ## Git 同步规则
-- 每次开始新任务或修改任何文件前，必须先在终端执行 `git pull --autostash` 同步远程最新代码。
+- 每个新会话首次修改任何文件前，必须先在终端执行 `git pull --autostash` 同步远程最新代码（纯只读提问或同一会话内连续改动无需重复执行）。
 - 如果拉取时出现冲突，立即停止修改并向我汇报冲突文件，不要强行覆盖。
 
 ## 模块命名
@@ -20,17 +20,18 @@
 
 ## 最短读取路径
 
-1. 在 [代码索引](docs/ai/CODE_MAP.md) 找对应行，只读列出的入口、函数及直接调用点。处理近期回归或接手未完工作时，再查 [开发状态](docs/ai/STATE.md)。
-2. 涉及跨页状态、数据来源、运行或部署，查 [架构](docs/ai/ARCHITECTURE.md) 对应小节。涉及统计口径或设计取舍，查 [决策](docs/ai/DECISIONS.md) 对应条目。业务细节按链接定位维护指南的小节。
-3. 用状态页的基线和本次路径限制历史范围。例如下列命令中的路径可换成索引命中的文件。基线缺失或不属于当前历史时，用该文件的最近提交定位。
+1. 禁止整目录通读 `docs/ai/`。先用 `rg` 搜索 [代码索引](docs/ai/CODE_MAP.md) 命中对应模块小节与入口行，只读列出的入口、函数及直接调用点；仅处理近期回归或接手未完工作时再查 [开发状态](docs/ai/STATE.md)。
+2. 涉及跨页状态、数据来源、运行或部署，只读 [架构](docs/ai/ARCHITECTURE.md) 对应 `##` 小节；涉及统计口径或设计取舍，只查 [决策](docs/ai/DECISIONS.md) 对应条目。业务细节按链接定位维护指南的小节。
+3. 三个大单文件（`sales-data-editor.html`、`research/controller.js`、`sales-increment.js`）顶部均有 `// === Section Map ===` 分区地图；阅读前先执行 `rg -n '=== ' <file>` 查分区行号，再用 `StartLine`/`EndLine` 局部读取，禁止盲目整文件通读。
+4. 用状态页的基线和本次路径限制历史范围（`.rgignore` 已默认屏蔽构建产物、完整 CSV 与整份 `CHANGELOG.md`）：
 
 ```sh
-git diff --name-status b735920..HEAD -- sales-increment.html sales-increment.js
-rg -n 'drawEditor|drawEditCell|saveEdit' sales-increment.js
-git log -4 --oneline -- sales-increment.js
+rg '^##' docs/ai/CODE_MAP.md
+rg -n '=== ' sales-increment.js
+git diff --name-status <baseline>..HEAD -- sales-increment.html sales-increment.js
 ```
 
-上述 SHA 是示例；以后从 STATE 取对应基线。经 GitHub 连接器操作时，先比较相关提交的文件名，再按路径、行段读取。索引失效时先在所属页面搜索控件 ID 或脚本引用，沿调用、数据读写或共享渲染器扩大一层。找到生产入口、影响范围和可解释的修改点即可停止扩读。默认跳过整库扫描、完整 CSV、生成物、截图和整份变更日志。
+基线缺失或不属于当前历史时，用 `git log -4 --oneline -- <path>` 定位。经 GitHub 连接器操作时，先比较相关提交的文件名，再按路径、行段读取。索引失效时先在所属页面搜索控件 ID 或脚本引用，沿调用、数据读写或共享渲染器扩大一层；找到生产入口、影响范围和可解释的修改点即停止扩读。
 
 ## AI 正式数据读取
 
@@ -38,10 +39,8 @@ git log -4 --oneline -- sales-increment.js
 
 ## Cloudflare 部署安全规则
 
-- 主站 `smartphonesellout` 只通过 GitHub master 触发 Cloudflare Workers Builds 自动部署；日常开发提交并推送即可。未经用户明确授权，不得手动部署、上传/切换生产版本、回滚或通过 API 修改生产部署。
-- 主站根目录的 `npm run deploy` 已禁用；不要执行 `wrangler deploy`、`wrangler versions upload/deploy` 或绕过构建保护。不要用旧工作区或旧 dist 覆盖线上版本。授权的紧急恢复优先使用 Cloudflare 控制台回滚到已核对的 master 构建版本。
-- 独立 MCP Worker `smartphonesellout-data-mcp` 按 [AI 数据读取](docs/ai/DATABASE_ACCESS.md) 的显式目录及配置命令部署；部署前核对 Worker 名称、配置路径及 Git 版本。MCP 部署不得影响主站。
-- 公开 API/MCP 只读查询无需部署或终端登录，继续按 AI 正式数据读取约定执行。部署保护不改变 D1 数据或读写接口权限。
+- 主站 `smartphonesellout` 仅通过 GitHub `master` 触发 Cloudflare Workers Builds 自动部署；未经明确授权，禁止 `npm run deploy`、`wrangler deploy`、`wrangler versions upload/deploy`、绕过构建保护或手动上传/回滚生产版本（授权恢复优先走 Cloudflare 控制台回滚已核对的 `master` 构建）。
+- 独立 MCP Worker `smartphonesellout-data-mcp` 按 [AI 数据读取](docs/ai/DATABASE_ACCESS.md) 显式目录与配置部署，不得影响主站；公开 API/MCP 只读查询无需部署或终端登录。部署细节见 [部署指南](docs/CLOUDFLARE_DEPLOYMENT.md)。
 
 ## 开发与交付
 
@@ -60,4 +59,4 @@ git log -4 --oneline -- sales-increment.js
 | 长期业务口径或约束改变 | DECISIONS 原条目，写清理由及生效范围 |
 | 仅样式微调、文案或每周 CSV 数值变化 | 仅在影响上述信息时更新 |
 
-同一事实只在一个主位置维护，其余用链接。STATE 引用已存在的业务提交；同提交内更新时可写明对应符号及“随本次改动”，下次触及时回填 SHA。业务变更历史仍归 CHANGELOG。
+同一事实只在一个主位置维护，其余用链接。`STATE.md` 保持 ≤ 15 行，仅留未修 BUG、进行中重构与最近待验收项（已稳定项移除，历史归 `CHANGELOG.md`）；`STATE.md` 引用已存在的业务提交，同提交内更新可写“随本次改动”，下次触及时回填 SHA。

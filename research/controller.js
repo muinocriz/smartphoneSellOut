@@ -1,8 +1,18 @@
 /* Popular Models and Ranking Research: interactive research and publication snapshots. */
+// === Section Map === (run `rg -n '=== ' research/controller.js` to jump)
+// 1. Init, Guards & Product Filters (initResearch, matchesModel, onProductFilterChange)
+// 2. Fusion & Cross-Market Panel (fusionForScope, aggregateExpandedBrands, crossMarketPanel)
+// 3. Params, Preferences & Scope State (restoreScopeSettings, saveResearchPreferences, fillRangeControls)
+// 4. Model Tracker & Main Refresh (trackerBrandColors, renderModelTrend, renderTracker, refreshTracker)
+// 5. Topic Views, Groups & Pair Editors (setResearchView, renderGroupEditor, renderPairEditor)
+// 6. Market Share, Coverage & Dual (ensureMarketData, renderDualMarket, renderCoverageMarket)
+// 7. Attributes, Lifecycle & Dispatch (marketCentersByPeriod, renderAttributeStudy, renderLifecycleStudy, renderResearch)
+// 8. Studio Export, Snapshot & Reset (syncResearchEditors, researchSnapshot, sendResearchToStudio)
 (function (root) {
   'use strict';
   const namespace = root.SalesResearch || (root.SalesResearch = {});
 
+  // === 1. Init, Guards & Product Filters ===
   function initResearch(archiveBridge) {
   const namespace = root.SalesResearch;
   if (!namespace.registry || Object.keys(namespace.registry.views).length !== 15) {
@@ -150,6 +160,7 @@
   const canExpand=()=>capabilities(researchView)?.supportsExpanded&&!(researchView==='model'&&['rank','matrix'].includes($('trackerTrendView')?.value));
   const wantsExpanded=()=>canExpand()&&preferredSampleMode==='expanded';
   let fusionCache=new Map(),fusionInputs=[];
+  // === 2. Fusion & Cross-Market Panel ===
   function sourceTotals(scope){const sums={input_weekly:{count:0,wan:0},tracked_delta:{count:0,wan:0},rank_estimate:{count:0,wan:0}};for(const w of scope.weeks)for(const e of (w.salesMap?w.salesMap.values():w.fusion?.expanded||[])){const r=sums[e.source];if(r){r.count++;r.wan+=e.value_wan;}}for(const r of Object.values(sums))r.wan=Number(r.wan.toFixed(4));return sums;}
   const isCrossMarket=key=>!!capabilities(key)?.crossMarket;
   const scopeKey=id=>isCrossMarket(researchView)?(activeExpanded?'cross-market-expanded:':'cross-market:')+id:activeExpanded?'expanded:'+id:id;
@@ -223,6 +234,7 @@
   };
   const scopeSettings=new Map(safeEntries(storedResearch.scopes));
   const selectedByScope=new Map(safeEntries(storedResearch.selected).filter(([,v])=>Array.isArray(v)&&v.every(x=>typeof x==='string')).map(([k,v])=>[k,new Set(v)]));
+  // === 3. Params, Preferences & Scope State ===
   function restoreScopeSettings(scope){
     if(!scope)return;
     const saved=scopeSettings.get(scopeKey(scope.id));if(!saved)return;
@@ -286,6 +298,7 @@
   const trackerPalette = ['#2563eb','#ea580c','#059669','#9333ea','#db2777','#0891b2','#92400e','#64748b'];
   // Keep parent-brand hues consistent with the shared brand charts. Assign shades
   // against the full known model catalog, not the currently checked subset.
+  // === 4. Model Tracker & Main Refresh ===
   function trackerBrandColors(scope){
     const groups=new Map(),colors=new Map(),brandUtils=window.BrandUtils;
     const known=knownModels(scope);
@@ -489,6 +502,7 @@
   const commonGrid=scopeControl.parentElement.parentElement;
   const modelNodes=Array.from(tracker.children).filter(n=>n!==researchNav&&n!==researchPanel&&n!==parameterPanel&&n!==productPanel&&n!==$('modelMasterStatus')&&n!==$('modelMasterRetry')&&n!==commonGrid&&n!==$('trackerExport'));
   const metricNode=$('trackerMode').parentElement,axisNode=$('trackerAxis').parentElement;
+  // === 5. Topic Views, Groups & Pair Editors ===
   function visible(node,show){if(!node)return;node.hidden=!show;node.style.display=show?(node.dataset.researchDisplay||''):'none';}
   for(const n of [...modelNodes,productPanel,metricNode,axisNode,researchPanel,$('researchGroupControls'),$('researchTierControls'),$('researchTopControls'),$('researchBrandControls'),$('researchCoverageControls'),$('researchDualControls'),$('researchLifecycleControls'),$('researchTailControls'),$('researchPriceControls'),$('researchPositionControls'),$('researchChipControls'),$('researchAgeControls'),$('researchCrossControls')])if(n)n.dataset.researchDisplay=n.style.display||'';
   function setResearchView(key,{userIntent=true}={}){
@@ -730,6 +744,7 @@
     get error() { return marketError; },
     get pending() { return marketPending; }
   });
+  // === 6. Market Share, Coverage & Dual ===
   function ensureMarketData(force=false){
     if(marketPending)return marketPending;
     if(marketCache&&!force)return Promise.resolve(marketCache);
@@ -856,6 +871,7 @@
   for(const id of ['brandView','brandMetric','brandBase','brandCompare','brandCon'])$(id).onchange=renderResearch;
 
   // Shared attribute-study output. The same frozen chart/table is consumed by the studio.
+  // === 7. Attributes, Lifecycle & Dispatch ===
   function marketCentersByPeriod(scopeId){
     if(!marketCache)return new Map();
     let cfg;
@@ -965,6 +981,7 @@
     renderTopic(researchView,{scope,weeks,c,notice});
   }
 
+  // === 8. Studio Export, Snapshot & Reset ===
   function syncResearchEditors(){
     const scope=currentScope();
     if(!scope){$('researchGenerationPair').replaceChildren();$('researchGenerationPair').disabled=true;$('researchGroupEditor').replaceChildren();$('researchPairEditor').replaceChildren();$('researchPairFocus').replaceChildren();$('researchGroupInfo').textContent='';$('researchPairInfo').textContent='';$('researchTopInfo').textContent='';return;}

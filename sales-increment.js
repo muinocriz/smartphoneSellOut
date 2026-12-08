@@ -1,8 +1,17 @@
 'use strict';
+// === Section Map === (run `rg -n '=== ' sales-increment.js` to jump)
+// 1. Utilities, Dates & Colors
+// 2. Core Series, Gaps & Error Bands (groupRecordsByKey, fillWeeklyGaps, seriesRows, errorBandSpans)
+// 3. Milestones, Filters & Model Lists (milestoneLists, choices, applyKeys, activeListKeys, syncBrand)
+// 4. SVG Chart Layout & Interaction (draw, plot, changeRange, plotLocation)
+// 5. PNG & Clipboard Export (mobileExportSeries, exportMobileChart, renderChartBlob, runChartExport)
+// 6. Inline Table Editor (saveEdit, openSpecialEdit, drawEditCell, drawEditor)
+// 7. Draft Persistence & Data Loading (longCSV, persistDraft, loadSource, start)
 const {COLUMNS:FIELDS,numberText}=SalesLongData;
 const records=[];
 const metadata=Object.create(null);
 
+// === 1. Utilities, Dates & Colors ===
 const fmt=n=>Number(n.toFixed(4)).toLocaleString('zh-CN',{maximumFractionDigits:4});
 function monday(period){
   const match=/^(\d{4})-W(\d{2})$/.exec(period);
@@ -67,6 +76,7 @@ function themeColor(variable){return getComputedStyle(document.documentElement).
 window.addEventListener('site-theme-change',()=>{if(sourceText){choices();draw()}});
 
 const weekMs=7*IsoSalesWeek.DAY;
+// === 2. Core Series, Gaps & Error Bands ===
 function groupRecordsByKey(){
   const grouped=new Map();
   for(const r of records){
@@ -227,6 +237,7 @@ function trendSlope(rows,left){
   if(!yy||xy*xy/(xx*yy)<.2)return 0;
   return Math.max(-Math.log(1.25),Math.min(Math.log(1.25),xy/xx));
 }
+// === 3. Milestones, Filters & Model Lists ===
 function nameOf(key){return metadata[key].slice(0,2).join(' ')}
 let milestoneStep=50;
 function milestoneLists(){
@@ -593,6 +604,7 @@ byId('deleteList').onclick=()=>{
 };
 
 const svgNS='http://www.w3.org/2000/svg';
+// === 4. SVG Chart Layout & Interaction ===
 function svgNode(parent,tag,attrs={},content){
   const node=document.createElementNS(svgNS,tag);
   for(const [attr,value] of Object.entries(attrs))node.setAttribute(attr,value);
@@ -931,6 +943,7 @@ new ResizeObserver(entries=>{
   const width=entries[0].contentRect.width;
   if(width>0&&Math.abs(width-chartWidth)>1){chartWidth=width;if(current&&!activeEdit)draw()}
 }).observe(screenChart);
+// === 5. PNG & Clipboard Export ===
 // Draw exported text with the loaded page fonts. SVG loaded as an image cannot use the page's font stylesheet.
 function takeChartText(svg){
   return Array.from(svg.querySelectorAll('text'),node=>{
@@ -1320,6 +1333,7 @@ const specialValue=byId('specialValue');
 const editHistory=[];
 let activeEdit=null;
 
+// === 6. Inline Table Editor ===
 function recordLabel(record){
   return record?display({value:record[3],op:record[4]},String):'—';
 }
@@ -1490,6 +1504,7 @@ byId('reset').onclick=()=>{
   persistDraft();refresh();
 };
 
+// === 7. Draft Persistence & Data Loading ===
 function longCSV({bom=false}={}){
  const rows=records.map(([name,week,kind,v,op])=>[...metadata[name],week,kind,v,op].map(String));
  return CsvUtils.stringifyCSV([FIELDS,...rows],{bom});

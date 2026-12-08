@@ -10,6 +10,18 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <link rel="icon" type="image/svg+xml" href="favicon-adaptive.svg">
 <title>手机销量数据处理工具 V3.3</title>
+<!-- === Section Map === (run `rg -n '=== ' sales-data-editor.html` to jump)
+  1. Styles & Page Markup
+  2. State, Draft Guards & CSV/ISO (beginDraftRead, parseFile)
+  3. Sales Grid, Sort & Special Dialog (sortableHeader, renderGrid, openSpecial)
+  4. Validation, Checks & Local Master (runChecks, renderMaster, openMaster)
+  5. Undo/Redo, Drafts & Admin Master (persistDraft, deleteMasterModel, renderDatabaseMaster)
+  6. Admin Fetch, Market Share & Weibo Import (databaseRequest, renderMarketGrid, previewMarketImport)
+  7. Ranking Models Grid (renderRankingGrid, loadRankings)
+  8. Admin D1 Review & Save (setDatabasePhase, reviewDatabase)
+  9. Project Load, Sync & Weibo Sales (loadProjectSales, buildSyncPlan, openWeiboSalesImport, previewSync)
+-->
+<!-- === 1. Styles & Page Markup === -->
 <style>
 :root{color-scheme:light dark;--bg:#f3f5f8;--panel:#fff;--fg:#202838;--muted:#667085;--line:#dce2ea;--soft:#f7f9fc;--accent:#315dcc;--green:#08794f;--blue:#2159c1;--red:#b83243;--gtbg:#e2f5eb;--ltbg:#fce8eb;--apbg:#e7efff;--shadow:0 8px 26px #1d29390c}
 :root[data-theme="dark"]{--bg:#12151c;--panel:#1b202b;--fg:#e7ecf6;--muted:#9ca9bd;--line:#343c4c;--soft:#222937;--accent:#92b0ff;--green:#7bd4a7;--blue:#a3beff;--red:#ff9aa6;--gtbg:#173d31;--ltbg:#472530;--apbg:#253b61;--shadow:none}
@@ -162,6 +174,7 @@ th > .sort-column:hover,th[aria-sort] > .sort-column{color:var(--accent)}
 <script src="weibo-market-parser.js"></script>
 <script>
 'use strict';
+// === 2. State, Draft Guards & CSV/ISO ===
 const $=id=>document.getElementById(id);
 const {COLUMNS:LONG,META_COLUMNS:META,METRICS,numberText}=SalesLongData;
 const classes={'<':'lt','>=':'ge','≈':'ap'}, signs={'<':'<','>=':'≥','≈':'≈','=':''};
@@ -289,6 +302,7 @@ function parseFile(text){
  }
  return {rows,weeks:[...weeks].sort(),ready:true,isLong};
 }
+// === 3. Sales Grid, Sort & Special Dialog ===
 function validMeta(){const seen=new Set();for(const r of state.rows){if(!SalesLongData.hasModelIdentity(r.brand,r.model))throw Error('品牌和机型不能为空。');const k=rowKey(r.brand,r.model);if(seen.has(k))throw Error('存在重复机型：'+r.brand+' '+r.model);seen.add(k);}}
 function commitInput(el){const row=state.rows.find(r=>r.id===+el.dataset.id);if(!row)return true;try{if(el.dataset.field){const k=el.dataset.field,v=el.value.trim();el.setCustomValidity(['brand','model'].includes(k)&&!v?'不能为空':'');if(!el.checkValidity())return false;if(row[k]!==v){row[k]=v;mark();}}else{const p=el.dataset.period,target=records(row,el.dataset.metric),old=target.get(p),v=numberText(el.value);if(v===null){if(old){target.delete(p);mark();}}else if(!old||old.value!==v){target.set(p,{op:'=',value:v});mark();}el.setCustomValidity('');return true;}return true;}catch(e){el.setCustomValidity(e.message);return false;}}
 function flush(){for(const el of $('grid').querySelectorAll('input.cell')){if(!commitInput(el)){el.reportValidity();throw Error('请修正表格中的无效输入。');}}validMeta();}
@@ -482,6 +496,7 @@ let master=null,masterDirty=false,masterEdit=-1,issues=[],checkTimer=null;
 const norm=v=>String(v??'').normalize('NFKC').toUpperCase().replace(/[\s\u200B-\u200D\u2060\uFEFF]+/g,'');
 const brandNorm=v=>({APPLE:'苹果',IPHONE:'苹果',XIAOMI:'小米',HONOR:'荣耀',HUAWEI:'华为',ONEPLUS:'一加',星芒:'OSTA',OSTA星芒:'OSTA',星芒OSTA:'OSTA'}[norm(v)]||norm(v));
 const aliases=m=>[m.model_name,...String(m.aliases||'').split(';').map(x=>x.trim()).filter(Boolean)];
+// === 4. Validation, Checks & Local Master ===
 function seriesNorm(v,b){let n=norm(v).replace(/系列$/,'');for(const prefix of [norm(b),brandNorm(b),brandNorm(b)==='小米'?'XIAOMI':'',brandNorm(b)==='苹果'?'APPLE':'',...(brandNorm(b)==='OSTA'?['星芒','OSTA星芒','星芒OSTA']:[])].filter(Boolean).sort((a,b)=>b.length-a.length)){if(n.startsWith(prefix)&&n.length>prefix.length){n=n.slice(prefix.length);break;}}return n;}
 function validDate(v){if(!v)return null;const m=String(v).match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);if(!m)return false;const [y,mo,d]=m.slice(1).map(Number),t=Date.UTC(y,mo-1,d),a=new Date(t);return a.getUTCFullYear()===y&&a.getUTCMonth()===mo-1&&a.getUTCDate()===d?t:false;}
 function weekTime(p){const [y,w]=p.split('-W').map(Number);return isoStart(y)+(w-1)*604800000;}
@@ -627,6 +642,7 @@ $('checkNow').onclick=()=>{try{flush();}catch(e){status(e.message,true);return;}
 // V3.3: independent editing workspace history + local drafts. Map entries are serialized explicitly.
 const DRAFT_KEY='phone-sales-editor.v3.3.draft'+(adminEditor?'.database':'');
 let undoStack=[],redoStack=[],lastSnapshot=null,restoring=false;
+// === 5. Undo/Redo, Drafts & Admin Master ===
 function snapshot(){return JSON.stringify({state:{...state,rows:state.rows.map(r=>({...r,values:[...r.values],weekly:[...r.weekly]}))},master,serial,sourceSales,sourceMaster,...(adminEditor?{marketRows,sourceMarket,rankingDraftEdits}:{})});}
 function updateHistory(){ $('undoBtn').disabled=!undoStack.length; $('redoBtn').disabled=!redoStack.length; }
 function persistDraft(snap){updateExportStyles();if(restoring||!$('autoDraft').checked)return false;try{localStorage.setItem(DRAFT_KEY,JSON.stringify({version:1,snapshot:snap??snapshot(),metric,dirty,masterDirty,...(adminEditor?{databaseRevision}:{}),savedAt:new Date().toISOString()}));$('draftStatus').textContent='草稿已保存 '+new Date().toLocaleTimeString();return true;}catch(e){$('draftStatus').textContent='无法保存本地草稿（浏览器限制或容量不足），请导出 CSV。';}}
@@ -812,6 +828,7 @@ function renderDatabaseMaster(body,list){
  });
 }
 
+// === 6. Admin Fetch, Market Share & Weibo Import ===
 async function databaseRequest(sheet,input){
  const options={cache:'no-store',credentials:'same-origin',redirect:'manual'};
  if(input){
@@ -1125,6 +1142,7 @@ $('weiboMarketApply').onclick=()=>{
  }catch(e){$('weiboMarketError').textContent=e.message;}
 };
 
+// === 7. Ranking Models Grid ===
 function rankingEntryKey(datasetId,rank){return datasetId+'\0'+Number(rank);}
 function rankingContent(){
  return rankingRows&&JSON.stringify(Object.entries(rankingDraftEdits).sort((a,b)=>a[0].localeCompare(b[0])));
@@ -1362,6 +1380,7 @@ $('rankingExport').onclick=()=>{
 
 let databaseSave=null,savingDatabase=false;
 const databaseDialog=$('databaseDialog');
+// === 8. Admin D1 Review & Save ===
 function setDatabasePhase(pending,phase,message=''){
  pending.phase=phase;
  const button=$('confirmDatabaseSave');
@@ -1587,6 +1606,7 @@ $('databaseForm').onsubmit=async event=>{
  }
 };
 
+// === 9. Project Load, Sync & Weibo Sales ===
 function readProject(name){return SalesSite.readProject(name, readLocal);}
 async function loadProjectSales(initial=false){
  if($('projectSales').disabled)return;

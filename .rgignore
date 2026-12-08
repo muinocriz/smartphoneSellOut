@@ -1,0 +1,13 @@
+# Exclude large generated artifacts, datasets, binary assets, and full logs from default code search.
+# Does not affect git tracking; use explicit read_file or `rg --no-ignore` when needed.
+docs/deps-graph.json
+docs/arch-map.html
+CHANGELOG.md
+package-lock.json
+sales-estimates.csv
+sales-long.csv
+model-master.csv
+market-share.csv
+data.csv
+image-fonts/
+screenshots/

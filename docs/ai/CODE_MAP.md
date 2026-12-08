@@ -1,51 +1,68 @@
 # 业务功能 → 代码入口
 
-路径相对仓库根目录。反引号内为可直接搜索的符号。每行从左到右沿用户操作路径定位。
+路径相对仓库根目录，反引号内为可直接搜索的符号；先 `rg '^##' docs/ai/CODE_MAP.md` 或关键词定位，再局部读取。
+
+## 全站、共用库与发布
 
 | 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
 | --- | --- | --- |
-| 前端架构看板与扫描报告导入 | docs/arch-map.html、docs/deps-graph.json | `startDashboard` → `loadDefaultReport` 读取默认快照；`normalizeScanReports` 按页面合并报告；`normalize` 也接受单份 `PROJECT_DATA` |
-| 共用 CSV 语法 | csv-utils.js、studio-assets.mjs | `decodeCSV`、`parseCSV`、`stringifyCSV`；各入口选择原有的引号、空白记录和输出格式；构建发布到根目录和 `/studio/` |
-| 共用 ISO 自然周 | iso-sales-week.js | `isoWeek1Monday`、`isoWeekMonday`；销量数据处理、微博销量解析、Worker 和榜单研究复用，各入口继续校验各自的日期格式和年份范围 |
-| 共用销量长表结构与校验 | sales-long-data.js | `COLUMNS`、`isRecordType`、`isDecimal`、`numberText`、`recordKey`、`sameModelMetadata`、`addUniqueRecord`；表头策略与品牌名归一化由读取入口决定 |
-| 全站导航、主题、首页跳转、页面会话状态 | index.html、site-shell.js | `routes`（默认销量增量追踪模块）、`pages`、`applyTheme` / `toggleTheme` / `createDeploymentLink`、`sessionRead` / `sessionWrite`；生产路径另看 scripts/build-cloudflare.mjs |
-| 主站部署防误操作 | package.json、wrangler.jsonc、scripts/guard-worker-deploy.mjs | 根目录 `deploy` 拒绝；`build:worker` 核对 Workers Builds CI 与 master 后调用普通构建；MCP 独立入口 `services/data-mcp/package.json`。 |
-| 全站导航 · 当前部署提交 | scripts/build-cloudflare.mjs、site-shell.js、site-shell.css | `prepareModulePage` 将构建工作区的 Git HEAD 写入页面及导航资源 URL；导航显示 7 位短 SHA 并链接完整提交；`createDeploymentLink` 使用 `data-platform` 标识当前部署平台，图标与窄屏布局由 site-shell.css 控制。 |
-| AI 客户端正式数据读取 | services/data-mcp/src.mjs、docs/ai/DATABASE_ACCESS.md | `get_data_status` / `query_sales_data` → 固定主站公开 GET API；跨表分析使用 `/api/snapshot` |
-| D1 运行时读取（含 GitHub Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readProject` / `projectSupportsAdmin` → `readData`；构建注入 `SALES_PAGES_API_ORIGIN`，公开四表允许跨域 |
-| D1 数据快照、静态站发布与派生销量面板 | cloudflare-worker.mjs、scripts/export-db-snapshot.mjs、scripts/build-cloudflare.mjs、.github/workflows/pages.yml | `readPublicSnapshot` → `snapshotCSV` / `verifySnapshot` → `generateSalesPanel`；部署元数据 `sales-snapshot.json` |
-| GitHub CSV 自动同步与结果邮件 | .github/workflows/pages.yml、scripts/sync-github-csv.mjs、cloudflare-worker.mjs、github-csv-sync.mjs | `changedSchemas` / `planSheet` → `githubSyncRoute` → `applyGitHubCSV`；`deliverReports` → `scripts/send-icloud-mail.py` 通过 iCloud SMTP 发送结果 |
-| 热销机型与榜单研究模块与销量增量追踪模块 · 销售周、导出排版和文件名 | iso-sales-week.js、sales-chart-layout.js | `firstFullWeekMonday`、`partialWeek`、`lifecycleWeekIndex`；`renderPNG`、`exportFilename`；各页面调用点见热销机型与榜单研究模块、销量增量追踪模块 |
-| 热销机型与榜单研究模块 · 全市场份额数据、品牌竞争与市场覆盖率 | market-share-data.js、research/controller.js、research/shared/market-model.js、research-charts.js | `ensureMarketData` → `decodeCSV` / `parseMarketShareCSV` → `crossMarketPanel` / `fusionForScope` / `aggregateExpandedBrands` / `fillRangeControls` / `fillDualWeeks` → `research/topics/market-competition.js` / `research/topics/market-coverage.js`、`marketModelRecords`、`marketCentersByPeriod`（供价格带全市场份额指标复用）；数据源 `market-share.csv`（华为集团含 OSTA，独立子份额由解析器提供；母品牌归属见 `brand-utils.js`） |
-| 热销机型与榜单研究模块 · 榜单截图 OCR | sales-estimator.html、sales-estimator.js、cloudflare-worker.mjs、ranking-ocr.mjs | `findRankingTitle` / `drawRankingCrop` → `recognizeRankingImage` → `alignRankingLabels` → 机型表校验与名称草稿；标题由 `readRankingPeriod` 提取周次，`applyRankingPeriod` 填入归档控件 |
-| 热销机型与榜单研究模块 · 截图、像素标定、榜单历史 | sales-estimator.html、sales-estimator.js、sales-estimate-archive.js | `parseImage`、`parseAmount`、`getFit`；系列与单机长表自动标定查 `syncTrackingCalibrations`；历史启动查 `initEstimateArchive`，回填估算查 `openHistoryEstimateDraft` → `showHistoryEstimateDraft`；研究由 `archiveBridge` 接入 `research/controller.js` 的 `initResearch` |
-| 热销机型与榜单研究模块 · 静态资源构建与重构基线 | studio-assets.mjs、scripts/build-cloudflare.mjs、sales-estimator.html | `studioFiles` → `dist/studio/`，按文件创建父目录；脚本顺序以页面为准。全局接口、DOM 与输入基线见 [重构方案](../MODULE3_REFACTOR_PLAN.md#阶段-0-实施记录)。 |
-| 热销机型与榜单研究模块 · 发布当期榜单 | sales-estimate-archive.js、cloudflare-worker.mjs、ranking-editor-database.mjs | `buildRows` → `requestRanking` → `adminRoute` / `verifyAdmin` → `publishRanking` / `saveEditorRelease`；发布类型迁移见 `migrations/0004_ranking_editor_releases.sql` |
-| 热销机型与榜单研究模块 · 排名、身份、扩展样本和价格/代际 | sales-series.js、model-master.js、sales-fusion.js、product-research.js | `sequenceIdentity` 关联原榜；`fuse` / `buildPanel` 融合；`priceBand` / `generationAgeClassifier` 分类 |
-| 热销机型与榜单研究模块 · W1–W4–W8 生命周期健康度分析 | research/shared/lifecycle-model.js、product-research.js、research/topics/lifecycle-health.js、research/controller.js、research-charts.js、sales-poster.js、sales-studio.js | `evaluateLifecycle` 按 Model 数据库发售日做全量有效准入与双维度评级；`renderLifecycleStudy` 控制双数据源、W8/W4 观察期、合法机型多选与未准入诊断；`drawLifecycleQuadrant` 绘制分级象限图并接入直出 PNG、图卡与发布清单 |
-| 热销机型与榜单研究模块 · 产品属性专题 | research/shared/product-aggregation.js、research/topics/ | `renderAttributeStudy` 准备筛选后的样本，价格带、品牌定位、芯片平台、代际年龄和多维交叉各自读取参数、渲染并写入发布结果。 |
-| 热销机型与榜单研究模块 · 同档代际与替代配对 | research/controller.js、research/shared/generation-pairing.js、research/topics/ | `tierPairPreset` 定位自动配对；`fillGenerationChoices` → `comparableGeneration` 过滤前代候选 |
-| 热销机型与榜单研究模块 · 研究预览、多周色带、双轴或跨市场图 | research/controller.js、research-charts.js | 从 `research/registry.js` 查专题元数据，从 `initResearch` 查参数；`drawAdjacentStackRibbons`、`drawGenerationDualAxis`、`drawDualBrandShareComparison` 分别定位绘制 |
-| 热销机型与榜单研究模块 · 机型销量、排名与加权首发价纵轴、专题散点刻度 | research/controller.js、research-charts.js、sales-poster.js | `addTrackerHeading` 和 `renderTrackerRank` 定位独立开关与原榜排名；`positionAxis` 经 `attributeSettings` 传给加权首发价趋势及导出；`lineAxis` / `rankAxis` 定位线性刻度；`SalesChartLayout.logAxis` 供销量增量追踪模块和热销机型与榜单研究模块的对数折线及导出使用，与动态整数刻度 `SalesChartLayout.integerAxis` 同在 `sales-chart-layout.js` |
-| 热销机型与榜单研究模块 · 研究结果与发布 | research/controller.js、research/context.js、research/registry.js、research/ui-common.js、research/filters.js、research/preferences.js、research/snapshot.js | 研究结果统一保存图表、表格、统计 CSV 与发布信息；固定 TOP K 校验、配置和版本 2 快照的组装独立维护。 |
-| 热销机型与榜单研究模块 · 机型趋势与榜单生态 | research/topics/model-trend.js、long-tail.js、board-flow.js、brand-concentration.js | 机型销量、排名和矩阵、长尾韧性、榜单流动及品牌集中度；控制器负责筛选及发布调度。 |
-| 热销机型与榜单研究模块 · 出图台面板 | sales-estimator.html、studio-panel-layout.js、studio-ui.css | 按稳定的 data-panel 标识恢复顺序和折叠状态；面板内的选题和出图操作由原业务入口处理。 |
-| 热销机型与榜单研究模块 · 图卡内文字、模板与发布包 | sales-studio.js、studio/studio-publication.js、studio/studio-export.js、sales-poster.js、research/snapshot.js | 研究快照由 `snapshot.create` 序列化；`posterCopyDefaults`、`freezePublication`、`copyCardToClipboard`、`saveCardVersions`、`saveBundle`；模板布局进 sales-poster.js。公共组件 poster-export.js（`PosterExport.copyImageBlob`）、poster-watermark.js、poster-themes.js |
-| 销量增量追踪模块与热销机型与榜单研究模块 · 图片字体授权 | image-fonts.js、scripts/prepare-image-fonts.mjs、poster-export.js、sales-increment.js | `ImageFonts.prepare` → `ImageFonts.guard`；`prepareImageFonts` 优先复用仓库已提交的 WOFF2、字形清单及 OFL 文件；重建时校验上游 TTF 并读取 cmap 后压缩（`dist/_headers` 设 `immutable`）；前端首屏预热等宽字体，中文字体按需加载并用 Cache Storage 持久化缓存，字体失败或缺字阻止 PNG 下载。 |
-| 两模块默认发布文案 | studio-copy.json、studio-copy.js、studio-assets.mjs | `StudioCopy.ready` → `salesIncrement.footer`（销量增量追踪模块导出附注）、`salesEstimator.disclaimer` / `crossMarketDisclaimer`（`posterCopyDefaults` 与 `publicResearchCopy` 全部图卡底部附注）、`initWeiboDraft` 模板按钮；根目录与 `/studio/` 同源发布。 |
-| 热销机型与榜单研究模块 · 微博文案 | studio/studio-weibo.js、cloudflare-worker.mjs、weibo-draft.mjs | `weiboCardData` → `initWeiboDraft` → `adminRoute` / `verifyAdmin` → `generateWeiboDraft`；取当前图卡显示数据，风格切换查 `weiboStyleOptions`，提示词和生成逻辑查 `initWeiboDraft`。 |
-| 热销机型与榜单研究模块 · 绘图与海报加载 | charts/、research-charts.js、sales-poster.js | 排版层先加载，图种脚本在 `ResearchCharts` 兼容入口之前加载，榜单模板、研究模板和直接 PNG 在 `drawPoster` 入口之前加载。 |
-| 热销机型与榜单研究模块 · 图卡字体与排版 | poster-typography.js、charts/poster-layout.js、charts/poster-chart-layout.js、sales-studio.js、sales-poster.js、research-charts.js | `PosterTypography.mount` → `getVisualPreferences` / `capturePublication` → `drawPoster`；`posterRoleFit`、`posterFont` 与轴/图例/堆叠测量同步；`posterXAxisLayout` / `posterYAxisTick` / `posterAxisGutter` 统一轴距，专题 `spacing` 配置随排版 JSON 导出。 |
-| 销量数据处理模块 · 网格编辑、特殊值、核查、撤销 | sales-data-editor.html | `commitInput` / `openSpecial`、`runChecks`、`travelHistory`、`persistDraft` |
-| 销量数据处理模块 · 扩展销量表、机型表与市场份额表表头排序 | sales-data-editor.html | `sortableHeader` → `sortedTableRows` → `renderGrid` / `renderMaster` / `renderMarketGrid`；仅调整显示顺序，批量粘贴按可见行定位 |
-| 销量数据处理模块 · 项目扩展销量表、本地宽表及管理员 GitHub/本地扩展销量表导入 | sales-data-editor.html | `syncProject` / `syncFile` / `readGitHubSales` → `previewSync` / `parseFile` → `buildSyncPlan`；导出查 `salesContent` / `masterContent` |
-| 销量数据处理模块 · 微博文本导入 | weibo-sales-parser.js、sales-data-editor.html、studio-assets.mjs | `WeiboSalesParser.parse` → `openWeiboSalesImport` / `buildSyncPlan` → `renderSyncPlan` / `saveWeiboReport`；后台专用入口，复用草稿合并及数据库保存 |
-| 销量数据处理模块 · 市场份额微博导入 | weibo-market-parser.js、sales-data-editor.html、market-share-data.js、cloudflare-worker.mjs、weibo-market-ai.mjs、studio-copy.json | `previewMarketImport` → 可选 `/admin/api/weibo-market-parse` / `normalizeMarketWeibo`（`deepseek.marketShareParser.prompt`）→ `WeiboMarketParser.parse` → `marketImportIndex` / `weiboMarketApply`；仅周报，复用市场份额校验和草稿保存 |
-| 销量数据处理模块 · 数据库整表录入 | sales-data-editor.html、cloudflare-worker.mjs、sales-editor-database.mjs、ranking-editor-database.mjs、model-autofill.mjs | `reviewDatabase` → `adminRoute` / `verifyAdmin` → `readEditorSheet` / `editEditorSheet` / `editRankingModels`；市场份额网格见 `renderMarketGrid`（校验复用 `parseMarketShareCSV`），TOP30 榜单机型名编辑见 `renderRankingGrid` / `loadRankings`（仅改 `model` 并自动联动 `brand_group`），机型表行内编辑与关联校验删除见 `renderDatabaseMaster` / `findMasterModelReferences` / `deleteMasterModel`，机型表弹窗 DeepSeek 一键填入见 `openMaster` / `autofillModel` / `sanitizeAutofill`；发布记录见 `migrations/0002_sales_editor_releases.sql`、`0003_market_share_editor_releases.sql` 和 `0004_ranking_editor_releases.sql` |
-| 销量增量追踪模块 · 图表、横纵轴和 PNG | sales-increment.html、sales-increment.js | `loadSource` → `seriesRows`（含插值、周增量向后递推累计、交替断点反算与可选误差带 `errorBandSpans`）→ `plot`；桌面 `exportChart`、手机 `exportMobileChart`、剪贴板 `copyChart` 与 PNG 下载通过 `captureChartExport` / `runChartExport` 共享冻结快照和 `renderChartBlob` 渲染链路，共享排版见上；完整数据计算与展示口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
-| 异步草稿与保存 | sales-data-editor.html、sales-estimate-archive.js | `beginDraftRead` / `beginHistoryRead` 检查读取归属与草稿版本；`setDatabasePhase` / `requestRanking` 处理版本冲突、登录失效及保存结果核实。 |
-| 销量增量追踪模块 · 品牌与机型列表 | sales-increment.html、sales-increment.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`；全部品牌默认及点击时按 `brandTopKeys` 选中各品牌近期增量最高机型，不自动选中列表；自动列表（本周/跨期里程碑）与自建列表支持多选并集（`activeLists` / `activeListKeys`），变化时重置图表周期 |
-| 销量增量追踪模块 · 选中机型批量编辑、草稿与长表 | sales-increment.js | `drawEditor` → `drawEditCell`；`saveEdit` / `openSpecialEdit`、`persistDraft`、`longCSV`；顶部导入及数据库更新查 `refreshDatabase` / `start` → `applySource` → `loadSource`；`pagehide` 仅保存自身视图状态 |
-| 销量增量追踪模块 · 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment` 通过 `vm.runInNewContext` 加载 `sales-increment.js` 与共用脚本执行 `T1–T5`（15 项用例，含 `sales-long.csv` 快照不变量与口径诊断）；GitHub Actions 按路径触发核心计算及共用库改动，也可 `workflow_dispatch` 手动触发 |
+| 前端架构看板与扫描导入 | docs/arch-map.html、docs/deps-graph.json | `startDashboard` → `loadDefaultReport`、`normalizeScanReports`、`normalize`、`PROJECT_DATA` |
+| 共用 CSV 语法 | csv-utils.js、studio-assets.mjs | `decodeCSV`、`parseCSV`、`stringifyCSV` |
+| 共用 ISO 自然周 | iso-sales-week.js | `isoWeek1Monday`、`isoWeekMonday` |
+| 共用销量长表结构与校验 | sales-long-data.js | `COLUMNS`、`isRecordType`、`isDecimal`、`numberText`、`recordKey`、`sameModelMetadata`、`addUniqueRecord` |
+| 全站导航、主题、首页跳转、会话 | index.html、site-shell.js | `routes`、`pages`、`applyTheme` / `toggleTheme`、`createDeploymentLink`、`sessionRead` / `sessionWrite`、scripts/build-cloudflare.mjs |
+| 主站部署防误操作 | package.json、wrangler.jsonc、scripts/guard-worker-deploy.mjs | `deploy` 拒绝、`build:worker` 核对 CI/master；MCP 独立入口 `services/data-mcp/package.json` |
+| 全站导航 · 当前部署提交 | scripts/build-cloudflare.mjs、site-shell.js、site-shell.css | `prepareModulePage` 注入 Git HEAD、`createDeploymentLink`（`data-platform`） |
+| AI 客户端正式数据读取 | services/data-mcp/src.mjs、docs/ai/DATABASE_ACCESS.md | `get_data_status` / `query_sales_data`、跨表使用 `/api/snapshot` |
+| D1 运行时读取（含 Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readProject` / `projectSupportsAdmin` → `readData`；`SALES_PAGES_API_ORIGIN` |
+| D1 快照、静态发布与面板 | cloudflare-worker.mjs、scripts/export-db-snapshot.mjs、scripts/build-cloudflare.mjs、.github/workflows/pages.yml | `readPublicSnapshot` → `snapshotCSV` / `verifySnapshot` → `generateSalesPanel`、`sales-snapshot.json` |
+| GitHub CSV 自动同步与邮件 | .github/workflows/pages.yml、scripts/sync-github-csv.mjs、cloudflare-worker.mjs、github-csv-sync.mjs | `changedSchemas` / `planSheet` → `githubSyncRoute` → `applyGitHubCSV`、`deliverReports`、`scripts/send-icloud-mail.py` |
+| 共用出图字体授权与缓存 | image-fonts.js、scripts/prepare-image-fonts.mjs、poster-export.js、sales-increment.js | `ImageFonts.prepare` → `ImageFonts.guard`、`prepareImageFonts`、`dist/_headers` |
+| 两模块默认发布文案 | studio-copy.json、studio-copy.js、studio-assets.mjs | `StudioCopy.ready`、`salesIncrement.footer`、`salesEstimator.disclaimer` / `crossMarketDisclaimer`、`posterCopyDefaults`、`publicResearchCopy`、`initWeiboDraft` |
+| 共用销售周、导出排版与刻度 | iso-sales-week.js、sales-chart-layout.js | `firstFullWeekMonday`、`partialWeek`、`lifecycleWeekIndex`、`renderPNG`、`exportFilename`、`SalesChartLayout.logAxis`、`SalesChartLayout.integerAxis` |
 
-专题算法细节按标题查 [热销机型与榜单研究模块架构](../MODULE3_ARCHITECTURE.md)，销量增量追踪模块计算与展示逻辑查 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md)，出图文案按专题查 [公众图卡规范](../PUBLIC_POSTER_COPY_GUIDE.md)。旧文档与现状的已知差异见 [状态](STATE.md)。
+## 销量增量追踪模块
+
+| 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
+| --- | --- | --- |
+| 图表、插补递推、误差带、PNG 与剪贴板 | sales-increment.html、sales-increment.js | `loadSource` → `fillWeeklyGaps` / `seriesRows` / `errorBandSpans` → `plot`、`exportChart` / `exportMobileChart` / `copyChart` → `captureChartExport` / `runChartExport` / `renderChartBlob`；口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
+| 品牌筛选、列表多选与里程碑 | sales-increment.html、sales-increment.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`、`brandTopKeys`、`milestoneLists`、`activeLists` / `activeListKeys` |
+| 选中机型编辑、草稿与长表更新 | sales-increment.js | `drawEditor` → `drawEditCell`、`saveEdit` / `openSpecialEdit`、`persistDraft`、`longCSV`、`refreshDatabase` / `start` → `applySource`、`pagehide` |
+| 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment`、`vm.runInNewContext` 加载 `sales-increment.js`、`T1–T5`、`sales-long.csv` |
+
+## 销量数据处理模块
+
+| 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
+| --- | --- | --- |
+| 网格编辑、特殊值、核查、撤销 | sales-data-editor.html | `commitInput` / `openSpecial`、`runChecks`、`travelHistory`、`persistDraft` |
+| 三张表表头升降序 | sales-data-editor.html | `sortableHeader` → `sortedTableRows` → `renderGrid` / `renderMaster` / `renderMarketGrid` |
+| 项目/本地/GitHub 扩展销量同步 | sales-data-editor.html | `syncProject` / `syncFile` / `readGitHubSales` → `previewSync` / `parseFile` → `buildSyncPlan`、`salesContent` / `masterContent` |
+| 微博销量文本导入 | weibo-sales-parser.js、sales-data-editor.html、studio-assets.mjs | `WeiboSalesParser.parse` → `openWeiboSalesImport` / `buildSyncPlan` → `renderSyncPlan` / `saveWeiboReport` |
+| 市场份额微博导入与 AI 解析 | weibo-market-parser.js、sales-data-editor.html、market-share-data.js、cloudflare-worker.mjs、weibo-market-ai.mjs、studio-copy.json | `previewMarketImport` → `/admin/api/weibo-market-parse` / `normalizeMarketWeibo`（`deepseek.marketShareParser.prompt`）→ `WeiboMarketParser.parse` → `marketImportIndex` / `weiboMarketApply` |
+| 管理员 D1 整表录入、删机型与 AI 填入 | sales-data-editor.html、cloudflare-worker.mjs、sales-editor-database.mjs、ranking-editor-database.mjs、model-autofill.mjs | `reviewDatabase` → `adminRoute` / `verifyAdmin` → `readEditorSheet` / `editEditorSheet` / `editRankingModels`、`renderMarketGrid`（`parseMarketShareCSV`）、`renderRankingGrid` / `loadRankings`、`renderDatabaseMaster` / `findMasterModelReferences` / `deleteMasterModel`、`openMaster` / `autofillModel` / `sanitizeAutofill`、migrations `0002`–`0004` |
+| 异步草稿与保存核实 | sales-data-editor.html、sales-estimate-archive.js | `beginDraftRead` / `beginHistoryRead`、`setDatabasePhase` / `requestRanking` |
+
+## 热销机型与榜单研究模块
+
+| 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
+| --- | --- | --- |
+| 全市场份额、品牌竞争与覆盖率 | market-share-data.js、research/controller.js、research/shared/market-model.js、research-charts.js | `ensureMarketData` → `decodeCSV` / `parseMarketShareCSV` → `crossMarketPanel` / `fusionForScope` / `aggregateExpandedBrands` / `fillRangeControls` / `fillDualWeeks`、`research/topics/market-competition.js` / `market-coverage.js`、`marketModelRecords`、`marketCentersByPeriod`、`market-share.csv`、`brand-utils.js` |
+| 榜单截图 OCR | sales-estimator.html、sales-estimator.js、cloudflare-worker.mjs、ranking-ocr.mjs | `findRankingTitle` / `drawRankingCrop` → `recognizeRankingImage` → `alignRankingLabels`、`readRankingPeriod`、`applyRankingPeriod` |
+| 截图、标定、历史与研究接入 | sales-estimator.html、sales-estimator.js、sales-estimate-archive.js | `parseImage`、`parseAmount`、`getFit`、`syncTrackingCalibrations`、`initEstimateArchive`、`openHistoryEstimateDraft` → `showHistoryEstimateDraft`、`archiveBridge` → `research/controller.js`（`initResearch`） |
+| 静态资源构建与重构基线 | studio-assets.mjs、scripts/build-cloudflare.mjs、sales-estimator.html | `studioFiles` → `dist/studio/`；基线见 [重构方案](../MODULE3_REFACTOR_PLAN.md#阶段-0-实施记录) |
+| D1 当期榜单发布 | sales-estimate-archive.js、cloudflare-worker.mjs、ranking-editor-database.mjs | `buildRows` → `requestRanking` → `adminRoute` / `verifyAdmin` → `publishRanking` / `saveEditorRelease`、`migrations/0004_ranking_editor_releases.sql` |
+| 排名、身份、融合与价格/代际 | sales-series.js、model-master.js、sales-fusion.js、product-research.js | `sequenceIdentity`、`fuse` / `buildPanel`、`priceBand` / `generationAgeClassifier` |
+| W1–W4–W8 生命周期健康度 | research/shared/lifecycle-model.js、product-research.js、research/topics/lifecycle-health.js、research/controller.js、research-charts.js、sales-poster.js、sales-studio.js | `evaluateLifecycle`、`renderLifecycleStudy`、`drawLifecycleQuadrant` |
+| 产品属性专题 | research/shared/product-aggregation.js、research/topics/ | `renderAttributeStudy`（价格带、定位、芯片、代际年龄、交叉） |
+| 同档代际与替代配对 | research/controller.js、research/shared/generation-pairing.js、research/topics/ | `tierPairPreset`、`fillGenerationChoices` → `comparableGeneration` |
+| 研究预览、色带、双轴与跨市场图 | research/controller.js、research-charts.js | `research/registry.js`、`initResearch`、`drawAdjacentStackRibbons`、`drawGenerationDualAxis`、`drawDualBrandShareComparison` |
+| 机型销量/排名/首发价轴与刻度 | research/controller.js、research-charts.js、sales-poster.js | `addTrackerHeading`、`renderTrackerRank`、`positionAxis`（`attributeSettings` / `ResearchCharts.lineAxis`）、`lineAxis` / `rankAxis`、`SalesChartLayout.logAxis` / `integerAxis` |
+| 研究结果、上下文、注册表与快照 | research/controller.js、research/context.js、research/registry.js、research/ui-common.js、research/filters.js、research/preferences.js、research/snapshot.js | 专题元数据、状态失效控制、TOP K 校验、版本 2 快照组装 |
+| 机型趋势与榜单生态专题 | research/topics/model-trend.js、long-tail.js、board-flow.js、brand-concentration.js | 机型销量/排名/矩阵、长尾韧性、榜单流动、品牌集中度 |
+| 出图台面板布局 | sales-estimator.html、studio-panel-layout.js、studio-ui.css | `data-panel` 折叠与拖动顺序恢复 |
+| 图卡模板、导出、剪贴板与 ZIP | sales-studio.js、studio/studio-publication.js、studio/studio-export.js、sales-poster.js、research/snapshot.js | `snapshot.create`、`posterCopyDefaults`、`freezePublication`、`copyCardToClipboard`、`saveCardVersions`、`saveBundle`、`poster-export.js`（`PosterExport.copyImageBlob`）、`poster-watermark.js`、`poster-themes.js` |
+| 出图台微博文案 | studio/studio-weibo.js、cloudflare-worker.mjs、weibo-draft.mjs | `weiboCardData` → `initWeiboDraft` → `adminRoute` / `verifyAdmin` → `generateWeiboDraft`、`weiboStyleOptions` |
+| 绘图与海报脚本加载顺序 | charts/、research-charts.js、sales-poster.js | 排版层 → 图种（先于 `ResearchCharts`）→ 海报模板（先于 `drawPoster`） |
+| 图卡字体、排版与轴距 | poster-typography.js、charts/poster-layout.js、charts/poster-chart-layout.js、sales-studio.js、sales-poster.js、research-charts.js | `PosterTypography.mount` → `getVisualPreferences` / `capturePublication` → `drawPoster`、`posterRoleFit`、`posterFont`、`posterXAxisLayout` / `posterYAxisTick` / `posterAxisGutter`、`spacing` |
+
+专题算法细节查 [热销机型与榜单研究模块架构](../MODULE3_ARCHITECTURE.md)，增量计算查 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md)，出图文案查 [公众图卡规范](../PUBLIC_POSTER_COPY_GUIDE.md)，现状差异查 [开发状态](STATE.md)。

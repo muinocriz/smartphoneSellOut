@@ -1,0 +1,44 @@
+name: Sales Increment Tests
+
+on:
+  push:
+    branches: [master]
+    paths:
+      - 'sales-increment.js'
+      - 'iso-sales-week.js'
+      - 'sales-long-data.js'
+      - 'csv-utils.js'
+      - 'sales-chart-layout.js'
+      - 'tests/sales-increment.test.mjs'
+      - '.github/workflows/test-increment.yml'
+  pull_request:
+    branches: [master]
+    paths:
+      - 'sales-increment.js'
+      - 'iso-sales-week.js'
+      - 'sales-long-data.js'
+      - 'csv-utils.js'
+      - 'sales-chart-layout.js'
+      - 'tests/sales-increment.test.mjs'
+      - '.github/workflows/test-increment.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: test-increment-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v5
+        with:
+          node-version: '24'
+      - name: Run sales-increment tests
+        run: npm run test:increment

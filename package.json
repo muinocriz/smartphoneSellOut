@@ -7,7 +7,8 @@
     "deploy": "node scripts/guard-worker-deploy.mjs --manual",
     "build:worker": "node scripts/guard-worker-deploy.mjs",
     "snapshot:d1": "node scripts/export-db-snapshot.mjs",
-    "generate:panel": "node scripts/generate-sales-panel.mjs"
+    "generate:panel": "node scripts/generate-sales-panel.mjs",
+    "test:increment": "node --test tests/sales-increment.test.mjs"
   },
   "devDependencies": {
     "wawoff2": "^2.0.1",

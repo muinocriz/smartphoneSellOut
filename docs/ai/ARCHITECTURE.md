@@ -53,5 +53,5 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 
 - **AI 数据读取**：独立 MCP Worker（`services/data-mcp`）仅调主站公开只读 API，不绑 D1 或管理凭据，详见 [AI 数据读取](DATABASE_ACCESS.md)。
 - **架构看板**：`docs/arch-map.html` 启动读取同目录 `deps-graph.json`，构建时自动扫描，源码报告通过 `npm run scan:deps` 刷新。报告中的 runtimeGroups 按运行环境归类，不代表实际调用次数。支持导入多份扫描 JSON 预览（重叠页面取最新）。
-- **本地预览与字体**：根目录执行 `python3 -m http.server 8000`，访问 `/` 或 `/sales-estimator.html`；无需构建。仓库随附 `image-fonts/`（OFL WOFF2 + cmap 清单），首屏预热等宽字体，中文字体按导出按需加载并进 Cache Storage（缺字或失败阻止下载）；需重建字体时先装开发依赖再跑 `npm run fonts`。
+- **本地预览与字体**：根目录执行 `python3 -m http.server 8000`，访问 `/` 或 `/sales-estimator.html`；无需构建。仓库随附等宽字体、OFL 声明及 cmap 清单。中文 WOFF2 由构建或 `npm run fonts` 从[固定提交](../PROJECT_SLIMMING.md)恢复并校验 SHA-256，失败时从锁定的上游 TTF 重建。新克隆首次本地出图前按 [README](../../README.md) 准备字体。浏览器从站内 `image-fonts/` 读取，首屏预热等宽字体，中文字体按导出按需加载并进 Cache Storage（缺字或失败阻止下载）；需重建字体时先装开发依赖再跑 `npm run fonts`。
 - **测试边界**：`npm test` 覆盖增量计算、缓存切换、分块识别、ZIP 校验、面板及 HTTP 再验证，`npm run test:increment` 可单独执行增量计算；其余模块以用户手动验收为主，仅按 [工作约定](../../AGENTS.md) 授权执行测试。

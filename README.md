@@ -36,6 +36,8 @@ python3 -m http.server 8000
 # 浏览器访问 http://localhost:8000
 ```
 
+**本地中文出图**需要先在项目根目录联网执行 `npm ci --ignore-scripts` 和 `npm run fonts`，再启动静态服务。已有完整字体的工作目录可跳过此步骤。`npm run build` 会自动准备字体，离线分发请保留完整的 `dist/image-fonts/`。
+
 直接双击 `index.html` 跳转销量增量追踪模块后可能受到浏览器本地 CSV 文件读取限制；推荐使用本地服务器。
 
 ### 生产构建与检查

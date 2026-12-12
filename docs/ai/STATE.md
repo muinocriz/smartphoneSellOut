@@ -12,4 +12,4 @@
 | 热销机型与榜单研究模块 · 历史重估、专题调度与微博草稿 | 支持历史榜单回填重标定整期替换；切页签/专题/参数失效旧发送并校验微博草稿匹配，待验收。 | `7650566`，`openHistoryEstimateDraft` / `publishRanking` / `research/context.js` / `studio/studio-weibo.js` |
 | 热销机型与榜单研究模块 · 生命周期与跨市场扩展样本 | 新增 W1–W4–W8 生命周期健康度、`coverage`/`dual` 扩展样本口径及 `price` 全市场份额指标，待验收。 | `f97ccfd`、`0885572`，`evaluateLifecycle` / `fusionForScope` / `marketModelRecords` / `marketCentersByPeriod` |
 | 热销机型与榜单研究模块 · 出图台布局与剪贴板导出 | 出图台面板折叠与拖动排序支持本地恢复；出图台与销量增量追踪模块均支持 PNG 写入系统剪贴板，待验收。 | `913022c`、`0ba5c83`，`studio-panel-layout.js` / `PosterExport.copyImageBlob` / `copyChart` |
-| 跨模块 · 开源出图字体与双站点 D1 实时读取 | `image-fonts/` WOFF2 随仓发布与 Cache Storage 缓存；GitHub Pages 跨域读 D1 与 GitHub CSV 自动同步及邮件回执，待验收。 | `875d1aa`、`5b4988e`、`9618ed3`，`ImageFonts.prepare` / `readProject` / `applyGitHubCSV` |
+| 跨模块 · 开源出图字体与双站点 D1 实时读取 | 中文 WOFF2 构建恢复与 Cache Storage 缓存（`08bddde`，取消跟踪随本次改动）；GitHub Pages 跨域读 D1 与 GitHub CSV 自动同步及邮件回执，待验收。 | `875d1aa`、`5b4988e`、`9618ed3`，`ImageFonts.prepare` / `readProject` / `applyGitHubCSV` |

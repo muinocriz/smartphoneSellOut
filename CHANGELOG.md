@@ -4,6 +4,58 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-12-12
+
+- [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：销量数据处理模块按可见范围渲染扩展销量表并增量更新编辑单元格；大型草稿改用 IndexedDB，保留撤销与恢复，减少滚动和连续编辑时的整表重绘。
+
+- [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：销量增量追踪模块按机型缓存销量序列，同一帧合并范围变化引起的重绘；图例聚焦与尺寸变化无需重复计算销量。
+
+- [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：热销机型与榜单研究模块将榜单估算、研究专题和海报绘制分包，后两者按需加载；榜单截图以原始分辨率分条扫描，有条件时用后台线程处理，减少大图和导出时的内存占用。
+
+- [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：正式数据读取支持按响应内容校验缓存，无变化返回 304；补充计算与运行时测试。性能改造仍待 Safari 和后台写入验收。
+
+## 2026-12-11
+
+- [4fc49e0](https://github.com/muinocriz/smartphoneSellOut/commit/4fc49e0)：热销机型与榜单研究模块新增 2026-W47、W48 两期 TOP30 历史估算；市场份额表新增 W48、W49，校正 W41、W44、W46、W47 的部分数值及 W47 大盘趋势。
+
+- [4fc49e0](https://github.com/muinocriz/smartphoneSellOut/commit/4fc49e0) / [362ca69](https://github.com/muinocriz/smartphoneSellOut/commit/362ca69)：扩展销量表修订 5 条 W47 折叠机型累计销量，并新增荣耀 700 系列 W48 累计 13.91 万台；本批 CSV 不保留当日较早同步的 6 条 W48 记录及此前的 nova 16 系列 W48 记录。该调整仅描述仓库文件，不等于从生产库删除。
+
+- [4fc49e0](https://github.com/muinocriz/smartphoneSellOut/commit/4fc49e0)：机型表补充开售日期的来源链接，并更新部分机型资料。
+
+## 2026-12-10
+
+- [7cd1d34](https://github.com/muinocriz/smartphoneSellOut/commit/7cd1d34)：扩展销量表补齐 22 条 W47 累计记录，覆盖华为、OPPO、vivo、荣耀、REDMI、一加、iQOO、星芒等；iPhone 17 系列 W39–W46 累计改标约数，另记 W47、W48 约数周销量。
+
+- [21c5a60](https://github.com/muinocriz/smartphoneSellOut/commit/21c5a60)：扩展销量表补录华为 nova 16 系列 W48 累计 374.64 万台（次日从仓库 CSV 移除）。
+
+## 2026-12-09
+
+- [063205a](https://github.com/muinocriz/smartphoneSellOut/commit/063205a)：扩展销量表新增 13 条 W48 累计记录，涉及华为 Pura X View、REDMI、一加、iQOO 和星芒 O1 Pro。
+
+## 2026-12-08
+
+- [34b1aaf](https://github.com/muinocriz/smartphoneSellOut/commit/34b1aaf)：扩展销量表新增 6 条 W48 累计记录，涉及华为 Pura 90 系列、OPPO Find X9 Ultra、Find X10 系列、vivo X300 Ultra、X500 系列和荣耀 Magic 9 系列。
+
+- [7f6b1d9](https://github.com/muinocriz/smartphoneSellOut/commit/7f6b1d9) / [ac49c49](https://github.com/muinocriz/smartphoneSellOut/commit/ac49c49)：销量增量追踪模块接入自动测试与按路径触发的 GitHub Actions，覆盖 ISO 周、销量递推、缺口估算、运算符及原始数据导出。
+
+- [24d2d42](https://github.com/muinocriz/smartphoneSellOut/commit/24d2d42)：精简项目维护索引，为销量增量追踪模块、销量数据处理模块与热销机型与榜单研究模块的大型入口文件补充分区定位，按需阅读。
+
+## 2026-12-07
+
+- [1871737](https://github.com/muinocriz/smartphoneSellOut/commit/1871737)：扩展销量表新增 4 条 W48 累计记录，涉及华为 Mate 90 系列、小米 17 Ultra、18 系列和 iPhone 18 Pro 系列。
+
+## 2026-12-06
+
+- [52329cf](https://github.com/muinocriz/smartphoneSellOut/commit/52329cf)：销量数据处理模块的扩展销量表、机型表和市场份额表支持点击列标题排序。
+
+- [ceda96b](https://github.com/muinocriz/smartphoneSellOut/commit/ceda96b)：销量数据处理模块移除公开页面和管理后台的扩展销量表独立预览面板，保留正式表格及编辑功能。
+
+- [26a13b2](https://github.com/muinocriz/smartphoneSellOut/commit/26a13b2)：扩展销量表新增 OPPO Find N6 和 vivo X Fold 6 两条 W47 累计记录。
+
+## 2026-12-05
+
+- [4b750f7](https://github.com/muinocriz/smartphoneSellOut/commit/4b750f7)：扩展销量表新增 5 条 W47 折叠机型累计记录：华为 Pura X Max、Pura X Max 典藏版、小米 18 Fold、荣耀 Magic V6 及 iPhone Duo。
+
 ## 2026-12-04
 
 - [3d17a8c](https://github.com/muinocriz/smartphoneSellOut/commit/3d17a8c)：销量增量追踪模块移除「近12周新机」列表，支持同时勾选多个里程碑或自建列表并取机型并集；「全部品牌」默认按近期周增量选中各品牌一款。

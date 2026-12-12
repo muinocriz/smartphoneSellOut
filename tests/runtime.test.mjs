@@ -1,14 +1,14 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {scan} from '../ranking-scan.js';
+import {scan} from '../js/ranking-scan.js';
 import {crc32,zipArchive} from '../studio/zip-archive.js';
 import worker from '../cloudflare-worker.mjs';
-import '../brand-utils.js';
-import '../iso-sales-week.js';
-import Series from '../sales-series.js';
-import Master from '../model-master.js';
-import csv from '../csv-utils.js';
+import '../js/brand-utils.js';
+import '../js/iso-sales-week.js';
+import Series from '../js/sales-series.js';
+import Master from '../js/model-master.js';
+import csv from '../js/csv-utils.js';
 
 test('原生像素扫描能合并跨越条带边界的柱条并释放画布',()=>{
   let top=0;

@@ -22,13 +22,13 @@
 
 1. 禁止整目录通读 `docs/ai/`。先用 `rg` 搜索 [代码索引](docs/ai/CODE_MAP.md) 命中对应模块小节与入口行，只读列出的入口、函数及直接调用点；仅处理近期回归或接手未完工作时再查 [开发状态](docs/ai/STATE.md)。
 2. 涉及跨页状态、数据来源、运行或部署，只读 [架构](docs/ai/ARCHITECTURE.md) 对应 `##` 小节；涉及统计口径或设计取舍，只查 [决策](docs/ai/DECISIONS.md) 对应条目。业务细节按链接定位维护指南的小节。
-3. 三个大单文件（`sales-data-editor.html`、`research/controller.js`、`sales-increment.js`）顶部均有 `// === Section Map ===` 分区地图；阅读前先执行 `rg -n '=== ' <file>` 查分区行号，再用 `StartLine`/`EndLine` 局部读取，禁止盲目整文件通读。
+3. 三个大单文件（`sales-data-editor.html`、`research/controller.js`、`js/sales-increment.js`）顶部均有 `// === Section Map ===` 分区地图；阅读前先执行 `rg -n '=== ' <file>` 查分区行号，再用 `StartLine`/`EndLine` 局部读取，禁止盲目整文件通读。
 4. 用状态页的基线和本次路径限制历史范围（`.rgignore` 已默认屏蔽构建产物、完整 CSV 与整份 `CHANGELOG.md`）：
 
 ```sh
 rg '^##' docs/ai/CODE_MAP.md
-rg -n '=== ' sales-increment.js
-git diff --name-status <baseline>..HEAD -- sales-increment.html sales-increment.js
+rg -n '=== ' js/sales-increment.js
+git diff --name-status <baseline>..HEAD -- sales-increment.html js/sales-increment.js
 ```
 
 基线缺失或不属于当前历史时，用 `git log -4 --oneline -- <path>` 定位。经 GitHub 连接器操作时，先比较相关提交的文件名，再按路径、行段读取。索引失效时先在所属页面搜索控件 ID 或脚本引用，沿调用、数据读写或共享渲染器扩大一层；找到生产入口、影响范围和可解释的修改点即停止扩读。

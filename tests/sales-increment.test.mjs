@@ -333,19 +333,19 @@ function createSandbox() {
   context.globalThis = context;
   vm.createContext(context);
 
-  for (const file of ['iso-sales-week.js', 'sales-long-data.js', 'csv-utils.js', 'sales-chart-layout.js']) {
+  for (const file of ['js/iso-sales-week.js', 'js/sales-long-data.js', 'js/csv-utils.js', 'js/sales-chart-layout.js']) {
     const src = fs.readFileSync(path.join(ROOT, file), 'utf8');
     vm.runInContext(src, context, { filename: file });
   }
 
-  const incrementSrc = fs.readFileSync(path.join(ROOT, 'sales-increment.js'), 'utf8');
+  const incrementSrc = fs.readFileSync(path.join(ROOT, 'js/sales-increment.js'), 'utf8');
   const exportTail = `
 ;globalThis.__testApi = {
   records, metadata, periods, selected, activeLists,
   loadSource, seriesRows, fillWeeklyGaps, trendSlope, errorBandSpans,
   milestoneLists, presets, longCSV, groupRecordsByKey, display, byId, selectFilter
 };`;
-  vm.runInContext(incrementSrc + exportTail, context, { filename: 'sales-increment.js' });
+  vm.runInContext(incrementSrc + exportTail, context, { filename: 'js/sales-increment.js' });
   return context.__testApi;
 }
 

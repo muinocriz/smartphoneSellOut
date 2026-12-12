@@ -128,7 +128,7 @@ async function parseImage(image){
  if(window.Worker&&window.OffscreenCanvas&&window.createImageBitmap){
   let worker,bitmap;
   try{
-   worker=new Worker(new URL('ranking-scan.js',document.baseURI),{type:'module'});
+   worker=new Worker(new URL('js/ranking-scan.js',document.baseURI),{type:'module'});
    const ready=new Promise((resolve,reject)=>{
     worker.onmessage=event=>resolve(event.data);
     worker.onerror=()=>resolve(null);
@@ -144,7 +144,7 @@ async function parseImage(image){
    if(message)return message.result;
   }finally{worker?.terminate();worker=null;bitmap?.close();cancelScan=null;}
  }
- const {scan}=await import('./ranking-scan.js');
+ const {scan}=await import(new URL('js/ranking-scan.js',document.baseURI).href);
  return scan(image,document.createElement('canvas'),image.naturalWidth,image.naturalHeight);
 }
 $('modeSingle').onclick=()=>{mode='single';$('singlePane').hidden=false;$('groupPane').hidden=true;$('modeSingle').classList.add('on');$('modeGroup').classList.remove('on')};

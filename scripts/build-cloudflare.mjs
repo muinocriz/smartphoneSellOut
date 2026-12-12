@@ -16,10 +16,10 @@ const commit = gitHead.status === 0 && /^[0-9a-f]{40}$/.test(sha) ? sha : '';
 
 function prepareModulePage(html, prefix = '') {
   const version = commit ? '?v=' + commit : '';
-  const page = html.replace('src="site-shell.js"', `src="${prefix}site-shell.js${version}"`)
+  const page = html.replace('src="js/site-shell.js"', `src="${prefix}js/site-shell.js${version}"`)
     .replace('href="site-shell.css"', `href="${prefix}site-shell.css${version}"`)
     .replace('href="favicon-adaptive.svg"', `href="${prefix}favicon-adaptive.svg"`)
-    .replace('src="image-fonts.js"', `src="${prefix}image-fonts.js${version}"`);
+    .replace('src="js/image-fonts.js"', `src="${prefix}js/image-fonts.js${version}"`);
   return commit ? page.replace('<html ', `<html data-site-commit="${commit}" `) : page;
 }
 const snapshot = process.env.SALES_SNAPSHOT_DIR;
@@ -30,13 +30,14 @@ await rm(dist, {recursive:true, force:true});
 await mkdir(join(dist, 'studio'), {recursive:true});
 await cp(await prepareImageFonts(),join(dist,'image-fonts'),{recursive:true});
 await writeFile(join(dist,'_headers'),'/studio/bundle-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/image-fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n');
-const siteShell = await readFile(join(root, 'site-shell.js'), 'utf8');
+const siteShell = await readFile(join(root, 'js/site-shell.js'), 'utf8');
 const configuredOrigin = process.env.SALES_PAGES_API_ORIGIN;
 const pagesOrigin = configuredOrigin ? new URL(configuredOrigin) : null;
 if (pagesOrigin && (pagesOrigin.protocol !== 'https:' || pagesOrigin.username || pagesOrigin.password)) {
   throw Error('SALES_PAGES_API_ORIGIN must be a public HTTPS origin');
 }
-await writeFile(join(dist, 'site-shell.js'),siteShell.replace(
+await mkdir(join(dist, 'js'), {recursive:true});
+await writeFile(join(dist, 'js/site-shell.js'),siteShell.replace(
   "'sales-estimator.html'", "'studio/sales-estimator.html'"
 ).replace("const projectAPIOrigin = '';", `const projectAPIOrigin = ${JSON.stringify(pagesOrigin?.origin || '')};`));
 for (const file of publicFiles) {

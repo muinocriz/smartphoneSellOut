@@ -1,7 +1,7 @@
 {
   "runtimeGroups": {
     "browser": [
-      "brand-utils.js",
+      "js/brand-utils.js",
       "charts/poster-chart-layout.js",
       "charts/poster-frame.js",
       "charts/poster-layout.js",
@@ -15,18 +15,18 @@
       "charts/research-chart-lines.js",
       "charts/research-chart-market.js",
       "charts/research-poster.js",
-      "csv-utils.js",
-      "image-fonts.js",
-      "iso-sales-week.js",
-      "market-share-data.js",
-      "model-master.js",
-      "png-runtime.js",
-      "poster-export.js",
-      "poster-themes.js",
-      "poster-typography.js",
-      "poster-watermark.js",
-      "product-research.js",
-      "research-charts.js",
+      "js/csv-utils.js",
+      "js/image-fonts.js",
+      "js/iso-sales-week.js",
+      "js/market-share-data.js",
+      "js/model-master.js",
+      "js/png-runtime.js",
+      "js/poster-export.js",
+      "js/poster-themes.js",
+      "js/poster-typography.js",
+      "js/poster-watermark.js",
+      "js/product-research.js",
+      "js/research-charts.js",
       "research/context.js",
       "research/controller.js",
       "research/filters.js",
@@ -54,30 +54,30 @@
       "research/topics/product-structure.js",
       "research/topics/tier-comparison.js",
       "research/ui-common.js",
-      "sales-chart-layout.js",
-      "sales-estimate-archive.js",
-      "sales-estimator.js",
-      "sales-fusion.js",
-      "sales-increment.js",
-      "sales-long-data.js",
-      "sales-poster.js",
-      "sales-series.js",
-      "sales-studio.js",
-      "sales-tracking.js",
-      "site-shell.js",
-      "studio-copy.js",
-      "studio-panel-layout.js",
-      "studio-preferences.js",
+      "js/sales-chart-layout.js",
+      "js/sales-estimate-archive.js",
+      "js/sales-estimator.js",
+      "js/sales-fusion.js",
+      "js/sales-increment.js",
+      "js/sales-long-data.js",
+      "js/sales-poster.js",
+      "js/sales-series.js",
+      "js/sales-studio.js",
+      "js/sales-tracking.js",
+      "js/site-shell.js",
+      "js/studio-copy.js",
+      "js/studio-panel-layout.js",
+      "js/studio-preferences.js",
       "studio/studio-export.js",
       "studio/studio-poster-copy.js",
       "studio/studio-publication-preferences.js",
       "studio/studio-publication.js",
       "studio/studio-weibo.js",
-      "weibo-market-parser.js",
-      "weibo-sales-parser.js"
+      "js/weibo-market-parser.js",
+      "js/weibo-sales-parser.js"
     ],
     "dynamic": [
-      "ranking-scan.js",
+      "js/ranking-scan.js",
       "studio/zip-archive.js"
     ],
     "worker": [
@@ -125,7 +125,7 @@
   },
   "sharedFiles": [
     {
-      "file": "csv-utils.js",
+      "file": "js/csv-utils.js",
       "usedByPages": [
         "sales-data-editor.html",
         "sales-estimator.html",
@@ -133,7 +133,7 @@
       ]
     },
     {
-      "file": "sales-long-data.js",
+      "file": "js/sales-long-data.js",
       "usedByPages": [
         "sales-data-editor.html",
         "sales-estimator.html",
@@ -141,7 +141,7 @@
       ]
     },
     {
-      "file": "site-shell.js",
+      "file": "js/site-shell.js",
       "usedByPages": [
         "sales-data-editor.html",
         "sales-estimator.html",
@@ -149,7 +149,7 @@
       ]
     },
     {
-      "file": "iso-sales-week.js",
+      "file": "js/iso-sales-week.js",
       "usedByPages": [
         "sales-data-editor.html",
         "sales-estimator.html",
@@ -157,49 +157,49 @@
       ]
     },
     {
-      "file": "brand-utils.js",
-      "usedByPages": [
-        "sales-data-editor.html",
-        "sales-estimator.html"
-      ]
-    },
-    {
-      "file": "sales-series.js",
+      "file": "js/brand-utils.js",
       "usedByPages": [
         "sales-data-editor.html",
         "sales-estimator.html"
       ]
     },
     {
-      "file": "market-share-data.js",
+      "file": "js/sales-series.js",
       "usedByPages": [
         "sales-data-editor.html",
         "sales-estimator.html"
       ]
     },
     {
-      "file": "image-fonts.js",
+      "file": "js/market-share-data.js",
+      "usedByPages": [
+        "sales-data-editor.html",
+        "sales-estimator.html"
+      ]
+    },
+    {
+      "file": "js/image-fonts.js",
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
       ]
     },
     {
-      "file": "png-runtime.js",
+      "file": "js/png-runtime.js",
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
       ]
     },
     {
-      "file": "sales-chart-layout.js",
+      "file": "js/sales-chart-layout.js",
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
       ]
     },
     {
-      "file": "studio-copy.js",
+      "file": "js/studio-copy.js",
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
@@ -218,50 +218,50 @@
     },
     "sales-data-editor.html": {
       "loadOrder": [
-        "csv-utils.js",
-        "sales-long-data.js",
-        "site-shell.js",
-        "iso-sales-week.js",
-        "brand-utils.js",
-        "sales-series.js",
-        "weibo-sales-parser.js",
-        "market-share-data.js",
-        "weibo-market-parser.js",
+        "js/csv-utils.js",
+        "js/sales-long-data.js",
+        "js/site-shell.js",
+        "js/iso-sales-week.js",
+        "js/brand-utils.js",
+        "js/sales-series.js",
+        "js/weibo-sales-parser.js",
+        "js/market-share-data.js",
+        "js/weibo-market-parser.js",
         "sales-data-editor.html#inline-1"
       ],
       "scriptCount": 10,
       "duplicateDefines": [],
       "edges": [
         {
-          "from": "csv-utils.js",
+          "from": "js/csv-utils.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "parseCSV"
           ]
         },
         {
-          "from": "sales-long-data.js",
+          "from": "js/sales-long-data.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "metric"
           ]
         },
         {
-          "from": "site-shell.js",
+          "from": "js/site-shell.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "readProject"
           ]
         },
         {
-          "from": "brand-utils.js",
+          "from": "js/brand-utils.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "aliases"
           ]
         },
         {
-          "from": "sales-series.js",
+          "from": "js/sales-series.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "master",
@@ -270,7 +270,7 @@
           ]
         },
         {
-          "from": "weibo-sales-parser.js",
+          "from": "js/weibo-sales-parser.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "aliases",
@@ -280,14 +280,14 @@
           ]
         },
         {
-          "from": "market-share-data.js",
+          "from": "js/market-share-data.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "parseCSV"
           ]
         },
         {
-          "from": "weibo-market-parser.js",
+          "from": "js/weibo-market-parser.js",
           "to": "sales-data-editor.html#inline-1",
           "symbols": [
             "aliases",
@@ -296,7 +296,7 @@
         },
         {
           "from": "sales-data-editor.html#inline-1",
-          "to": "site-shell.js",
+          "to": "js/site-shell.js",
           "symbols": [
             "SalesSite"
           ]
@@ -305,26 +305,26 @@
     },
     "sales-estimator.html": {
       "loadOrder": [
-        "csv-utils.js",
-        "sales-long-data.js",
-        "site-shell.js",
-        "poster-themes.js",
-        "poster-watermark.js",
-        "image-fonts.js",
-        "png-runtime.js",
-        "poster-export.js",
-        "iso-sales-week.js",
-        "market-share-data.js",
-        "brand-utils.js",
-        "sales-series.js",
-        "model-master.js",
-        "sales-tracking.js",
-        "sales-fusion.js",
+        "js/csv-utils.js",
+        "js/sales-long-data.js",
+        "js/site-shell.js",
+        "js/poster-themes.js",
+        "js/poster-watermark.js",
+        "js/image-fonts.js",
+        "js/png-runtime.js",
+        "js/poster-export.js",
+        "js/iso-sales-week.js",
+        "js/market-share-data.js",
+        "js/brand-utils.js",
+        "js/sales-series.js",
+        "js/model-master.js",
+        "js/sales-tracking.js",
+        "js/sales-fusion.js",
         "research/shared/lifecycle-model.js",
-        "product-research.js",
-        "studio-preferences.js",
-        "sales-chart-layout.js",
-        "poster-typography.js",
+        "js/product-research.js",
+        "js/studio-preferences.js",
+        "js/sales-chart-layout.js",
+        "js/poster-typography.js",
         "charts/poster-layout.js",
         "charts/poster-chart-layout.js",
         "charts/research-chart-core.js",
@@ -334,21 +334,21 @@
         "charts/research-chart-lifecycle.js",
         "charts/research-chart-heatmap.js",
         "charts/research-chart-board-flow.js",
-        "research-charts.js",
+        "js/research-charts.js",
         "charts/poster-frame.js",
         "charts/ranking-poster.js",
         "charts/research-poster.js",
         "charts/poster-png-export.js",
-        "sales-poster.js",
-        "sales-estimator.js",
-        "studio-copy.js",
-        "studio-panel-layout.js",
+        "js/sales-poster.js",
+        "js/sales-estimator.js",
+        "js/studio-copy.js",
+        "js/studio-panel-layout.js",
         "studio/studio-poster-copy.js",
         "studio/studio-weibo.js",
         "studio/studio-publication.js",
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
-        "sales-studio.js",
+        "js/sales-studio.js",
         "research/registry.js",
         "research/topics/lifecycle-health.js",
         "research/shared/market-model.js",
@@ -375,49 +375,49 @@
         "research/ui-common.js",
         "research/context.js",
         "research/controller.js",
-        "sales-estimate-archive.js"
+        "js/sales-estimate-archive.js"
       ],
       "scriptCount": 71,
       "duplicateDefines": [],
       "edges": [
         {
-          "from": "csv-utils.js",
-          "to": "sales-estimator.js",
+          "from": "js/csv-utils.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "mode"
           ]
         },
         {
-          "from": "image-fonts.js",
-          "to": "sales-estimator.js",
+          "from": "js/image-fonts.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "e"
           ]
         },
         {
-          "from": "png-runtime.js",
-          "to": "sales-estimator.js",
+          "from": "js/png-runtime.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "timer"
           ]
         },
         {
-          "from": "poster-export.js",
-          "to": "sales-studio.js",
+          "from": "js/poster-export.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "downloadBlob"
           ]
         },
         {
-          "from": "sales-series.js",
-          "to": "sales-estimator.js",
+          "from": "js/sales-series.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt"
           ]
         },
         {
-          "from": "sales-fusion.js",
-          "to": "sales-estimator.js",
+          "from": "js/sales-fusion.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "e",
             "fmt"
@@ -425,50 +425,50 @@
         },
         {
           "from": "research/shared/lifecycle-model.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "e"
           ]
         },
         {
-          "from": "product-research.js",
-          "to": "sales-estimator.js",
+          "from": "js/product-research.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "mode",
             "e"
           ]
         },
         {
-          "from": "studio-preferences.js",
-          "to": "poster-typography.js",
+          "from": "js/studio-preferences.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
-          "from": "poster-typography.js",
-          "to": "sales-estimator.js",
+          "from": "js/poster-typography.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "e"
           ]
         },
         {
           "from": "charts/poster-layout.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "charts/poster-chart-layout.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "charts/research-chart-core.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "researchPosterAxisText"
@@ -476,14 +476,14 @@
         },
         {
           "from": "charts/research-chart-core.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-chart-lines.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "researchPosterAxisText",
@@ -492,21 +492,21 @@
         },
         {
           "from": "charts/research-chart-lines.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-chart-composition.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-chart-composition.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "researchPosterAxisText",
@@ -516,14 +516,14 @@
         },
         {
           "from": "charts/research-chart-composition.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt"
           ]
         },
         {
           "from": "charts/research-chart-market.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "crossAxisText",
@@ -543,21 +543,21 @@
         },
         {
           "from": "charts/research-chart-market.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt"
           ]
         },
         {
           "from": "charts/research-chart-market.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-chart-lifecycle.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "drawLifecycleQuadrant",
@@ -567,14 +567,14 @@
         },
         {
           "from": "charts/research-chart-lifecycle.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-chart-heatmap.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "drawMobileResearchHeatmap",
@@ -583,21 +583,21 @@
         },
         {
           "from": "charts/research-chart-heatmap.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt"
           ]
         },
         {
           "from": "charts/research-chart-board-flow.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-chart-board-flow.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "researchPosterLayout",
             "researchPosterAxisText"
@@ -605,7 +605,7 @@
         },
         {
           "from": "charts/poster-frame.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "watermarkState",
             "socialState",
@@ -614,7 +614,7 @@
         },
         {
           "from": "charts/poster-frame.js",
-          "to": "sales-poster.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "salesPosterLayout",
             "drawPosterBackdrop",
@@ -624,7 +624,7 @@
         },
         {
           "from": "charts/ranking-poster.js",
-          "to": "sales-poster.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "salesPosterLayout",
             "chooseDuelModelLabel",
@@ -637,7 +637,7 @@
         },
         {
           "from": "charts/ranking-poster.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "displayWan",
             "socialState",
@@ -647,21 +647,21 @@
         },
         {
           "from": "charts/ranking-poster.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "charts/ranking-poster.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt"
           ]
         },
         {
           "from": "charts/research-poster.js",
-          "to": "sales-poster.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "salesPosterLayout",
             "salesPosterChartLayout",
@@ -674,7 +674,7 @@
         },
         {
           "from": "charts/research-poster.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts",
             "researchPosterAxisText",
@@ -693,28 +693,28 @@
         },
         {
           "from": "charts/research-poster.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "charts/research-poster.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt"
           ]
         },
         {
           "from": "charts/research-poster.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "charts/poster-png-export.js",
-          "to": "sales-poster.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "salesPosterLayout",
             "posterRule",
@@ -728,7 +728,7 @@
         },
         {
           "from": "charts/poster-png-export.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "researchPosterTitleLimit",
             "publicResearchCopy"
@@ -736,21 +736,21 @@
         },
         {
           "from": "charts/poster-png-export.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
-          "from": "sales-poster.js",
-          "to": "sales-estimator.js",
+          "from": "js/sales-poster.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
-          "from": "sales-poster.js",
-          "to": "sales-studio.js",
+          "from": "js/sales-poster.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "getPosterCopy",
             "socialState",
@@ -765,15 +765,15 @@
           ]
         },
         {
-          "from": "sales-poster.js",
-          "to": "poster-typography.js",
+          "from": "js/sales-poster.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
-          "from": "sales-estimator.js",
-          "to": "sales-studio.js",
+          "from": "js/sales-estimator.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "displayWan",
             "socialArchiveDataset",
@@ -788,8 +788,8 @@
           ]
         },
         {
-          "from": "studio-panel-layout.js",
-          "to": "sales-estimator.js",
+          "from": "js/studio-panel-layout.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "notify",
             "mode"
@@ -797,7 +797,7 @@
         },
         {
           "from": "studio/studio-poster-copy.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "publicResearchHeadings",
             "publicResearchTag",
@@ -814,14 +814,14 @@
         },
         {
           "from": "studio/studio-poster-copy.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "studio/studio-weibo.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "getPosterCopy",
             "weiboChartFields",
@@ -833,7 +833,7 @@
         },
         {
           "from": "studio/studio-weibo.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "fmt",
             "$",
@@ -842,14 +842,14 @@
         },
         {
           "from": "studio/studio-weibo.js",
-          "to": "site-shell.js",
+          "to": "js/site-shell.js",
           "symbols": [
             "SalesSite"
           ]
         },
         {
           "from": "studio/studio-publication.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "freezePublication",
             "StudioPref",
@@ -867,21 +867,21 @@
         },
         {
           "from": "studio/studio-publication.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "studio/studio-publication.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "studio/studio-export.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "notify"
@@ -889,7 +889,7 @@
         },
         {
           "from": "studio/studio-export.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "publicationJob",
             "safeExport",
@@ -915,21 +915,21 @@
         },
         {
           "from": "studio/studio-export.js",
-          "to": "sales-poster.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "drawPoster"
           ]
         },
         {
           "from": "studio/studio-export.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "studio/studio-publication-preferences.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "StudioPref",
             "updatePosterExportOptions",
@@ -945,22 +945,22 @@
         },
         {
           "from": "studio/studio-publication-preferences.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "studio/studio-publication-preferences.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "notify"
           ]
         },
         {
-          "from": "sales-studio.js",
-          "to": "sales-estimator.js",
+          "from": "js/sales-studio.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "ds",
             "getFit",
@@ -972,29 +972,29 @@
           ]
         },
         {
-          "from": "sales-studio.js",
-          "to": "sales-poster.js",
+          "from": "js/sales-studio.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "drawPoster"
           ]
         },
         {
-          "from": "sales-studio.js",
-          "to": "poster-typography.js",
+          "from": "js/sales-studio.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
-          "from": "sales-studio.js",
-          "to": "site-shell.js",
+          "from": "js/sales-studio.js",
+          "to": "js/site-shell.js",
           "symbols": [
             "SalesSite"
           ]
         },
         {
           "from": "research/topics/lifecycle-health.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "picked",
@@ -1003,14 +1003,14 @@
         },
         {
           "from": "research/topics/lifecycle-health.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/snapshot.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "notify"
@@ -1018,7 +1018,7 @@
         },
         {
           "from": "research/topics/market-coverage.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "fmt",
@@ -1027,91 +1027,91 @@
         },
         {
           "from": "research/topics/market-coverage.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/market-competition.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/market-competition.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/price-band.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/brand-position.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/chip-platform.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/generation-age.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/multidimensional.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/generation-replacement.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/generation-replacement.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/tier-comparison.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/tier-comparison.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/model-trend.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "e"
@@ -1119,21 +1119,21 @@
         },
         {
           "from": "research/topics/model-trend.js",
-          "to": "sales-chart-layout.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
           "from": "research/topics/model-trend.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/long-tail.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "picked"
@@ -1141,56 +1141,56 @@
         },
         {
           "from": "research/topics/long-tail.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/board-flow.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/board-flow.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/topics/brand-concentration.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/topics/brand-concentration.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/preferences.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/ui-common.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$"
           ]
         },
         {
           "from": "research/controller.js",
-          "to": "sales-estimator.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "mode",
@@ -1200,7 +1200,7 @@
         },
         {
           "from": "research/controller.js",
-          "to": "sales-studio.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "exportCSVBlob",
             "socialPalettes",
@@ -1212,28 +1212,28 @@
         },
         {
           "from": "research/controller.js",
-          "to": "research-charts.js",
+          "to": "js/research-charts.js",
           "symbols": [
             "ResearchCharts"
           ]
         },
         {
           "from": "research/controller.js",
-          "to": "poster-typography.js",
+          "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
           "from": "research/controller.js",
-          "to": "sales-poster.js",
+          "to": "js/sales-poster.js",
           "symbols": [
             "exportResearchChartPNG"
           ]
         },
         {
-          "from": "sales-estimate-archive.js",
-          "to": "sales-estimator.js",
+          "from": "js/sales-estimate-archive.js",
+          "to": "js/sales-estimator.js",
           "symbols": [
             "ds",
             "currentDataset",
@@ -1249,8 +1249,8 @@
           ]
         },
         {
-          "from": "sales-estimate-archive.js",
-          "to": "sales-studio.js",
+          "from": "js/sales-estimate-archive.js",
+          "to": "js/sales-studio.js",
           "symbols": [
             "derivedData",
             "updateSocial",
@@ -1263,8 +1263,8 @@
           ]
         },
         {
-          "from": "sales-estimate-archive.js",
-          "to": "site-shell.js",
+          "from": "js/sales-estimate-archive.js",
+          "to": "js/site-shell.js",
           "symbols": [
             "SalesSite"
           ]
@@ -1273,67 +1273,67 @@
     },
     "sales-increment.html": {
       "loadOrder": [
-        "image-fonts.js",
-        "png-runtime.js",
-        "csv-utils.js",
-        "sales-long-data.js",
-        "site-shell.js",
-        "iso-sales-week.js",
-        "sales-chart-layout.js",
-        "studio-copy.js",
-        "sales-increment.js"
+        "js/image-fonts.js",
+        "js/png-runtime.js",
+        "js/csv-utils.js",
+        "js/sales-long-data.js",
+        "js/site-shell.js",
+        "js/iso-sales-week.js",
+        "js/sales-chart-layout.js",
+        "js/studio-copy.js",
+        "js/sales-increment.js"
       ],
       "scriptCount": 9,
       "duplicateDefines": [],
       "edges": [
         {
-          "from": "image-fonts.js",
-          "to": "sales-increment.js",
+          "from": "js/image-fonts.js",
+          "to": "js/sales-increment.js",
           "symbols": [
             "selected",
             "draw"
           ]
         },
         {
-          "from": "png-runtime.js",
-          "to": "sales-increment.js",
+          "from": "js/png-runtime.js",
+          "to": "js/sales-increment.js",
           "symbols": [
             "start"
           ]
         },
         {
-          "from": "site-shell.js",
-          "to": "sales-increment.js",
+          "from": "js/site-shell.js",
+          "to": "js/sales-increment.js",
           "symbols": [
             "current"
           ]
         },
         {
-          "from": "iso-sales-week.js",
-          "to": "sales-increment.js",
+          "from": "js/iso-sales-week.js",
+          "to": "js/sales-increment.js",
           "symbols": [
             "start",
             "monday"
           ]
         },
         {
-          "from": "sales-chart-layout.js",
-          "to": "sales-increment.js",
+          "from": "js/sales-chart-layout.js",
+          "to": "js/sales-increment.js",
           "symbols": [
             "fitText",
             "segHitsBox"
           ]
         },
         {
-          "from": "sales-increment.js",
-          "to": "sales-chart-layout.js",
+          "from": "js/sales-increment.js",
+          "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
           ]
         },
         {
-          "from": "sales-increment.js",
-          "to": "site-shell.js",
+          "from": "js/sales-increment.js",
+          "to": "js/site-shell.js",
           "symbols": [
             "SalesSite"
           ]
@@ -1364,7 +1364,7 @@
       "calledBy": []
     },
     {
-      "file": "csv-utils.js",
+      "file": "js/csv-utils.js",
       "type": "external",
       "lines": 96,
       "usedByPages": [
@@ -1387,7 +1387,7 @@
         },
         {
           "symbol": "mode",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -1399,7 +1399,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-long-data.js",
+      "file": "js/sales-long-data.js",
       "type": "external",
       "lines": 59,
       "usedByPages": [
@@ -1424,7 +1424,7 @@
       "calledBy": []
     },
     {
-      "file": "site-shell.js",
+      "file": "js/site-shell.js",
       "type": "external",
       "lines": 219,
       "usedByPages": [
@@ -1453,7 +1453,7 @@
         },
         {
           "symbol": "current",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -1465,13 +1465,13 @@
       "calledBy": [
         "sales-data-editor.html#inline-1",
         "studio/studio-weibo.js",
-        "sales-studio.js",
-        "sales-estimate-archive.js",
-        "sales-increment.js"
+        "js/sales-studio.js",
+        "js/sales-estimate-archive.js",
+        "js/sales-increment.js"
       ]
     },
     {
-      "file": "iso-sales-week.js",
+      "file": "js/iso-sales-week.js",
       "type": "external",
       "lines": 61,
       "usedByPages": [
@@ -1484,7 +1484,7 @@
       "calls": [
         {
           "symbol": "start",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -1494,7 +1494,7 @@
         },
         {
           "symbol": "monday",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -1506,7 +1506,7 @@
       "calledBy": []
     },
     {
-      "file": "brand-utils.js",
+      "file": "js/brand-utils.js",
       "type": "external",
       "lines": 46,
       "usedByPages": [
@@ -1532,7 +1532,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-series.js",
+      "file": "js/sales-series.js",
       "type": "external",
       "lines": 200,
       "usedByPages": [
@@ -1575,7 +1575,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -1587,7 +1587,7 @@
       "calledBy": []
     },
     {
-      "file": "weibo-sales-parser.js",
+      "file": "js/weibo-sales-parser.js",
       "type": "external",
       "lines": 190,
       "usedByPages": [
@@ -1640,7 +1640,7 @@
       "calledBy": []
     },
     {
-      "file": "market-share-data.js",
+      "file": "js/market-share-data.js",
       "type": "external",
       "lines": 124,
       "usedByPages": [
@@ -1665,7 +1665,7 @@
       "calledBy": []
     },
     {
-      "file": "weibo-market-parser.js",
+      "file": "js/weibo-market-parser.js",
       "type": "external",
       "lines": 86,
       "usedByPages": [
@@ -2580,7 +2580,7 @@
       "calls": [
         {
           "symbol": "SalesSite",
-          "targetFile": "site-shell.js",
+          "targetFile": "js/site-shell.js",
           "pages": [
             "sales-data-editor.html"
           ],
@@ -2591,18 +2591,18 @@
         }
       ],
       "calledBy": [
-        "csv-utils.js",
-        "sales-long-data.js",
-        "site-shell.js",
-        "brand-utils.js",
-        "sales-series.js",
-        "weibo-sales-parser.js",
-        "market-share-data.js",
-        "weibo-market-parser.js"
+        "js/csv-utils.js",
+        "js/sales-long-data.js",
+        "js/site-shell.js",
+        "js/brand-utils.js",
+        "js/sales-series.js",
+        "js/weibo-sales-parser.js",
+        "js/market-share-data.js",
+        "js/weibo-market-parser.js"
       ]
     },
     {
-      "file": "poster-themes.js",
+      "file": "js/poster-themes.js",
       "type": "external",
       "lines": 212,
       "usedByPages": [
@@ -2614,7 +2614,7 @@
       "calledBy": []
     },
     {
-      "file": "poster-watermark.js",
+      "file": "js/poster-watermark.js",
       "type": "external",
       "lines": 68,
       "usedByPages": [
@@ -2626,7 +2626,7 @@
       "calledBy": []
     },
     {
-      "file": "image-fonts.js",
+      "file": "js/image-fonts.js",
       "type": "external",
       "lines": 149,
       "usedByPages": [
@@ -2638,7 +2638,7 @@
       "calls": [
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2648,7 +2648,7 @@
         },
         {
           "symbol": "selected",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2659,7 +2659,7 @@
         },
         {
           "symbol": "draw",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2671,7 +2671,7 @@
       "calledBy": []
     },
     {
-      "file": "png-runtime.js",
+      "file": "js/png-runtime.js",
       "type": "external",
       "lines": 106,
       "usedByPages": [
@@ -2683,7 +2683,7 @@
       "calls": [
         {
           "symbol": "timer",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2693,7 +2693,7 @@
         },
         {
           "symbol": "start",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2705,7 +2705,7 @@
       "calledBy": []
     },
     {
-      "file": "poster-export.js",
+      "file": "js/poster-export.js",
       "type": "external",
       "lines": 130,
       "usedByPages": [
@@ -2716,7 +2716,7 @@
       "calls": [
         {
           "symbol": "downloadBlob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2729,7 +2729,7 @@
       "calledBy": []
     },
     {
-      "file": "model-master.js",
+      "file": "js/model-master.js",
       "type": "external",
       "lines": 71,
       "usedByPages": [
@@ -2741,7 +2741,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-tracking.js",
+      "file": "js/sales-tracking.js",
       "type": "external",
       "lines": 59,
       "usedByPages": [
@@ -2753,7 +2753,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-fusion.js",
+      "file": "js/sales-fusion.js",
       "type": "external",
       "lines": 110,
       "usedByPages": [
@@ -2764,7 +2764,7 @@
       "calls": [
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2774,7 +2774,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2797,7 +2797,7 @@
       "calls": [
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2809,7 +2809,7 @@
       "calledBy": []
     },
     {
-      "file": "product-research.js",
+      "file": "js/product-research.js",
       "type": "external",
       "lines": 195,
       "usedByPages": [
@@ -2820,7 +2820,7 @@
       "calls": [
         {
           "symbol": "mode",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2830,7 +2830,7 @@
         },
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2842,7 +2842,7 @@
       "calledBy": []
     },
     {
-      "file": "studio-preferences.js",
+      "file": "js/studio-preferences.js",
       "type": "external",
       "lines": 41,
       "usedByPages": [
@@ -2853,7 +2853,7 @@
       "calls": [
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2866,7 +2866,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-chart-layout.js",
+      "file": "js/sales-chart-layout.js",
       "type": "external",
       "lines": 334,
       "usedByPages": [
@@ -2883,7 +2883,7 @@
       "calls": [
         {
           "symbol": "fitText",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2894,7 +2894,7 @@
         },
         {
           "symbol": "segHitsBox",
-          "targetFile": "sales-increment.js",
+          "targetFile": "js/sales-increment.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2912,11 +2912,11 @@
         "charts/research-chart-board-flow.js",
         "charts/research-poster.js",
         "research/topics/model-trend.js",
-        "sales-increment.js"
+        "js/sales-increment.js"
       ]
     },
     {
-      "file": "poster-typography.js",
+      "file": "js/poster-typography.js",
       "type": "external",
       "lines": 166,
       "usedByPages": [
@@ -2932,7 +2932,7 @@
       "calls": [
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2942,17 +2942,17 @@
         }
       ],
       "calledBy": [
-        "studio-preferences.js",
+        "js/studio-preferences.js",
         "charts/poster-layout.js",
         "charts/poster-chart-layout.js",
         "charts/ranking-poster.js",
         "charts/research-poster.js",
         "charts/poster-png-export.js",
-        "sales-poster.js",
+        "js/sales-poster.js",
         "studio/studio-publication.js",
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
-        "sales-studio.js",
+        "js/sales-studio.js",
         "research/controller.js"
       ]
     },
@@ -2968,7 +2968,7 @@
       "calls": [
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -2997,7 +2997,7 @@
       "calls": [
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3023,7 +3023,7 @@
       "calls": [
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3035,7 +3035,7 @@
         },
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3047,7 +3047,7 @@
         },
         {
           "symbol": "researchPosterAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3070,7 +3070,7 @@
       "calls": [
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3086,7 +3086,7 @@
         },
         {
           "symbol": "researchPosterAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3096,7 +3096,7 @@
         },
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3107,7 +3107,7 @@
         },
         {
           "symbol": "drawGenerationDualAxis",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3130,7 +3130,7 @@
       "calls": [
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3141,7 +3141,7 @@
         },
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3157,7 +3157,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3168,7 +3168,7 @@
         },
         {
           "symbol": "researchPosterAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3178,7 +3178,7 @@
         },
         {
           "symbol": "drawAdjacentStackRibbons",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3189,7 +3189,7 @@
         },
         {
           "symbol": "drawBrandComposition",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3212,7 +3212,7 @@
       "calls": [
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3231,7 +3231,7 @@
         },
         {
           "symbol": "crossAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3242,7 +3242,7 @@
         },
         {
           "symbol": "researchPosterAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3252,7 +3252,7 @@
         },
         {
           "symbol": "drawAdjacentStackRibbons",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3262,7 +3262,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3272,7 +3272,7 @@
         },
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3283,7 +3283,7 @@
         },
         {
           "symbol": "drawMobileCoverageLayers",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3294,7 +3294,7 @@
         },
         {
           "symbol": "crossRule",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3305,7 +3305,7 @@
         },
         {
           "symbol": "crossPeriodTicks",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3316,7 +3316,7 @@
         },
         {
           "symbol": "drawDualBrandFlowMulti",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3326,7 +3326,7 @@
         },
         {
           "symbol": "drawBrandContributionPair",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3336,7 +3336,7 @@
         },
         {
           "symbol": "drawDualBrandShareComparison",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3346,7 +3346,7 @@
         },
         {
           "symbol": "drawDualBrandFlow",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3356,7 +3356,7 @@
         },
         {
           "symbol": "drawCoverageLayers",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3366,7 +3366,7 @@
         },
         {
           "symbol": "drawBrandCompetitionHeatmap",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3376,7 +3376,7 @@
         },
         {
           "symbol": "drawBrandGrowth",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3399,7 +3399,7 @@
       "calls": [
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3416,7 +3416,7 @@
         },
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3427,7 +3427,7 @@
         },
         {
           "symbol": "drawLifecycleQuadrant",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3438,7 +3438,7 @@
         },
         {
           "symbol": "drawTailScatter",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3449,7 +3449,7 @@
         },
         {
           "symbol": "drawHeadStaticPoster",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3472,7 +3472,7 @@
       "calls": [
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3493,7 +3493,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3503,7 +3503,7 @@
         },
         {
           "symbol": "drawMobileResearchHeatmap",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3514,7 +3514,7 @@
         },
         {
           "symbol": "drawResearchHeatmap",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3537,7 +3537,7 @@
       "calls": [
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3548,7 +3548,7 @@
         },
         {
           "symbol": "researchPosterLayout",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3565,7 +3565,7 @@
         },
         {
           "symbol": "researchPosterAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3577,7 +3577,7 @@
       "calledBy": []
     },
     {
-      "file": "research-charts.js",
+      "file": "js/research-charts.js",
       "type": "external",
       "lines": 100,
       "usedByPages": [
@@ -3708,7 +3708,7 @@
       "calls": [
         {
           "symbol": "watermarkState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3718,7 +3718,7 @@
         },
         {
           "symbol": "socialState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3728,7 +3728,7 @@
         },
         {
           "symbol": "socialPalettes",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3738,7 +3738,7 @@
         },
         {
           "symbol": "salesPosterLayout",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3750,7 +3750,7 @@
         },
         {
           "symbol": "drawPosterBackdrop",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3760,7 +3760,7 @@
         },
         {
           "symbol": "posterRule",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3770,7 +3770,7 @@
         },
         {
           "symbol": "drawImageWatermark",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3793,7 +3793,7 @@
       "calls": [
         {
           "symbol": "salesPosterLayout",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3814,7 +3814,7 @@
         },
         {
           "symbol": "displayWan",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3824,7 +3824,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3836,7 +3836,7 @@
         },
         {
           "symbol": "socialState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3846,7 +3846,7 @@
         },
         {
           "symbol": "chooseDuelModelLabel",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3857,7 +3857,7 @@
         },
         {
           "symbol": "posterRule",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3867,7 +3867,7 @@
         },
         {
           "symbol": "displayTimes",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3877,7 +3877,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3887,7 +3887,7 @@
         },
         {
           "symbol": "displayPct",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3897,7 +3897,7 @@
         },
         {
           "symbol": "drawTop",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3907,7 +3907,7 @@
         },
         {
           "symbol": "drawDuel",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3917,7 +3917,7 @@
         },
         {
           "symbol": "drawBrands",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3927,7 +3927,7 @@
         },
         {
           "symbol": "drawLeader",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3950,7 +3950,7 @@
       "calls": [
         {
           "symbol": "salesPosterLayout",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3970,7 +3970,7 @@
         },
         {
           "symbol": "salesPosterChartLayout",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -3989,7 +3989,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4004,7 +4004,7 @@
         },
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4016,7 +4016,7 @@
         },
         {
           "symbol": "researchPosterAxisText",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4026,7 +4026,7 @@
         },
         {
           "symbol": "drawResearchChartContent",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4037,7 +4037,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4047,7 +4047,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4058,7 +4058,7 @@
         },
         {
           "symbol": "drawTrackerTrendPoster",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4069,7 +4069,7 @@
         },
         {
           "symbol": "drawCoverageLayers",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4079,7 +4079,7 @@
         },
         {
           "symbol": "drawBrandContributionPair",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4089,7 +4089,7 @@
         },
         {
           "symbol": "drawDualBrandShareComparison",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4099,7 +4099,7 @@
         },
         {
           "symbol": "drawBrandCompetitionHeatmap",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4109,7 +4109,7 @@
         },
         {
           "symbol": "drawBrandGrowth",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4119,7 +4119,7 @@
         },
         {
           "symbol": "drawGenerationDualAxis",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4129,7 +4129,7 @@
         },
         {
           "symbol": "drawResearchHeatmap",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4139,7 +4139,7 @@
         },
         {
           "symbol": "drawDualBrandFlowMulti",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4149,7 +4149,7 @@
         },
         {
           "symbol": "drawDualBrandFlow",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4159,7 +4159,7 @@
         },
         {
           "symbol": "drawPosterRibbon",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4170,7 +4170,7 @@
         },
         {
           "symbol": "drawBrandComposition",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4180,7 +4180,7 @@
         },
         {
           "symbol": "drawHeadStaticPoster",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4190,7 +4190,7 @@
         },
         {
           "symbol": "posterRule",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4200,7 +4200,7 @@
         },
         {
           "symbol": "drawResearchPosterContent",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4223,7 +4223,7 @@
       "calls": [
         {
           "symbol": "salesPosterLayout",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4240,7 +4240,7 @@
         },
         {
           "symbol": "posterRule",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4250,7 +4250,7 @@
         },
         {
           "symbol": "researchPosterTitleLimit",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4260,7 +4260,7 @@
         },
         {
           "symbol": "publicResearchCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4270,7 +4270,7 @@
         },
         {
           "symbol": "researchDirectGeometry",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4281,7 +4281,7 @@
         },
         {
           "symbol": "drawResearchChartContent",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4291,7 +4291,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4302,7 +4302,7 @@
         },
         {
           "symbol": "drawDirectResearchTable",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4313,7 +4313,7 @@
         },
         {
           "symbol": "drawImageWatermark",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4323,7 +4323,7 @@
         },
         {
           "symbol": "wrapDirectResearchText",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4333,7 +4333,7 @@
         },
         {
           "symbol": "exportResearchChartPNG",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4345,7 +4345,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-poster.js",
+      "file": "js/sales-poster.js",
       "type": "external",
       "lines": 160,
       "usedByPages": [
@@ -4465,7 +4465,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4475,7 +4475,7 @@
         },
         {
           "symbol": "getPosterCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4485,7 +4485,7 @@
         },
         {
           "symbol": "socialState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4495,7 +4495,7 @@
         },
         {
           "symbol": "socialData",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4505,7 +4505,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4516,7 +4516,7 @@
         },
         {
           "symbol": "posterTypographyConfig",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4526,7 +4526,7 @@
         },
         {
           "symbol": "socialResearchSnapshot",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4536,7 +4536,7 @@
         },
         {
           "symbol": "isResearchTemplate",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4546,7 +4546,7 @@
         },
         {
           "symbol": "socialPalettes",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4556,7 +4556,7 @@
         },
         {
           "symbol": "canDownloadSocial",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4566,7 +4566,7 @@
         },
         {
           "symbol": "watermarkState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4576,7 +4576,7 @@
         },
         {
           "symbol": "publicationJob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4591,12 +4591,12 @@
         "charts/research-poster.js",
         "charts/poster-png-export.js",
         "studio/studio-export.js",
-        "sales-studio.js",
+        "js/sales-studio.js",
         "research/controller.js"
       ]
     },
     {
-      "file": "sales-estimator.js",
+      "file": "js/sales-estimator.js",
       "type": "external",
       "lines": 514,
       "usedByPages": [
@@ -4804,7 +4804,7 @@
       "calls": [
         {
           "symbol": "displayWan",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4814,7 +4814,7 @@
         },
         {
           "symbol": "socialArchiveDataset",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4824,7 +4824,7 @@
         },
         {
           "symbol": "researchStudioActive",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4834,7 +4834,7 @@
         },
         {
           "symbol": "updateSocial",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4844,7 +4844,7 @@
         },
         {
           "symbol": "setSocialArchiveDataset",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4854,7 +4854,7 @@
         },
         {
           "symbol": "derivedData",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4864,7 +4864,7 @@
         },
         {
           "symbol": "missingPostModels",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4874,7 +4874,7 @@
         },
         {
           "symbol": "unclassifiedModels",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4884,7 +4884,7 @@
         },
         {
           "symbol": "isMissingPostLabel",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4894,7 +4894,7 @@
         },
         {
           "symbol": "formatModelRows",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4904,27 +4904,27 @@
         }
       ],
       "calledBy": [
-        "csv-utils.js",
-        "image-fonts.js",
-        "png-runtime.js",
-        "sales-series.js",
-        "sales-fusion.js",
+        "js/csv-utils.js",
+        "js/image-fonts.js",
+        "js/png-runtime.js",
+        "js/sales-series.js",
+        "js/sales-fusion.js",
         "research/shared/lifecycle-model.js",
-        "product-research.js",
-        "poster-typography.js",
+        "js/product-research.js",
+        "js/poster-typography.js",
         "charts/research-chart-composition.js",
         "charts/research-chart-market.js",
         "charts/research-chart-heatmap.js",
         "charts/ranking-poster.js",
         "charts/research-poster.js",
-        "sales-poster.js",
-        "studio-panel-layout.js",
+        "js/sales-poster.js",
+        "js/studio-panel-layout.js",
         "studio/studio-poster-copy.js",
         "studio/studio-weibo.js",
         "studio/studio-publication.js",
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
-        "sales-studio.js",
+        "js/sales-studio.js",
         "research/topics/lifecycle-health.js",
         "research/snapshot.js",
         "research/topics/market-coverage.js",
@@ -4943,11 +4943,11 @@
         "research/preferences.js",
         "research/ui-common.js",
         "research/controller.js",
-        "sales-estimate-archive.js"
+        "js/sales-estimate-archive.js"
       ]
     },
     {
-      "file": "studio-copy.js",
+      "file": "js/studio-copy.js",
       "type": "external",
       "lines": 33,
       "usedByPages": [
@@ -4960,7 +4960,7 @@
       "calledBy": []
     },
     {
-      "file": "studio-panel-layout.js",
+      "file": "js/studio-panel-layout.js",
       "type": "external",
       "lines": 149,
       "usedByPages": [
@@ -4971,7 +4971,7 @@
       "calls": [
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -4981,7 +4981,7 @@
         },
         {
           "symbol": "mode",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5005,7 +5005,7 @@
       "calls": [
         {
           "symbol": "publicResearchHeadings",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5015,7 +5015,7 @@
         },
         {
           "symbol": "publicResearchTag",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5026,7 +5026,7 @@
         },
         {
           "symbol": "publicResearchChartNote",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5037,7 +5037,7 @@
         },
         {
           "symbol": "publicResearchCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5048,7 +5048,7 @@
         },
         {
           "symbol": "defaultPosterTag",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5059,7 +5059,7 @@
         },
         {
           "symbol": "posterCopyDefaults",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5070,7 +5070,7 @@
         },
         {
           "symbol": "researchPosterTitleLimit",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5081,7 +5081,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5091,7 +5091,7 @@
         },
         {
           "symbol": "syncPosterCopyUI",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5102,7 +5102,7 @@
         },
         {
           "symbol": "researchNoteDefaults",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5112,7 +5112,7 @@
         },
         {
           "symbol": "getPosterCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5122,7 +5122,7 @@
         },
         {
           "symbol": "resetPosterCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5145,7 +5145,7 @@
       "calls": [
         {
           "symbol": "getPosterCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5155,7 +5155,7 @@
         },
         {
           "symbol": "weiboChartFields",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5166,7 +5166,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5176,7 +5176,7 @@
         },
         {
           "symbol": "SalesSite",
-          "targetFile": "site-shell.js",
+          "targetFile": "js/site-shell.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5186,7 +5186,7 @@
         },
         {
           "symbol": "weiboCardData",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5197,7 +5197,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5207,7 +5207,7 @@
         },
         {
           "symbol": "StudioPref",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5219,7 +5219,7 @@
         },
         {
           "symbol": "syncWeiboDraft",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5230,7 +5230,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5240,7 +5240,7 @@
         },
         {
           "symbol": "initWeiboDraft",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5263,7 +5263,7 @@
       "calls": [
         {
           "symbol": "freezePublication",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5274,7 +5274,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5286,7 +5286,7 @@
         },
         {
           "symbol": "StudioPref",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5297,7 +5297,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5307,7 +5307,7 @@
         },
         {
           "symbol": "slugName",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5318,7 +5318,7 @@
         },
         {
           "symbol": "getPosterExportWidth",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5329,7 +5329,7 @@
         },
         {
           "symbol": "getPosterCopy",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5339,7 +5339,7 @@
         },
         {
           "symbol": "cardName",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5350,7 +5350,7 @@
         },
         {
           "symbol": "insightRows",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5361,7 +5361,7 @@
         },
         {
           "symbol": "brandRows",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5372,7 +5372,7 @@
         },
         {
           "symbol": "getPosterExportHeight",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5383,7 +5383,7 @@
         },
         {
           "symbol": "researchChartRows",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5393,7 +5393,7 @@
         },
         {
           "symbol": "researchManifest",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5403,7 +5403,7 @@
         },
         {
           "symbol": "capturePublication",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5426,7 +5426,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5436,7 +5436,7 @@
         },
         {
           "symbol": "publicationJob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5449,7 +5449,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5459,7 +5459,7 @@
         },
         {
           "symbol": "safeExport",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5470,7 +5470,7 @@
         },
         {
           "symbol": "capturePublication",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5480,7 +5480,7 @@
         },
         {
           "symbol": "beginPublication",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5491,7 +5491,7 @@
         },
         {
           "symbol": "posterBlob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5502,7 +5502,7 @@
         },
         {
           "symbol": "toCSV",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5513,7 +5513,7 @@
         },
         {
           "symbol": "researchChartRows",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5523,7 +5523,7 @@
         },
         {
           "symbol": "researchManifest",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5533,7 +5533,7 @@
         },
         {
           "symbol": "downloadBlob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5544,7 +5544,7 @@
         },
         {
           "symbol": "publicationResult",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5555,7 +5555,7 @@
         },
         {
           "symbol": "endPublication",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5566,7 +5566,7 @@
         },
         {
           "symbol": "drawPoster",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5576,7 +5576,7 @@
         },
         {
           "symbol": "slugName",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5586,7 +5586,7 @@
         },
         {
           "symbol": "freezePublication",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5596,7 +5596,7 @@
         },
         {
           "symbol": "saveResearchBundle",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5607,7 +5607,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5618,7 +5618,7 @@
         },
         {
           "symbol": "exportCSVBlob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5628,7 +5628,7 @@
         },
         {
           "symbol": "updatePosterExportOptions",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5638,7 +5638,7 @@
         },
         {
           "symbol": "saveCard",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5648,7 +5648,7 @@
         },
         {
           "symbol": "copyCardToClipboard",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5658,7 +5658,7 @@
         },
         {
           "symbol": "saveCardVersions",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5668,7 +5668,7 @@
         },
         {
           "symbol": "saveBundle",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5691,7 +5691,7 @@
       "calls": [
         {
           "symbol": "StudioPref",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5708,7 +5708,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5719,7 +5719,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5729,7 +5729,7 @@
         },
         {
           "symbol": "updatePosterExportOptions",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5739,7 +5739,7 @@
         },
         {
           "symbol": "publicationIdentity",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5750,7 +5750,7 @@
         },
         {
           "symbol": "getVisualPreferences",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5761,7 +5761,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5771,7 +5771,7 @@
         },
         {
           "symbol": "publicationJob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5781,7 +5781,7 @@
         },
         {
           "symbol": "publicResearchHeadings",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5791,7 +5791,7 @@
         },
         {
           "symbol": "setVisualPreferences",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5802,7 +5802,7 @@
         },
         {
           "symbol": "savePublicationScheme",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5812,7 +5812,7 @@
         },
         {
           "symbol": "restorePublicationScheme",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5822,7 +5822,7 @@
         },
         {
           "symbol": "initPublicationPreferences",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -5834,7 +5834,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-studio.js",
+      "file": "js/sales-studio.js",
       "type": "external",
       "lines": 308,
       "usedByPages": [
@@ -6246,7 +6246,7 @@
       "calls": [
         {
           "symbol": "ds",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6256,7 +6256,7 @@
         },
         {
           "symbol": "getFit",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6266,7 +6266,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6276,7 +6276,7 @@
         },
         {
           "symbol": "estimatedSale",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6286,7 +6286,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6296,7 +6296,7 @@
         },
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6306,7 +6306,7 @@
         },
         {
           "symbol": "drawPoster",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6317,7 +6317,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6327,7 +6327,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6338,7 +6338,7 @@
         },
         {
           "symbol": "SalesSite",
-          "targetFile": "site-shell.js",
+          "targetFile": "js/site-shell.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6350,19 +6350,19 @@
         }
       ],
       "calledBy": [
-        "poster-export.js",
+        "js/poster-export.js",
         "charts/poster-frame.js",
         "charts/ranking-poster.js",
         "charts/poster-png-export.js",
-        "sales-poster.js",
-        "sales-estimator.js",
+        "js/sales-poster.js",
+        "js/sales-estimator.js",
         "studio/studio-poster-copy.js",
         "studio/studio-weibo.js",
         "studio/studio-publication.js",
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
         "research/controller.js",
-        "sales-estimate-archive.js"
+        "js/sales-estimate-archive.js"
       ]
     },
     {
@@ -6389,7 +6389,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6399,7 +6399,7 @@
         },
         {
           "symbol": "picked",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6413,7 +6413,7 @@
         },
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6423,7 +6423,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6460,7 +6460,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6470,7 +6470,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6493,7 +6493,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6503,7 +6503,7 @@
         },
         {
           "symbol": "fmt",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6513,7 +6513,7 @@
         },
         {
           "symbol": "mode",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6523,7 +6523,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6548,7 +6548,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6558,7 +6558,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6594,7 +6594,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6617,7 +6617,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6640,7 +6640,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6663,7 +6663,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6686,7 +6686,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6733,7 +6733,7 @@
       "calls": [
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6744,7 +6744,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6779,7 +6779,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6789,7 +6789,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6813,7 +6813,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6823,7 +6823,7 @@
         },
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6834,7 +6834,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6848,7 +6848,7 @@
         },
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6871,7 +6871,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6882,7 +6882,7 @@
         },
         {
           "symbol": "picked",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6895,7 +6895,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6919,7 +6919,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6929,7 +6929,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6954,7 +6954,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -6964,7 +6964,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7000,7 +7000,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7023,7 +7023,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7058,7 +7058,7 @@
       "calls": [
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7069,7 +7069,7 @@
         },
         {
           "symbol": "mode",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7079,7 +7079,7 @@
         },
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7090,7 +7090,7 @@
         },
         {
           "symbol": "exportCSVBlob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7100,7 +7100,7 @@
         },
         {
           "symbol": "ResearchCharts",
-          "targetFile": "research-charts.js",
+          "targetFile": "js/research-charts.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7112,7 +7112,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7123,7 +7123,7 @@
         },
         {
           "symbol": "socialPalettes",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7133,7 +7133,7 @@
         },
         {
           "symbol": "socialState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7143,7 +7143,7 @@
         },
         {
           "symbol": "watermarkState",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7153,7 +7153,7 @@
         },
         {
           "symbol": "PosterTypography",
-          "targetFile": "poster-typography.js",
+          "targetFile": "js/poster-typography.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7164,7 +7164,7 @@
         },
         {
           "symbol": "posterTypographyConfig",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7174,7 +7174,7 @@
         },
         {
           "symbol": "exportResearchChartPNG",
-          "targetFile": "sales-poster.js",
+          "targetFile": "js/sales-poster.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7184,7 +7184,7 @@
         },
         {
           "symbol": "applyResearchTopicToStudio",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7196,7 +7196,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-estimate-archive.js",
+      "file": "js/sales-estimate-archive.js",
       "type": "external",
       "lines": 719,
       "usedByPages": [
@@ -7212,7 +7212,7 @@
       "calls": [
         {
           "symbol": "ds",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7222,7 +7222,7 @@
         },
         {
           "symbol": "currentDataset",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7232,7 +7232,7 @@
         },
         {
           "symbol": "parseAmount",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7242,7 +7242,7 @@
         },
         {
           "symbol": "renderAll",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7252,7 +7252,7 @@
         },
         {
           "symbol": "setInfo",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7262,7 +7262,7 @@
         },
         {
           "symbol": "derivedData",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7272,7 +7272,7 @@
         },
         {
           "symbol": "$",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7282,7 +7282,7 @@
         },
         {
           "symbol": "updateSocial",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7293,7 +7293,7 @@
         },
         {
           "symbol": "SalesSite",
-          "targetFile": "site-shell.js",
+          "targetFile": "js/site-shell.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7305,7 +7305,7 @@
         },
         {
           "symbol": "notify",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7315,7 +7315,7 @@
         },
         {
           "symbol": "exportCSV",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7325,7 +7325,7 @@
         },
         {
           "symbol": "exportCSVBlob",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7335,7 +7335,7 @@
         },
         {
           "symbol": "socialArchiveDataset",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7345,7 +7345,7 @@
         },
         {
           "symbol": "setSocialArchiveDataset",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7355,7 +7355,7 @@
         },
         {
           "symbol": "e",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7365,7 +7365,7 @@
         },
         {
           "symbol": "researchStudioActive",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7375,7 +7375,7 @@
         },
         {
           "symbol": "leaveResearchStudio",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7385,7 +7385,7 @@
         },
         {
           "symbol": "historyEstimateDraft",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7395,7 +7395,7 @@
         },
         {
           "symbol": "showHistoryEstimateDraft",
-          "targetFile": "sales-estimator.js",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7405,7 +7405,7 @@
         },
         {
           "symbol": "slugName",
-          "targetFile": "sales-studio.js",
+          "targetFile": "js/sales-studio.js",
           "pages": [
             "sales-estimator.html"
           ],
@@ -7417,7 +7417,7 @@
       "calledBy": []
     },
     {
-      "file": "sales-increment.js",
+      "file": "js/sales-increment.js",
       "type": "external",
       "lines": 1751,
       "usedByPages": [
@@ -7973,7 +7973,7 @@
       "calls": [
         {
           "symbol": "SalesChartLayout",
-          "targetFile": "sales-chart-layout.js",
+          "targetFile": "js/sales-chart-layout.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -7992,7 +7992,7 @@
         },
         {
           "symbol": "SalesSite",
-          "targetFile": "site-shell.js",
+          "targetFile": "js/site-shell.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -8004,11 +8004,11 @@
         }
       ],
       "calledBy": [
-        "image-fonts.js",
-        "png-runtime.js",
-        "site-shell.js",
-        "iso-sales-week.js",
-        "sales-chart-layout.js"
+        "js/image-fonts.js",
+        "js/png-runtime.js",
+        "js/site-shell.js",
+        "js/iso-sales-week.js",
+        "js/sales-chart-layout.js"
       ]
     }
   ]

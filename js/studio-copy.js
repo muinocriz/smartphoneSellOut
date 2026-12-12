@@ -1,7 +1,7 @@
 // Public publishing-copy defaults. The JSON file is the only source of default text.
 (function(root){
 'use strict';
-const url=new URL('studio-copy.json',document.currentScript.src);
+const url=new URL('studio-copy.json',document.baseURI);
 const commit=document.documentElement.dataset.siteCommit;
 if(commit)url.searchParams.set('v',commit);
 function validate(config){

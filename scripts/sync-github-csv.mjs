@@ -1,13 +1,13 @@
 import { execFileSync, spawnSync } from 'node:child_process';
 import { setTimeout as delay } from 'node:timers/promises';
 import { fileURLToPath } from 'node:url';
-import '../brand-utils.js';
-import Iso from '../iso-sales-week.js';
-import Series from '../sales-series.js';
-import ModelMaster from '../model-master.js';
-import MarketShare from '../market-share-data.js';
-import CsvUtils from '../csv-utils.js';
-import SalesLongData from '../sales-long-data.js';
+import '../js/brand-utils.js';
+import Iso from '../js/iso-sales-week.js';
+import Series from '../js/sales-series.js';
+import ModelMaster from '../js/model-master.js';
+import MarketShare from '../js/market-share-data.js';
+import CsvUtils from '../js/csv-utils.js';
+import SalesLongData from '../js/sales-long-data.js';
 import { SNAPSHOT_SCHEMAS } from './export-db-snapshot.mjs';
 
 const env = process.env;

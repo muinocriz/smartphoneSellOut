@@ -1,7 +1,7 @@
 (() => {
   const root = document.documentElement;
   const script = document.currentScript;
-  const base = new URL('.', script.src);
+  const base = new URL('../', script.src);
   const pages = [
     ['sales-increment', '销量增量追踪', 'sales-increment.html'],
     ['sales-data-editor', '销量数据处理', 'sales-data-editor.html'],

@@ -388,7 +388,7 @@ const allProjectJs = collectAllProjectJs(projectRoot);
 // HTML script tags cannot describe the server, build, tests or dynamic entry points.
 const runtimeGroups = {
   browser: [...referencedExternalFiles].sort(),
-  dynamic: ['ranking-scan.js','studio/zip-archive.js'],
+  dynamic: ['js/ranking-scan.js','studio/zip-archive.js'],
   worker: allProjectJs.filter(f=>f.endsWith('.mjs')&&f!=='studio-assets.mjs').sort(),
   build: ['studio-assets.mjs',...collectAllProjectJs(path.join(projectRoot,'scripts'))].sort(),
   services: collectAllProjectJs(path.join(projectRoot,'services')).sort(),

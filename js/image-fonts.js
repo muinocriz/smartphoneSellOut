@@ -3,7 +3,7 @@
   'use strict';
   const sans='SalesImageSans',mono='SalesImageMono,SalesImageSans',serif='SalesImageSerif,SalesImageSans';
   const approved=new Set(['SalesImageSans','SalesImageMono','SalesImageSerif']);
-  const base=new URL('image-fonts/',document.currentScript.src);
+  const base=new URL('../image-fonts/',document.currentScript.src);
   const cacheName='sales-image-fonts-v1';
   let setup,manifest,faces=[];
   async function openCache(){

@@ -2,8 +2,8 @@ import { createHash } from 'node:crypto';
 import { mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import CsvUtils from '../csv-utils.js';
-import SalesLongData from '../sales-long-data.js';
+import CsvUtils from '../js/csv-utils.js';
+import SalesLongData from '../js/sales-long-data.js';
 
 export const SNAPSHOT_SCHEMAS = [
   ['tracking', 'sales-long.csv', SalesLongData.COLUMNS.join(' ')],

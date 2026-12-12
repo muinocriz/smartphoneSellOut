@@ -8,9 +8,9 @@ import {transform} from 'esbuild';
 export async function packageEstimator(html,root,destination){
   const initial=[],research=[],poster=[];
   const page=html.replace(/<script src="([\w./-]+\.js)"><\/script>/g,(tag,file)=>{
-    if(file.startsWith('../')||['csv-utils.js','sales-long-data.js'].includes(file))return tag;
-    const lazy=/^(research\/|research-charts|charts\/(research-|poster-png)|product-research|sales-fusion|market-share-data)/.test(file);
-    const painting=['charts/poster-frame.js','charts/ranking-poster.js','sales-poster.js'].includes(file);
+    if(file.startsWith('../')||['js/csv-utils.js','js/sales-long-data.js'].includes(file))return tag;
+    const lazy=/^(research\/|js\/research-charts|charts\/(research-|poster-png)|js\/(product-research|sales-fusion|market-share-data))/.test(file);
+    const painting=['charts/poster-frame.js','charts/ranking-poster.js','js/sales-poster.js'].includes(file);
     (lazy?research:painting?poster:initial).push(file);
     return '';
   });

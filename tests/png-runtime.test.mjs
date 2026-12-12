@@ -5,7 +5,7 @@ import {readFileSync} from 'node:fs';
 
 function runtime(){
   const window={},document={hidden:false,addEventListener(){}},navigator={};
-  vm.runInNewContext(readFileSync(new URL('../png-runtime.js',import.meta.url),'utf8'),
+  vm.runInNewContext(readFileSync(new URL('../js/png-runtime.js',import.meta.url),'utf8'),
     {window,document,navigator,performance,console,setTimeout,clearTimeout});
   return {api:window.PngRuntime,document,navigator};
 }

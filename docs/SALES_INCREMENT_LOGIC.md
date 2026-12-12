@@ -1,8 +1,8 @@
 # 销量增量追踪模块 · 数据计算与展示逻辑
 
-本文档描述销量增量追踪模块（`sales-increment.html` / `sales-increment.js`）从原始长表到图表与导出的完整计算与渲染规则，作为 AI 智能体与维护者理解该模块数据口径的主参考文档。
+本文档描述销量增量追踪模块（`sales-increment.html` / `js/sales-increment.js`）从原始长表到图表与导出的完整计算与渲染规则，作为 AI 智能体与维护者理解该模块数据口径的主参考文档。
 
-- 入口代码：[sales-increment.html](../sales-increment.html)、[sales-increment.js](../sales-increment.js)
+- 入口代码：[sales-increment.html](../sales-increment.html)、[js/sales-increment.js](../js/sales-increment.js)
 - 长期业务约定：[DECISIONS.md](ai/DECISIONS.md)
 - 当前验收与变更状态：[STATE.md](ai/STATE.md)
 

@@ -2,13 +2,13 @@
 
 > **状态**：已按 v1.0 规范在热销机型与榜单研究模块完成工程实现（原始榜单口径确认为「原始榜单全量有记录即有效」，不额外按名次截断），待人工验收。  
 > **归属模块**：**热销机型与榜单研究模块**（`sales-estimator.html`） → **热销机型追踪** → **生命周期研究**（与 `长尾韧性分析`、`新老代际结构分析` 并列，建议专题键名 `lifecycle`，专题名称「W1–W4–W8 生命周期健康度分析」）。  
-> **历史说明**：v0.1 草案曾面向已停用的旧版销量追踪模块（`data.csv`）起草，其核心共享日期模块 `iso-sales-week.js` 已沉淀为全站唯一 ISO 完整销售周口径。本规范将该分析正式迁入热销机型与榜单研究模块，并原生支持 **TOP30 原始榜单** 与 **扩展样本（榜单 + 销量增量追踪模块数据）** 双数据源。
+> **历史说明**：v0.1 草案曾面向已停用的旧版销量追踪模块（`data.csv`）起草，其核心共享日期模块 `js/iso-sales-week.js` 已沉淀为全站唯一 ISO 完整销售周口径。本规范将该分析正式迁入热销机型与榜单研究模块，并原生支持 **TOP30 原始榜单** 与 **扩展样本（榜单 + 销量增量追踪模块数据）** 双数据源。
 
 ---
 
 ## 1. 设计背景与定位
 
-- **为什么在热销机型与榜单研究模块落地**：经 2026-W34 至 2026-W46 共 13 周实测，TOP30 原始榜单相邻周机型重复率均值达 **88.5%**（持续高于 60%），头部畅销机型的完整上市后周度轨迹已具备连续可观测性；同时，`sales-fusion.js` 已打通 **TOP30 原始榜单** 与 **销量增量追踪模块**（`sales-long.csv`）的无损融合，可将中腰部及掉榜机型的连续周度销量补全至完整 8 周。
+- **为什么在热销机型与榜单研究模块落地**：经 2026-W34 至 2026-W46 共 13 周实测，TOP30 原始榜单相邻周机型重复率均值达 **88.5%**（持续高于 60%），头部畅销机型的完整上市后周度轨迹已具备连续可观测性；同时，`js/sales-fusion.js` 已打通 **TOP30 原始榜单** 与 **销量增量追踪模块**（`sales-long.csv`）的无损融合，可将中腰部及掉榜机型的连续周度销量补全至完整 8 周。
 - **统计对象与边界**：
   - 本分析衡量的是**同口径样本内的周销量保持能力与后期走势结构**，不代表官方全渠道排名、盈利能力或全市场绝对份额。
   - **绝对销量规模**与**相对保持率评级**必须分离呈现，避免将“低基数高保持”误读为爆款，或将“高基数正常回落”误读为失败。
@@ -31,7 +31,7 @@
 
 ## 3. 发售基准与完整周时间轴
 
-复用全站唯一的 `iso-sales-week.js` 与 `ProductResearch.lifecycle` 口径，确保与热销机型与榜单研究模块、销量增量追踪模块完全一致：
+复用全站唯一的 `js/iso-sales-week.js` 与 `ProductResearch.lifecycle` 口径，确保与热销机型与榜单研究模块、销量增量追踪模块完全一致：
 
 1. **发售日唯一来源（Model 数据库）**：
    - 统一读取机型主数据 `model-master.csv` 的 `sale_start_date`（`YYYY-MM-DD`，按本地日期语义解析，无 UTC 偏移）。
@@ -168,11 +168,11 @@
 ## 8. 未来工程接入契约（确认设计后再实施）
 
 1. **模块入口与注册**：
-   - `sales-estimate-archive.js`：`researchViews` 新增 `lifecycle: 'W1–W4–W8 生命周期健康度'`；`researchCategories` 的「生命周期研究」更新为 `keys: ['lifecycle', 'tail', 'age']`；`expandedTopics` 加入 `'lifecycle'`；`isRawResearch` 纳入 `'lifecycle'`（强制禁用插补）。
+   - `js/sales-estimate-archive.js`：`researchViews` 新增 `lifecycle: 'W1–W4–W8 生命周期健康度'`；`researchCategories` 的「生命周期研究」更新为 `keys: ['lifecycle', 'tail', 'age']`；`expandedTopics` 加入 `'lifecycle'`；`isRawResearch` 纳入 `'lifecycle'`（强制禁用插补）。
 2. **纯计算层**：
-   - 在 `product-research.js`（或独立共用模块 `sales-lifecycle.js`）中提供无 DOM、浏览器 + Node 共用的 `evaluateLifecycle(scope, masterCatalog, options)`，统一输出 `{ eligible, preliminary, excluded, thresholds, meta }`。
+   - 在 `js/product-research.js`（或独立共用模块 `sales-lifecycle.js`）中提供无 DOM、浏览器 + Node 共用的 `evaluateLifecycle(scope, masterCatalog, options)`，统一输出 `{ eligible, preliminary, excluded, thresholds, meta }`。
 3. **绘图与导出**：
-   - `research-charts.js` 与 `sales-poster.js` 新增象限阶梯图与 W1–W8 指数折线绘制器，严格使用随站部署的 OFL 字体（Noto Sans SC / IBM Plex Mono / Noto Serif SC）及 `StudioCopy` 统一附注。
+   - `js/research-charts.js` 与 `js/sales-poster.js` 新增象限阶梯图与 W1–W8 指数折线绘制器，严格使用随站部署的 OFL 字体（Noto Sans SC / IBM Plex Mono / Noto Serif SC）及 `StudioCopy` 统一附注。
    - 研究快照 `schema v2` 记录：`sourceMode`（`original` / `expanded`）、`horizon`（`8` / `4`）、`thresholds`、`methodology_version`、`eligible_models` 及每款机型的自然周映射。
 4. **验收测试清单**：
    - 周一开售无 P0；周二至周日开售 P0=1–6 天、次周为 W1；跨 ISO 年不错位。

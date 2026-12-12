@@ -107,7 +107,7 @@ function updateSocial(){if(researchStudioActive()){updateResearchStudio();return
  const canExport=canDownloadSocial(o,socialState.template);
  guard.textContent=flag;$('downloadCard').disabled=publicationJob.busy||!canExport;$('copyCardToClipboard').disabled=publicationJob.busy||!canExport;$('downloadAllCards').disabled=publicationJob.busy||!canDownloadSocial(o,'bundle');
  $('duelSetup').hidden=socialState.template!=='versus';$('previewSize').textContent=socialState.ratio==='3:4'?'1080 × 1440':'1080 × 1920';
- $('insightSummary').innerHTML=renderInsightSummary(o);updateSafeLabels();syncPaletteChooser();syncPosterCopyUI(socialState.template,o);syncTypographyControls();syncWeiboDraft(o);drawPoster(socialState.template,$('posterCanvas'),o,true);
+ $('insightSummary').innerHTML=renderInsightSummary(o);updateSafeLabels();syncPaletteChooser();syncPosterCopyUI(socialState.template,o);syncTypographyControls();syncWeiboDraft(o);requestPosterPreview();
 }
 function renderInsightSummary(o){if(!o.models.length)return '<p>尚无数据。</p>';const p=o.models[0],two=o.models[1];let cards=[['上榜条目',o.models.length+' 条'],['榜首 / 第二名',displayTimes(o.ratio)],['TOP3样本占比',displayPct(o.top3)],['识别品牌',o.brands.length+' 个']];if(o.fit.k!==null)cards[0]=['上榜样本估算合计',displayWan(o.models.reduce((sum,m)=>sum+m.sale,0))+' 万台'];return '<div class="insight-grid">'+cards.map(c=>`<div class="insight-cell"><div class="lab">${e(c[0])}</div><b>${e(c[1])}</b></div>`).join('')+'</div><div class="insight-note">'+e(`${p.name} 的柱长为 ${p.pixels}px；${two?two.name+' 为 '+two.pixels+'px；':''}品牌系列仅统计当前入榜条目；华为/OSTA、小米/REDMI、OPPO/一加/realme、vivo/iQOO分别归并，不能据此推算全市场份额。`)+'</div>'}
 function studioExportLabel(o=socialData()){return researchStudioActive()?socialResearchSnapshot.range:o.d.label;}
@@ -141,7 +141,7 @@ function updateResearchStudio(){
  $('duelSetup').hidden=true;$('previewSize').textContent=socialState.ratio==='3:4'?'1080 × 1440':'1080 × 1920';
  $('exportInsight').textContent='下载完整专题统计 CSV';$('exportBrands').hidden=true;
  $('insightSummary').innerHTML='<div class="insight-note">'+e([s.context,s.summary,s.detail,s.note].filter(Boolean).join('；'))+'</div>';
- updateSafeLabels();syncPaletteChooser();syncPosterCopyUI(socialState.template,o);syncTypographyControls();syncWeiboDraft(o);drawPoster(socialState.template,$('posterCanvas'),o,true);
+ updateSafeLabels();syncPaletteChooser();syncPosterCopyUI(socialState.template,o);syncTypographyControls();syncWeiboDraft(o);requestPosterPreview();
 }
 
 function weiboChartFields(...args){return window.SalesResearch.studioWeibo.weiboChartFields(...args);}
@@ -178,16 +178,28 @@ async function copyCardToClipboard(...args){return window.SalesResearch.studioEx
 async function saveCardVersions(...args){return window.SalesResearch.studioExport.saveCardVersions(...args);}
 function cardName(...args){return window.SalesResearch.studioPublication.cardName(...args);}
 // 离线 ZIP（Store 模式，无外部依赖；含 UTF-8 文件名和 CRC32）。
-function crc32(...args){return window.SalesResearch.studioExport.crc32(...args);}
-function zipArchive(...args){return window.SalesResearch.studioExport.zipArchive(...args);}
 async function saveBundle(...args){return window.SalesResearch.studioExport.saveBundle(...args);}
 // Safe-area controls only affect drawing geometry, not the rest of the studio DOM.
-function redrawSafeAreaPreview(){
- updateSafeLabels();
- const o=socialData();
- syncTypographyControls();drawPoster(socialState.template,$('posterCanvas'),o,true);
+let previewFrame=0,previewSequence=0;
+async function requestPosterPreview(scale=1){
+ if($('socialStudio').hidden)return;
+ const sequence=++previewSequence;
+ if(typeof drawPoster!=='function'){
+  try{await window.loadPosterScripts()}
+  catch(error){notify(error.message);return}
+ }
+ if(sequence===previewSequence&&!$('socialStudio').hidden)drawPoster(socialState.template,$('posterCanvas'),socialData(),true,scale);
 }
-
+let previewScale=1;
+function redrawSafeAreaPreview(scale=1){
+ previewScale=scale;
+ updateSafeLabels();
+ if(previewFrame)return;
+ previewFrame=requestAnimationFrame(()=>{
+  previewFrame=0;
+  requestPosterPreview(previewScale);
+ });
+}
 const StudioPref=window.StudioPreferences;
 
 function getVisualPreferences(...args){return window.SalesResearch.studioPublicationPreferences.getVisualPreferences(...args);}
@@ -213,8 +225,9 @@ function initSocial(){PosterWatermark.mount(()=>watermarkState,()=>updateSocial(
  $('paletteChooser')?.addEventListener('click',ev=>{const b=ev.target.closest('[data-theme]');if(!b)return;socialState.theme=b.dataset.theme;syncPaletteChooser();updateSocial()});
  $('safeEnable').onchange=ev=>{socialState.safeEnabled=ev.target.checked;redrawSafeAreaPreview()};
  $('safeGuides').onchange=ev=>{socialState.safeGuides=ev.target.checked;redrawSafeAreaPreview()};
- $('safeRight').oninput=ev=>{socialState.safeRight=Number(ev.target.value);redrawSafeAreaPreview()};
- $('safeBottom').oninput=ev=>{socialState.safeBottom=Number(ev.target.value);redrawSafeAreaPreview()};
+ $('safeRight').oninput=ev=>{socialState.safeRight=Number(ev.target.value);redrawSafeAreaPreview(0.5)};
+ $('safeBottom').oninput=ev=>{socialState.safeBottom=Number(ev.target.value);redrawSafeAreaPreview(0.5)};
+ for(const key of ['safeRight','safeBottom'])$(key).addEventListener('change',()=>redrawSafeAreaPreview());
  for(const key of ['A','B'])$('duel'+key).onchange=ev=>{socialState['duel'+key]=Number(ev.target.value);if(socialState.duelA===socialState.duelB){notify('请选择两个不同的机型');socialState['duel'+key]=(socialState['duel'+key]+1)%Math.max(2,socialData().models.length);$('duel'+key).value=String(socialState['duel'+key])}updateSocial()};
  [['copyTitle','title'],['copySubtitle','subtitle'],['copyTagLabel','tagLabel'],['copyDisclaimer','disclaimer'],['copyChartNote','chartNote']].forEach(([id,key])=>{$(id).addEventListener('input',ev=>{socialCopyState[key]=ev.target.value;socialCopyDirty[key]=true;updateSocial()})});
  $('resetPosterCopy').onclick=()=>{resetPosterCopy();notify('已恢复当前模板默认文案')};

@@ -38,6 +38,19 @@ python3 -m http.server 8000
 
 直接双击 `index.html` 跳转销量增量追踪模块后可能受到浏览器本地 CSV 文件读取限制；推荐使用本地服务器。
 
+### 生产构建与检查
+
+使用 Node.js 24，在项目根目录执行以下命令。
+
+```bash
+npm ci
+npm test
+npm run build
+python3 -m http.server 8000 --directory dist
+```
+
+在本地打开 `/studio/sales-estimator.html` 可检查生产分包。首屏只加载基础脚本与估算功能，海报绘制和研究专题按需加载。构建时会刷新发布目录的架构图，执行 `npm run scan:deps` 可单独更新源码中的依赖报告。
+
 ## 数据更新
 
 旧版销量追踪模块已下线，原始宽表 `data.csv` 作为历史文件留在仓库；热销机型与榜单研究模块在原榜单之外可选择融合销量长表，销量数据处理模块负责本地编辑及导出，不自动写回仓库。线上两个站点均读取 Cloudflare D1 发布的数据，本地预览读取仓库 CSV。正式数据可由 Cloudflare 管理员确认发布，也可在启用自动同步后由 GitHub Actions 将四份正式 CSV 的变更同步到 D1。

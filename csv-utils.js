@@ -11,6 +11,11 @@
   }
 
   function parseCSV(raw, { mode = 'strict' } = {}) {
+    // API tables use the same textual fields and validators as file imports.
+    if(Array.isArray(raw))return raw.map(row=>row.map(value=>{
+      const text=String(value??'');
+      return mode==='market-share'?text.trim():text;
+    }));
     const strict = mode === 'strict';
     const market = mode === 'market-share';
     const editor = mode === 'editor';

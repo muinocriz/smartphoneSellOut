@@ -77,14 +77,22 @@ window.addEventListener('site-theme-change',()=>{if(sourceText){choices();draw()
 
 const weekMs=7*IsoSalesWeek.DAY;
 // === 2. Core Series, Gaps & Error Bands ===
+let indexedRecords=null;
+const computedSeries=new Map();
+function invalidateSeries(key){
+ indexedRecords=null;
+ if(key)computedSeries.delete(key);
+ else computedSeries.clear();
+}
 function groupRecordsByKey(){
+  if(indexedRecords)return indexedRecords;
   const grouped=new Map();
   for(const r of records){
     let list=grouped.get(r[0]);
     if(!list){list=[];grouped.set(r[0],list);}
     list.push(r);
   }
-  return grouped;
+  return indexedRecords=grouped;
 }
 function isTrustedWeekly(row){
   return Boolean(row.weekly&&!row.weekly.estimated&&['=','≈'].includes(row.weekly.op)&&row.weekly.value>=0);
@@ -135,6 +143,14 @@ function fillWeeklyGaps(rows,fitMode){
   }
 }
 function seriesRows(key,grouped){
+  const mode=[byId('gap').dataset.value,byId('window').value,byId('errorBand').value,byId('errorRate').value].join('|');
+  const cached=computedSeries.get(key);
+  if(grouped&&grouped===indexedRecords&&cached?.mode===mode)return cached.rows;
+  const rows=computeSeriesRows(key,grouped);
+  if(grouped&&grouped===indexedRecords)computedSeries.set(key,{mode,rows});
+  return rows;
+}
+function computeSeriesRows(key,grouped){
   const date=metadata[key][3].split(/[/.\-]/).map(Number);
   const first=IsoSalesWeek.firstFullWeekMonday(date);
   const items=grouped?grouped.get(key)||[]:records.filter(r=>r[0]===key);
@@ -543,7 +559,7 @@ function recentBrandKeys(){
 function brandTopKeys(){
   const best=new Map(),grouped=groupRecordsByKey();
   for(const key of Object.keys(metadata)){
-    const row=seriesRows(key,grouped).reverse().find(r=>r.weekly?.op==='=');
+    const row=seriesRows(key,grouped).findLast(r=>r.weekly?.op==='=');
     if(!row)continue;
     const brand=metadata[key][0],prior=best.get(brand);
     if(!prior||row.period>prior.row.period||(row.period===prior.row.period&&row.weekly.value>prior.row.weekly.value))best.set(brand,{key,row});
@@ -668,21 +684,26 @@ function draw({resetRange=false}={}){
   }
   const title=filterLabel('metric')+' · '+filterLabel('axis');
   byId('heading').textContent=title;
+  drawChartAndLegend();
+  byId('windowLabel').hidden=byId('gap').dataset.value!=='fit';
+  const allowErrorBand=metric==='cumulative'&&byId('gap').dataset.value!=='raw';
+  byId('errorBandLabel').hidden=!allowErrorBand;
+  byId('errorRateLabel').hidden=!allowErrorBand||byId('errorBand').value==='off';
+}
+function drawChartAndLegend(){
+  const {sets}=current;
   const svg=document.getElementById('incrementChart');
   const w=Math.max(300,Math.round(svg.getBoundingClientRect().width)||800);
   if(!labelPreferenceChanged)byId('labels').checked=w>600;
   plot(svg,current,w,Math.max(260,Math.min(420,w*.42)),{mobile:w<=600,interactive:true});
   const legend=byId('legend');legend.replaceChildren();
   const ranked=[...sets].sort((a,b)=>lastVisible(b)-lastVisible(a));
-  for(const s of ranked){
+  for(const [index,s] of ranked.entries()){
     const mark=document.createElement('i');mark.style.background=s.color;
     const el=document.createElement('button');el.type='button';el.setAttribute('aria-pressed',String(focused===s.key));
-    el.append(mark,(w<=600&&Number.isFinite(lastVisible(s))?(ranked.indexOf(s)+1)+'. ':'')+legendText(s));el.onclick=()=>{focused=focused===s.key?null:s.key;draw()};legend.append(el);
+    el.append(mark,(w<=600&&Number.isFinite(lastVisible(s))?(index+1)+'. ':'')+legendText(s));el.onclick=()=>{focused=focused===s.key?null:s.key;drawChartAndLegend()};legend.append(el);
   }
-  byId('windowLabel').hidden=byId('gap').dataset.value!=='fit';
-  const allowErrorBand=metric==='cumulative'&&byId('gap').dataset.value!=='raw';
-  byId('errorBandLabel').hidden=!allowErrorBand;
-  byId('errorRateLabel').hidden=!allowErrorBand||byId('errorBand').value==='off';
+
 }
 function lastVisible(s,log=byId('log').checked){return s.points.findLast(p=>p&&(!log||p.value>0))?.value??-Infinity}
 function legendValue(s){
@@ -882,12 +903,16 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
   if(interactive)svg.dataset.plot=JSON.stringify({left,right,width});
 }
 
+let rangeFrame=0;
+function scheduleDraw(){
+ if(!rangeFrame)rangeFrame=requestAnimationFrame(()=>{rangeFrame=0;if(current&&!activeEdit)draw()});
+}
 function changeRange(lo,hi){
   if(activeEdit||!current?.axis.length)return;
   const end=current.axis.length-1;
   byId('from').selectedIndex=Math.max(0,Math.min(lo,end));
   byId('to').selectedIndex=Math.max(byId('from').selectedIndex,Math.min(hi,end));
-  draw();
+  scheduleDraw();
 }
 byId('fullRange').onclick=()=>draw({resetRange:true});
 const screenChart=document.getElementById('incrementChart');
@@ -941,7 +966,7 @@ screenChart.onpointerleave=()=>{byId('hoverReadout').textContent=''};
 let chartWidth=0;
 new ResizeObserver(entries=>{
   const width=entries[0].contentRect.width;
-  if(width>0&&Math.abs(width-chartWidth)>1){chartWidth=width;if(current&&!activeEdit)draw()}
+  if(width>0&&Math.abs(width-chartWidth)>1){chartWidth=width;if(current&&!activeEdit&&!rangeFrame)drawChartAndLegend()}
 }).observe(screenChart);
 // === 5. PNG & Clipboard Export ===
 // Draw exported text with the loaded page fonts. SVG loaded as an image cannot use the page's font stylesheet.
@@ -1059,7 +1084,7 @@ function chartColors(){
 }
 
 function exportMobileChart(echarts,{chart,log,footer:footerText,colors,metric,showBand,bandNote}){
-  const size=SalesChartLayout.exportSize(true);
+  const size=SalesChartLayout.exportSize();
   const {W,H}=size;
   const theme={
     pn:colors.paper,fg:colors.ink,mu:colors.sub,ln:colors.grid,
@@ -1338,6 +1363,7 @@ function recordLabel(record){
   return record?display({value:record[3],op:record[4]},String):'—';
 }
 function setEditRecord(slot,record){
+  invalidateSeries(slot.key);
   const index=records.findIndex(r=>r[0]===slot.key&&r[1]===slot.week&&r[2]===slot.kind);
   if(index>=0){
     if(record)records[index]=record.slice();
@@ -1486,12 +1512,14 @@ function refresh(drawOptions){renderLists();draw(drawOptions);drawEditor()}
 byId('addWeek').onclick=()=>{
   if(periods.length-initialPeriods.length>=52)return alert('最多临时新增52周');
   editHistory.push({addedWeek:true});
+  invalidateSeries();
   periods.push(iso(monday(periods.at(-1))+weekMs));
   persistDraft();refresh();
 };
 byId('undoEdit').onclick=()=>{
   const prior=editHistory.pop();
   if(!prior)return;
+  invalidateSeries();
   if(prior.addedWeek)periods.pop();
   else setEditRecord(prior,prior.record);
   persistDraft();refresh();
@@ -1499,6 +1527,7 @@ byId('undoEdit').onclick=()=>{
 byId('reset').onclick=()=>{
   if(!confirm('清除临时修改，恢复项目长表？'))return;
   editHistory.length=0;
+  invalidateSeries();
   records.splice(0,records.length,...structuredClone(initial));
   periods.splice(0,periods.length,...initialPeriods);
   persistDraft();refresh();
@@ -1559,11 +1588,14 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   for(let t=first;t<=last;t+=weekMs)initialPeriods.push(iso(t));
   initialPeriods=[...new Set([...initialPeriods,...sourcePeriods.filter(period=>monday(period)!=null)])].sort();
   currentSourcePeriods=sourcePeriods;
+  // Preserve exact legacy session identity without parsing CSV a second time.
+  if(Array.isArray(text))text=CsvUtils.stringifyCSV(text);
   sourceText=text;sourceKey='increments.draft.'+key;
   let draft;
   if(!fresh){
     try{const saved=JSON.parse(sessionStorage.getItem(sourceKey));if(saved?.sourceText===text&&JSON.stringify(saved.sourcePeriods??[])===JSON.stringify(sourcePeriods))draft=saved}catch{}
   }
+  invalidateSeries();
   records.length=0;for(const r of draft?.records??initial)records.push([...r]);
   periods.length=0;for(const w of draft?.periods??initialPeriods)periods.push(w);
   for(const k of Object.keys(metadata))delete metadata[k];
@@ -1641,7 +1673,7 @@ async function start(kind,file){
       source={kind,name:file.name,text};
     }
     if(!source){
-      source={kind:'project',text:await SalesSite.readProject('sales-long.csv')};
+      source={kind:'project',text:await (SalesSite.readRows??SalesSite.readProject)('sales-long.csv',undefined,databaseUpdate)};
     }
     if(sequence!==loadSequence)return;
     if(kind!=='restore'&&activeEdit){

@@ -1,3 +1,5 @@
+> 历史设计记录。当前行为以[运行架构](../ai/ARCHITECTURE.md)和[业务决策](../ai/DECISIONS.md)为准。
+
 # 旧版销量追踪模块功能与长表迁移基线
 
 依据 master 的 [3e9faf4](https://github.com/muinocriz/smartphoneSellOut/tree/3e9faf41a824976ffeb55a65427626f958e72d2f)。本文记录当前实现，并单列未来决策。目标是以 `sales-long.csv` 作为显示基础；`sales-estimates.csv` 是榜单估算历史，统计对象和用途不同。
@@ -86,7 +88,7 @@
 
 ## 代码与文档定位
 
-- [首页实现](../index.html)：load、gapData、historicalTrend、computeRecent、computeMilestones、lastDelta、axisData、renderTable、mobileRank、exportPNG、buildTrackingCSV、getTrackingUpdatedCSV。
-- [ISO 周工具](../iso-sales-week.js)与[生命周期规范](SALES_LIFECYCLE_SPEC.md)：日期算法、W1/P0，以及尚处于设计阶段的指标。
-- [销量数据处理模块编辑器](../sales-data-editor.html)：parseFile 识别八字段长表；同一机型元数据必须一致，同一对象、周、指标不能重复，累计与周增量可分别存在。
-- [数据表](../data.csv)、[长表](../sales-long.csv)、[项目说明](../README.md)、[维护指南](MAINTAINER_GUIDE.md)。
+- [首页实现](../../index.html)：load、gapData、historicalTrend、computeRecent、computeMilestones、lastDelta、axisData、renderTable、mobileRank、exportPNG、buildTrackingCSV、getTrackingUpdatedCSV。
+- [ISO 周工具](../../iso-sales-week.js)与[生命周期规范](../SALES_LIFECYCLE_SPEC.md)：日期算法、W1/P0，以及尚处于设计阶段的指标。
+- [销量数据处理模块编辑器](../../sales-data-editor.html)：parseFile 识别八字段长表；同一机型元数据必须一致，同一对象、周、指标不能重复，累计与周增量可分别存在。
+- [数据表](../../data.csv)、[长表](../../sales-long.csv)、[项目说明](../../README.md)、[维护指南](../MAINTAINER_GUIDE.md)。

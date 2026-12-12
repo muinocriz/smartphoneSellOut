@@ -11,10 +11,10 @@
 - studio-assets.mjs：Cloudflare 静态资源发布清单。当前三个模块及已发布 CSV 公开访问；热销机型与榜单研究模块原始榜单历史、融合引擎与衍生生成物在 `/studio/` 下。长表和主数据另有公开根路径副本；`market-share.csv` 和 `market-share-data.js` 保留根路径及 `/studio/` 副本，供热销机型与榜单研究模块跨市场研究。
 - poster-export.js / poster-watermark.js / poster-themes.js：公共导出作业、分辨率、下载、水印与主题组件，热销机型与榜单研究模块保留原有 Canvas 业务渲染。
 
-静态资源子目录约定见 [运行、发布与验收](ai/ARCHITECTURE.md#运行发布与验收)。专题拆分顺序和兼容接口基线见 [重构方案](MODULE3_REFACTOR_PLAN.md)。
+静态资源子目录约定见 [运行、发布与验收](ai/ARCHITECTURE.md#数据源d1-与双站点发布)。专题拆分顺序和兼容接口基线见 [重构方案](archive/MODULE3_REFACTOR_PLAN.md)。
 
 ## 派生 CSV
-原始榜单事实数据为 sales-estimates.csv，扩展样本另使用 sales-long.csv 及 model-master.csv；页面实时计算，不依赖离线派生文件。现有构建生成物仍是原始榜单口径的 weekly-sales-panel，不是扩展样本。默认口径覆盖率 80%、首次观测分母、最长 3 周、门槛约束插补。每次 Cloudflare 构建自动生成 dist/studio/weekly-sales-panel.csv 和 weekly-sales-panel.meta.json，不写回 GitHub。清单包含源文件、算法和品牌规则 SHA-256、输出哈希、版本、参数和行数。算法逻辑变更应更新 SalesSeries.VERSION。导出 CSV 附带算法版本。
+线上榜单事实由 D1 的 /api/rankings 提供。本地预览使用 sales-estimates.csv，扩展样本另使用 sales-long.csv 及 model-master.csv；页面实时计算，不依赖离线派生文件。现有构建生成物仍是原始榜单口径的 weekly-sales-panel，不是扩展样本。默认口径覆盖率 80%、首次观测分母、最长 3 周、门槛约束插补。每次 Cloudflare 构建自动生成 dist/studio/weekly-sales-panel.csv 和 weekly-sales-panel.meta.json，不写回 GitHub。清单包含源文件、算法和品牌规则 SHA-256、输出哈希、版本、参数和行数。算法逻辑变更应更新 SalesSeries.VERSION。导出 CSV 附带算法版本。
 旧 weekly-sales-panel.csv 已从当前分支移除，可通过 Git 历史找回。运行 npm run generate:panel 在 generated/ 生成本地副本和清单（不纳入版本控制）；也可传入目标目录（npm run generate:panel -- <目录>）。构建不覆盖原始 CSV。生成清单不含时间戳，便于相同输入的可复现性比较。
 
 本项目不再维护 tests/ 自动测试目录；人工验收需检查热销机型与榜单研究模块访问及跨市场专题、研究导航及恢复、图表预览/导出、重新加载配置和部署生成物。
@@ -35,7 +35,7 @@
 
 ## 机型主数据与统一序列身份
 
-- 根目录 `model-master.csv` 是长期属性表，独立于 `sales-estimates.csv`，首次入库 53 行、19 列；V3.3 初始接入 110 行、20 列，UTF-8 BOM。生产构建复制同一源文件至公开路径 `/studio/model-master.csv` 和 `/model-master.csv`，根路径供销量数据处理模块读取。
+- 根目录 `model-master.csv` 是长期属性表，独立于 `sales-estimates.csv`，首次入库 53 行、19 列；V3.3 初始接入 110 行、20 列，UTF-8 BOM。生产构建复制同一源文件至公开路径 `/studio/model-master.csv` 和 `/model-master.csv`，静态文件用于快照与归档，线上销量数据处理模块读取 D1。
 - 字段顺序：`model_id,model_name,brand,brand_group,aliases,series,generation,variant,form_factor,sale_start_date,predecessor_id,launch_price,chip_vendor,chip_model,base_ram,base_rom,source_url,notes,verification,tracking_group`。末列用于累计跟踪统计组，不替代产品系列或代际。`model-master-v2` 解析器当前兼容19列原表头及20列新表头，导入19列时跟踪组为空。
 - 关联规则：永久机型 ID 唯一，名称与别名用现有 BrandUtils.normalize 精确匹配；不自动合并不同型号。新上榜补录，退出保留，重新上榜复用。合并统计项独立保留，不分摊销量。上一代 ID 可以指向尚未入库或无销量的机型；不因此拒绝文件，不补零或计算无依据的代际增速。
 - 正式开售日期优先（中国大陆），发布会、媒体沟通会、预约、开始预售不得直接视为开售。若无法查证正式开售日而正式发布日期已知，暂按发布即开售使用发布日期，并在 notes 或 verification 注明依据与暂定状态；后续查证后同步更正宽表、长表及主数据。两者均未知时留空待核实。无需增加日期字段；首发价为不含限时折扣、补贴、平台优惠及后续降价的正式定价（人民币元），起售 RAM/ROM 与该价对应（GB），数值无单位后缀。芯片名称以维护者归类为准，不自动剥除后缀。来源、备注与核查文本不覆盖结构化字段；缺失或不适用的属性按专题隔离处理并报告覆盖率。加权首发价不是 ASP。
@@ -142,7 +142,7 @@
 
 范围：上次集中整理 `57d77b7` 之后至 `3e5236c`，16次提交；历史过程见 [更新日志](../CHANGELOG.md)。本节记录当前实现边界，不另造统计数据。
 
-- **设计与坐标转换**：`sales-poster.js` 的 `POSTER_DESIGN` 是公共设计参数的来源；`posterDp()` 将360逻辑单位映射到1080参考坐标，`MOBILE_POSTER_TYPE` 保存参考字号。3:4优先、9:16补充；320/360/390/400px是CSS展示预览宽度而非导出分辨率。公共 `posterBlock()` 依据字形升降部计算标题、附注、页脚高度，`posterFrame()` 分配正文空间；普通数据最低阅读目标12。完整字号/字重与间距见 [维护与设计指南](MAINTAINER_GUIDE.md)。
+- **设计与坐标转换**：`charts/poster-layout.js` 的 `POSTER_DESIGN` 是公共设计参数的来源；`posterDp()` 将360逻辑单位映射到1080参考坐标，`MOBILE_POSTER_TYPE` 保存参考字号。3:4优先、9:16补充；320/360/390/400px是CSS展示预览宽度而非导出分辨率。公共 `posterBlock()` 依据字形升降部计算标题、附注、页脚高度，`posterFrame()` 分配正文空间；普通数据最低阅读目标12。完整字号/字重与间距见 [维护与设计指南](MAINTAINER_GUIDE.md)。
 - **渲染边界**：发布海报与独立PNG复用 `drawResearchChartContent()`；`mobilePosterActive(ctx)` 根据布局审计上下文选择移动端导出分支，`withPosterBody()` 限制普通图内文字字重上限500。网页研究区不整体使用海报排版，部分共享Canvas函数的周次格式有同步变化。独立PNG通过 `researchDirectGeometry()` 按图种、行列与系列数计算画幅，保留现有输出尺寸上限与水印；安全区仅用于发布海报。
 - **字体及布局接口**：`posterAxisMeasure()` / `posterAxisText()` 显式统一数字、百分号及自然周的 IBM Plex Mono/12/400，中文分类刻度使用正文字体；`researchPosterAxisText()` 读取公共坐标轴参数。 `posterAxisGutter()` 测量最长刻度，`posterValueAxis()` / `posterRankAxis()` 生成友好刻度，`posterYTicks()` 避免标签碰撞；`posterWeekLabel()` 同年输出WXX，跨年保留年份；`posterWeekTicks()` 当前按文字宽度避碰且最多5个。常规折线1.2、点半径1.7、描边0.8、网格0.5（均为逻辑单位）。追踪双图、榜单流动、市场规模/销量分层共享底部横轴；兼容品牌增长子图底排至多3个周次。
 - **图例与附注**：`posterLineLegend()` 实测10/400标签宽度后流动排布，保护英文单词；`posterCompactLegendText()` 用于独立专题局部图例。 `posterAxisLegendDistance()` 为底置图例计算至少8逻辑单位净距；普通图例行高15，`posterCaption()` 及公共页脚为8/400。公开文案仍由工作台管理，来源与样本声明不得因字号缩小而省略。TOP10等四类基础海报的销量单位在渲染页脚补充，不改 CSV、标定单位或默认文案状态。

@@ -23,8 +23,8 @@
    try{
     const png=await posterBlob(pub,card),enc=new TextEncoder();
      publicationJob.report('正在打包专题图文与 CSV…');
-    const files=[{name:folder+'.png',bytes:new Uint8Array(await png.arrayBuffer())},{name:folder+'_完整统计.csv',bytes:enc.encode(toCSV(r.csv))},{name:folder+'_图表数据.csv',bytes:enc.encode(toCSV(researchChartRows(r)))},{name:'统计口径.txt',bytes:enc.encode([r.context,r.description,r.detail,r.note,r.chartNote,'有效自然周：'+r.effectivePeriods.join(' / '),'主数据版本：'+(r.config?.masterRevision||'不可用')].filter(Boolean).join('\n'))},{name:'发布清单.json',bytes:enc.encode(JSON.stringify(researchManifest(r,pub),null,2))}];
-    downloadBlob(zipArchive(files),folder+'_图卡发布包.zip');publicationResult('当前研究专题已打包');
+    const files=[{name:folder+'.png',bytes:png},{name:folder+'_完整统计.csv',bytes:enc.encode(toCSV(r.csv))},{name:folder+'_图表数据.csv',bytes:enc.encode(toCSV(researchChartRows(r)))},{name:'统计口径.txt',bytes:enc.encode([r.context,r.description,r.detail,r.note,r.chartNote,'有效自然周：'+r.effectivePeriods.join(' / '),'主数据版本：'+(r.config?.masterRevision||'不可用')].filter(Boolean).join('\n'))},{name:'发布清单.json',bytes:enc.encode(JSON.stringify(researchManifest(r,pub),null,2))}];
+    downloadBlob(await zipArchive(files),folder+'_图卡发布包.zip');publicationResult('当前研究专题已打包');
    }catch(err){publicationResult('打包失败：'+err.message,'error')}finally{endPublication()}
   }
 
@@ -40,7 +40,7 @@
 
   async function posterBlob(publication,card){
    const serif=Object.values(publication.typography||{}).some(group=>Object.values(group).some(role=>role?.family==='serif'));
-   await PosterExport.waitForFonts({serif});
+   await Promise.all([PosterExport.waitForFonts({serif}),window.loadPosterScripts?.()]);
    return PosterExport.canvasPNG(c=>{
     const quality=drawPoster(card.type,c,publication.data,false,publication.width/1080,{...publication,copy:card.copy,ready:card.ready});
     if(quality.errors.length)throw new Error(card.name+'：'+quality.errors.join('；')+'。请调整留白或附注。');
@@ -79,11 +79,10 @@
    }catch(err){publicationResult('多版本导出失败：'+err.message,'error')}finally{endPublication()}
   }
 
-  let crcTable=null;
-
-  function crc32(u8){if(!crcTable){crcTable=Array.from({length:256},(_,i)=>{let c=i;for(let j=0;j<8;j++)c=(c&1)?0xedb88320^(c>>>1):(c>>>1);return c>>>0})}let c=0xffffffff;for(const b of u8)c=crcTable[(c^b)&255]^(c>>>8);return(c^0xffffffff)>>>0}
-
-  function zipArchive(files){const enc=new TextEncoder(),chunks=[],directory=[];let pos=0;const le=(bytes,...vals)=>{const out=new Uint8Array(bytes),dv=new DataView(out.buffer);for(const [offset,size,val] of vals){if(size===2)dv.setUint16(offset,val,true);else dv.setUint32(offset,val>>>0,true)}return out};for(const f of files){const n=enc.encode(f.name),data=f.bytes,crc=crc32(data),local=le(30,[0,4,0x04034b50],[4,2,20],[6,2,0x800],[8,2,0],[10,2,0],[12,2,0],[14,4,crc],[18,4,data.length],[22,4,data.length],[26,2,n.length],[28,2,0]);chunks.push(local,n,data);directory.push({name:n,crc,size:data.length,start:pos});pos+=30+n.length+data.length}const centralStart=pos;for(const f of directory){const c=le(46,[0,4,0x02014b50],[4,2,20],[6,2,20],[8,2,0x800],[10,2,0],[12,2,0],[14,2,0],[16,4,f.crc],[20,4,f.size],[24,4,f.size],[28,2,f.name.length],[30,2,0],[32,2,0],[34,2,0],[36,2,0],[38,4,0],[42,4,f.start]);chunks.push(c,f.name);pos+=46+f.name.length}const end=le(22,[0,4,0x06054b50],[4,2,0],[6,2,0],[8,2,directory.length],[10,2,directory.length],[12,4,pos-centralStart],[16,4,centralStart],[20,2,0]);chunks.push(end);return new Blob(chunks,{type:'application/zip'})}
+  async function zipArchive(files){
+    const zip=await import(new URL('studio/zip-archive.js',document.baseURI).href);
+    return zip.zipArchive(files);
+  }
 
   async function saveBundle(){
    if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
@@ -99,7 +98,7 @@
     for(const [index,card] of pub.cards.entries()){
      publicationJob.report('正在生成图卡 '+(index+1)+' / '+pub.cards.length+'…');
      const png=await posterBlob(pub,card);
-     files.push({name:folder+'/图卡/'+card.name+'_'+ratio.replace(':','x')+'.png',bytes:new Uint8Array(await png.arrayBuffer())});
+     files.push({name:folder+'/图卡/'+card.name+'_'+ratio.replace(':','x')+'.png',bytes:png});
     }
     files.push({name:folder+'/数据/本期标准销量.csv',bytes:enc.encode(standardCSV)});
     files.push({name:folder+'/数据/机型派生分析.csv',bytes:enc.encode(toCSV(pub.original.insight))});
@@ -108,14 +107,14 @@
     files.push({name:folder+'/使用说明.txt',bytes:enc.encode(readme)});
     files.push({name:folder+'/排版配置.json',bytes:enc.encode(JSON.stringify(PosterTypography.exportConfig(pub.typography),null,2))});
     publicationJob.report('正在打包 ZIP 文件…');
-    downloadBlob(zipArchive(files),folder+'_图卡发布包.zip');publicationResult('四张图卡及 CSV 已打包');
+    downloadBlob(await zipArchive(files),folder+'_图卡发布包.zip');publicationResult('四张图卡及 CSV 已打包');
    }catch(err){publicationResult('打包失败：'+err.message,'error')}finally{endPublication()}
   }
 
   namespace.studioExport = Object.freeze({
     publicationJob, beginPublication, endPublication, publicationResult, saveResearchBundle,
     toCSV, downloadBlob, exportCSVBlob, updatePosterExportOptions, posterBlob,
-    safeExport, saveCard, copyCardToClipboard, saveCardVersions, crc32,
+    safeExport, saveCard, copyCardToClipboard, saveCardVersions,
     zipArchive, saveBundle
   });
 })(window);

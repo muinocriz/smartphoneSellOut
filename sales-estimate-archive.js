@@ -29,7 +29,7 @@
   let masterCatalog=null,masterLoading=true,masterError='';
   let trackingRequest;
   function loadTracking() {
-    trackingRequest ??= window.SalesSite.readProject('sales-long.csv').then(window.SalesTracking.calculate)
+    trackingRequest ??= window.SalesSite.readRows('sales-long.csv').then(window.SalesTracking.calculate)
       .catch(error => { trackingRequest = null; throw error; });
     return trackingRequest;
   }
@@ -191,11 +191,25 @@
   const moduleButtons=Object.fromEntries(Object.keys(modulePanes).map(id=>[id,$('module3-tab-'+id)]));
   const moduleTabKey='phoneSales.studioTab';
   const historyChoiceKey='phoneSales.studioHistoryChoice';
-  let activeModuleTab, research=null;
+  let activeModuleTab, research=null,researchLoad;
+  async function ensureResearch(){
+    if(research)return research;
+    if(!researchLoad)researchLoad=(async()=>{
+      await window.loadResearchScripts?.();
+      const controller=window.SalesResearch?.controller;
+      if(!controller)throw Error('缺少研究控制器 research/controller.js');
+      research=controller.initResearch(archiveBridge);
+      if(loaded&&!masterLoading)refreshResearch();
+      return research;
+    })().catch(error=>{researchLoad=null;reportResearchError(error);return null});
+    return researchLoad;
+  }
   function activateModuleTab(key){
     if(!Object.hasOwn(modulePanes,key))return;
     if(activeModuleTab!==key)research?.advanceIntent();
     activeModuleTab=key;
+    if(key==='tracker')queueMicrotask(ensureResearch);
+    if(key==='social')queueMicrotask(updateSocial);
     SalesSite.sessionWrite(moduleTabKey,key);
     for(const [id,pane] of Object.entries(modulePanes)){
       const active=id===key;pane.hidden=!active;pane.style.display=active?'':'none';
@@ -255,6 +269,7 @@
     finally{masterLoading=false;updateMasterStatus();if(!historyLoading())refreshResearch();if(ds().bars.length)renderAll(false);}
   }
   async function sendResearchToStudio(key) {
+    await ensureResearch();
     if (!research) { notify('专题研究暂不可用，请刷新页面后重试。'); return false; }
     try { return await research.sendResearchToStudio(key); }
     catch (err) { reportResearchError(err); notify('专题研究出图失败：' + (err?.message || String(err))); return false; }
@@ -510,7 +525,7 @@
     let phase = 'idle';
     showHistory('正在读取仓库历史数据…');
     try {
-      const rows = parseCSV(await window.SalesSite.readProject(FILE));
+      const rows = parseCSV(await window.SalesSite.readRows(FILE));
       if (read.id !== historyRead.operationId) return 'superseded';
       if (read.revision !== historyRead.draftRevision) {
         message = '读取期间历史已有本地改动，已保留当前数据。';
@@ -698,12 +713,6 @@
     const status = $('archiveMetaStatus');
     if (status) status.textContent = '榜单估算存档初始化失败：' + (err?.message || String(err));
   }
-  try {
-    const controller = window.SalesResearch?.controller;
-    if (!controller) throw new Error('缺少研究控制器 research/controller.js');
-    research = controller.initResearch(archiveBridge);
-  }
-  catch (err) { reportResearchError(err); }
   $('modelMasterRetry').onclick=()=>{if(!masterLoading)loadMaster();};
   loadMaster();
 })();

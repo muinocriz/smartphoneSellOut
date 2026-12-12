@@ -123,16 +123,34 @@ function addCal(){const d=ds(),ids=mode==='single'?[Number($('singleSelect').val
  d.calibrations=d.calibrations.filter(entry=>!replaceGroup(entry));
  d.calibrations.push({ids:[...ids],pixels,value:q*factor,rawInput:parsed.normalized,unit:$('inputUnit').selectedOptions[0].textContent,isDifference:parsed.isDifference});$('amount').value='';previewAmount();if(mode==='group'){picked=[];renderPool()};renderAll(false);notify('已加入计算列表，估算结果已更新')}
 function exportCSV(){const d=ds(),f=getFit(),rows=[['榜单','排名','机型','柱长（像素）','估算销量（台）','估算销量（万台）','相对第一名柱长（%）']];for(const m of d.bars){const v=estimatedSale(m,f)??'';rows.push([d.label,m.rank,m.name,m.pixels,v===''?'':v.toFixed(0),v===''?'':(v/10000).toFixed(4),(m.pixels/d.bars[0].pixels*100).toFixed(2)])}rows.push([]);rows.push(['标定组别','机型','合计像素','输入已知销量（台）','原始输入（数字或累计差值）','输入单位','比例（台/px）','状态']);d.calibrations.forEach((c,i)=>rows.push([i+1,c.ids.map(idx=>d.bars[idx].name).join('+'),c.pixels,c.value,c.rawInput||'',c.unit||'',(c.value/c.pixels).toFixed(6),f.statuses[i]||'']));rows.push([]);rows.push(['拟合比例 台/px',f.k??'无']);const str='﻿'+rows.map(row=>row.map(val=>'"'+String(val).replace(/"/g,'""')+'"').join(',')).join('\r\n');const url=URL.createObjectURL(new Blob([str],{type:'text/csv;charset=utf-8-sig'}));const a=document.createElement('a');a.href=url;a.download=(d.label.replace(/[^a-zA-Z0-9一-龥]+/g,'_')||'榜单')+'_销量像素推算.csv';document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1500);notify('CSV 已导出')}
-function parseImage(image){const canvas=document.createElement('canvas'),w=image.naturalWidth,h=image.naturalHeight;canvas.width=w;canvas.height=h;const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(image,0,0);const data=ctx.getImageData(0,0,w,h).data;const y0=Math.floor(h*.07),y1=Math.floor(h*.97),x0=Math.floor(w*.08),x1=Math.floor(w*.96),minCount=Math.max(35,Math.floor(w*.025));let lines=[];
- for(let y=y0;y<y1;y++){let count=0,first=-1,last=-1;for(let x=x0;x<x1;x++){let p=(y*w+x)*4,r=data[p],g=data[p+1],b=data[p+2];if(b-r>23&&b-g>8&&r<175){count++;if(first<0)first=x;last=x}}if(count>=minCount)lines.push({y,first,last,count})}
- let groups=[];for(let line of lines){const last=groups.at(-1);if(!last||line.y>last.at(-1).y+1)groups.push([line]);else last.push(line)}groups=groups.filter(g=>g.length>=3&&g.length<=Math.max(22,Math.ceil(h*.025)));
- if(groups.length<2||groups.length>100)throw Error(`识别 ${groups.length} 条柱条，不符合常见排行榜格式。请确认蓝柱和白底样式。`);
- let starts=groups.map(g=>g[Math.floor(g.length/2)].first).sort((a,b)=>a-b),base=starts[Math.max(0,Math.floor(starts.length*.1))],bars=groups.map((g,i)=>{const m=g[Math.floor(g.length/2)];return {rank:i+1,name:`第${i+1}名`,pixels:m.last-base+1,left:m.first,right:m.last,centerY:m.y}});
- if(bars.some(a=>a.pixels<=0))throw Error('检测到异常柱长，截图可能包含其他蓝色装饰或颜色不符合预期。');return {base,bars,width:w,height:h};}
+let cancelScan;
+async function parseImage(image){
+ if(window.Worker&&window.OffscreenCanvas&&window.createImageBitmap){
+  let worker,bitmap;
+  try{
+   worker=new Worker(new URL('ranking-scan.js',document.baseURI),{type:'module'});
+   const ready=new Promise((resolve,reject)=>{
+    worker.onmessage=event=>resolve(event.data);
+    worker.onerror=()=>resolve(null);
+    cancelScan=()=>reject(new DOMException('已替换截图','AbortError'));
+    createImageBitmap(image).then(value=>{
+     if(!worker){value.close();return}
+     bitmap=value;
+     worker.postMessage(value,[value]);
+    }).catch(()=>resolve(null));
+   });
+   const message=await ready;
+   if(message?.error)throw Error(message.error);
+   if(message)return message.result;
+  }finally{worker?.terminate();worker=null;bitmap?.close();cancelScan=null;}
+ }
+ const {scan}=await import('./ranking-scan.js');
+ return scan(image,document.createElement('canvas'),image.naturalWidth,image.naturalHeight);
+}
 $('modeSingle').onclick=()=>{mode='single';$('singlePane').hidden=false;$('groupPane').hidden=true;$('modeSingle').classList.add('on');$('modeGroup').classList.remove('on')};
 $('modeGroup').onclick=()=>{mode='group';$('singlePane').hidden=true;$('groupPane').hidden=false;$('modeSingle').classList.remove('on');$('modeGroup').classList.add('on')};
 $('amount').addEventListener('input',previewAmount);$('inputUnit').addEventListener('change',previewAmount);$('poolSearch').addEventListener('input',renderPool);$('searchRows').addEventListener('input',()=>renderRows(getFit()));$('resetSearch').onclick=()=>{$('searchRows').value='';renderRows(getFit())};$('addCal').onclick=addCal;$('outlier').addEventListener('change',()=>renderAll(false));$('clearCal').onclick=()=>{window.SalesEstimateArchive.clearTrackingCalibrations();ds().calibrations=[];renderAll(false)};$('exportCsv').onclick=exportCSV;
-let rankingImage;
+let rankingImage,rankingTitle;
 let rankingCropTop = 0;
 let rankingTitleHeight = 0;
 let rankingUploadVersion = 0;
@@ -210,7 +228,7 @@ function drawRankingCrop() {
   const bottom = Math.min(height, Math.ceil(last + (last - bars.at(-2).centerY) / 2));
   const namesWidth = Number(rankingCropRight.value);
   const namesHeight = bottom - rankingCropTop;
-  const title = findRankingTitle(rankingImage, rankingCropTop);
+  const title = rankingTitle;
   rankingTitleHeight = title ? title.height + 8 : 0;
   rankingCrop.width = Math.max(namesWidth, title?.width ?? 0);
   rankingCrop.height = rankingTitleHeight + namesHeight;
@@ -426,7 +444,10 @@ $('imageUpload').onchange = async event => {
   if (!file) return;
   const version = ++rankingUploadVersion;
   resetRankingOCR();
+  cancelScan?.();
   rankingImage = null;
+  rankingTitle=null;
+  rankingCrop.width=rankingCrop.height=0;
   $('rankingCropPanel').hidden = true;
   rankingOcrButton.hidden = true;
   const url = URL.createObjectURL(file);
@@ -435,7 +456,8 @@ $('imageUpload').onchange = async event => {
     image.src = url;
     await image.decode();
     if (version !== rankingUploadVersion) return;
-    const data = parseImage(image);
+    const data = await parseImage(image);
+    if(version!==rankingUploadVersion)return;
     currentDataset = { id: 'custom', label: file.name, ...data, calibrations: [] };
     $('uploadResult').textContent = `已识别 ${data.bars.length} 条蓝色柱条。起点 x ≈ ${data.base}px。请核对排名及柱长。`;
     $('customNames').value = '';
@@ -448,6 +470,7 @@ $('imageUpload').onchange = async event => {
     }
 
     rankingImage = image;
+    rankingTitle=findRankingTitle(image,Math.max(0,Math.floor(data.bars[0].centerY-(data.bars[1].centerY-data.bars[0].centerY)/2)));
     rankingCropRight.max = data.width;
     rankingCropRight.value = data.base;
     drawRankingCrop();

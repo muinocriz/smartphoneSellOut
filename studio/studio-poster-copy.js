@@ -3,6 +3,7 @@
   const namespace = root.SalesResearch;
 
 
+  function posterHeading(type){const titles={top:'热销机型 TOP10',versus:'同榜机型 销量 PK',brands:'品牌上榜实力',leader:'榜首究竟有多强？'};const subs={top:'本榜单前十名 · 销量估算',versus:'同一榜单 · 销量差距',brands:'各品牌入榜销量与占比',leader:'榜首差距与样本销量占比'};return {title:titles[type],sub:subs[type]}}
   const publicResearchHeadings={
    model:['机型销量趋势','重点机型销量走势'],
    generation:['新旧机型销量对比','两代合计周销量与新代替代率'],

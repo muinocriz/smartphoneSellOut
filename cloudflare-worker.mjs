@@ -110,7 +110,13 @@ async function readData(request, env, pathname) {
     if (snapshotRequest) return json(await readPublicSnapshot(env.DB));
 
     const { results } = await env.DB.prepare(query).all();
-    return json({ data: results });
+    // Always revalidate against the actual result, including writes outside the editor.
+    const body=JSON.stringify({data:results});
+    const digest=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(body));
+    const tag='W/"'+Array.from(new Uint8Array(digest),x=>x.toString(16).padStart(2,'0')).join('')+'"';
+    const headers={'Content-Type':'application/json','Cache-Control':'private, no-cache',ETag:tag};
+    if(request.headers.get('If-None-Match')===tag)return new Response(null,{status:304,headers});
+    return new Response(body,{headers});
   } catch (error) {
     console.error('D1 read failed', pathname, error);
     return json({ error: 'data_unavailable' }, 503);

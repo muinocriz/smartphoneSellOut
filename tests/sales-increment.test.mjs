@@ -879,3 +879,22 @@ test('T5.2 真实 sales-long.csv 快照不变量与跨期口径诊断', t => {
     `lowerAnchorStopModels=${stats.lowerAnchorCrossModels.length ? stats.lowerAnchorCrossModels.join('; ') : 'none'}`
   );
 });
+
+test('缓存复用同一机型序列，窗口、误差率或估算模式改变后失效', () => {
+  const api = createSandbox();
+  loadFixture(api, makeCsv([
+    ['苹果', 'Test17', '2026-W46', 'cumulative', 500, '='],
+    ['苹果', 'Test17', '2026-W47', 'weekly', 20, '≈']
+  ]), { gap: 'fit', errorBand: 'linear', errorRate: 10 });
+  const read = () => api.seriesRows(JSON.stringify(['苹果','Test17']), api.groupRecordsByKey());
+  const first = read();
+  assert.equal(read(), first);
+  api.byId('errorRate').value='15';
+  const second = read();
+  assert.notEqual(first,second);
+  assert.equal(second[1].cumulative.error,3);
+  api.byId('window').value='4';
+  assert.notEqual(read(),second);
+  api.selectFilter('gap','raw');
+  assert.equal(read()[1].cumulative,undefined);
+});

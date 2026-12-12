@@ -27,6 +27,8 @@ const IGNORE_DIRS = new Set([
   'build',
   'docs',
   'scripts',
+  'services',
+  'tests',
 ]);
 
 // 解析命令行参数：支持自定义 HTML 列表与 --out 输出路径
@@ -383,9 +385,20 @@ const sharedFiles = files
   .map((f) => ({ file: f.file, usedByPages: f.usedByPages }));
 
 const allProjectJs = collectAllProjectJs(projectRoot);
-const unreferencedFiles = allProjectJs.filter((f) => !referencedExternalFiles.has(f));
+// HTML script tags cannot describe the server, build, tests or dynamic entry points.
+const runtimeGroups = {
+  browser: [...referencedExternalFiles].sort(),
+  dynamic: ['ranking-scan.js','studio/zip-archive.js'],
+  worker: allProjectJs.filter(f=>f.endsWith('.mjs')&&f!=='studio-assets.mjs').sort(),
+  build: ['studio-assets.mjs',...collectAllProjectJs(path.join(projectRoot,'scripts'))].sort(),
+  services: collectAllProjectJs(path.join(projectRoot,'services')).sort(),
+  tests: collectAllProjectJs(path.join(projectRoot,'tests')).sort()
+};
+const classified=new Set(Object.values(runtimeGroups).flat());
+const unreferencedFiles = allProjectJs.filter(f=>!classified.has(f));
 
 const output = {
+  runtimeGroups,
   generatedAt: new Date().toISOString(),
   entries: Object.keys(pagesReport),
   summary: {

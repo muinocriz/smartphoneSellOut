@@ -72,6 +72,10 @@ function buildPanel(rawPanel,history,tracking,master,options={},cache=null){
   }
   const weeks=fullWeeks.filter(w=>(!p.start||w.period>=p.start)&&(!p.end||w.period<=p.end));
   if(!weeks.length)continue;
+  if(options.calendarOnly){
+   scopes.push({...originalScope,fullWeeks,weeks,models:[],rows:[],options:p,expanded:true});
+   continue;
+  }
   const selected=[...models.values()].filter(m=>weeks.some(w=>w.salesMap.has(m.key))).sort((a,b)=>a.name.localeCompare(b.name,'zh-CN'));
   const panelRows=[],fmt=v=>v==null?'':Number(v).toFixed(4);
   for(const m of selected){

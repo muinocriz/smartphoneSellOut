@@ -4,13 +4,13 @@
 
 ## 页面外壳与共用数据层
 
-- 页面以普通 `<script>` 按顺序加载依赖；`site-shell.js` 生成导航并同步主题（`localStorage` 存外观偏好，发 `site-theme-change`）。切换站点以平台图标及箭头呈现，窄屏使用紧凑布局。
+- 本地页面以普通 `<script>` 按顺序加载基础依赖，生产研究页面另按功能分包；`site-shell.js` 生成导航并同步主题（`localStorage` 存外观偏好，发 `site-theme-change`）。切换站点以平台图标及箭头呈现，窄屏使用紧凑布局。
 - 浏览器、Cloudflare Worker 与 Node 共用 `csv-utils.js` 解码、解析与序列化，各自保留原引号/BOM/空行规则。
 - 销量长表列定义、运算符与校验共用 `sales-long-data.js`，ISO 周起点共用 `iso-sales-week.js`。`data.csv` 在仓库保留为历史宽表但退出站点发布；`market-share.csv` 与 `market-share-data.js` 保留为热销机型与榜单研究模块数据层（`ensureMarketData` 加载校验），生产保留根路径及 `/studio/` 副本。
 
 ## 数据源、D1 与双站点发布
 
-Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `readProject` 调用只读 JSON API。GitHub Pages 构建保留同批 D1 快照并注入 `SALES_PAGES_API_ORIGIN`，运行时跨域读取四份正式表（失败直接报错，不静默回退旧快照）；管理入口仅限 Cloudflare 同源页面。本地静态预览读取仓库 CSV。
+Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `readRows` 通过只读 JSON API 映射字段，在请求进行中复用同表读取，交由原有校验器处理。四个公开表通过 ETag 逐次核对内容，管理员接口与快照仍禁用缓存。GitHub Pages 构建保留同批 D1 快照并注入 `SALES_PAGES_API_ORIGIN`，运行时跨域读取四份正式表（失败直接报错，不静默回退旧快照）；管理入口仅限 Cloudflare 同源页面。本地静态预览读取仓库 CSV。
 
 | 模块 | 仓库输入 | 计算与输出 |
 | --- | --- | --- |
@@ -23,15 +23,21 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 
 ## 销量增量追踪模块
 
+- 每次切换数据源、增删周或重置都会清空机型序列缓存。单机编辑按机型失效，估算模式、趋势窗口和误差参数参与缓存判断。拖动范围按帧更新，聚焦与调整宽度只重绘图表和图例。
+
 - 临时编辑、新增周及筛选状态存入当前标签页 `sessionStorage`；不再与销量数据处理模块互导会话草稿，已导入的历史来源可作为本地快照恢复。
 - 线上「从数据库更新」直接重读正式长表：有临时修改时先确认，加载成功后才清除旧数据库草稿并尽量保留当前筛选与选机。
 
 ## 销量数据处理模块与管理后台
 
+- 销量网格按行、周双向渲染窗口，粘贴和导出使用完整数据。单元格及矩形粘贴使用差量撤销，整表操作保留完整快照。普通草稿仍可从 localStorage 恢复，序列化快照达到 40 万字符时转入 IndexedDB；本地标记与待写入修改按后台和普通页面隔离。
+
 - `/admin/` 复用本页并使用独立浏览器草稿；读取与保存接口验证 Access 身份。异步读取提交前核对当前草稿；保存结果不明时复用同一快照发起只读核对，识别已同步、可再确认或版本冲突。
 - 微博销量导入（仅管理员）在浏览器完成解析、批内去重与增量预览；市场份额微博导入独立解析周报（月报跳过），支持字段级覆盖预览，新版格式可选经 `/admin/api/weibo-market-parse` 调用 DeepSeek（读取 `studio-copy.json` 的 `deepseek.marketShareParser.prompt`）标准化后仍由原解析器校验。确认保存时 Worker 对照整表只写变更并在同批次记录版本。
 
 ## 热销机型与榜单研究模块与出图工作台
+
+- 生产构建按首屏、海报、研究分包。专题共享控制器和同步注册表，首次研究时一起加载。截图按 256 行原始像素扫描，优先使用 Worker，缺少支持时在主线程分块读取。ZIP 在首次打包时加载。日历索引按历史数组及机型目录引用复用，导入须替换数组。
 
 - **榜单 OCR 与历史重估**：页面拼接标题主行与机型列 PNG，经 `/admin/api/ranking-ocr` 调 DeepSeek 提取并对齐柱条；自动标定支持 iPhone 18 Pro 系列、iPhone 17 系列、iPhone Duo、REDMI K100、REDMI K100 Pro Max。历史榜单可载入估算草稿重标定，由 D1 核对快照后整期替换。
 - **出图工作台与文案**：`StudioPreferences` 本地保存 `panelLayout`、`visual` 与 `publication`（专题页直出不受出图台排版覆盖影响）；默认文案与风格模板集中于 `studio-copy.json`（`studio-copy.js` 异步读取校验）。两模块均支持 PNG 直接写入剪贴板；微博草稿经 `/admin/api/weibo-draft` 验证 Access 后调用 DeepSeek 生成。
@@ -39,6 +45,6 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 ## AI 数据读取、架构看板与本地运行
 
 - **AI 数据读取**：独立 MCP Worker（`services/data-mcp`）仅调主站公开只读 API，不绑 D1 或管理凭据，详见 [AI 数据读取](DATABASE_ACCESS.md)。
-- **架构看板**：`docs/arch-map.html` 启动读取同目录 `deps-graph.json`，支持导入多份扫描 JSON 预览（重叠页面取最新）。
+- **架构看板**：`docs/arch-map.html` 启动读取同目录 `deps-graph.json`，构建时自动扫描，源码报告通过 `npm run scan:deps` 刷新。报告中的 runtimeGroups 按运行环境归类，不代表实际调用次数。支持导入多份扫描 JSON 预览（重叠页面取最新）。
 - **本地预览与字体**：根目录执行 `python3 -m http.server 8000`，访问 `/` 或 `/sales-estimator.html`；无需构建。仓库随附 `image-fonts/`（OFL WOFF2 + cmap 清单），首屏预热等宽字体，中文字体按导出按需加载并进 Cache Storage（缺字或失败阻止下载）；需重建字体时先装开发依赖再跑 `npm run fonts`。
-- **测试边界**：已接入销量增量追踪模块 `npm run test:increment`（Node 沙箱）；其余模块以用户手动验收为主，仅按 [工作约定](../../AGENTS.md) 授权执行测试。
+- **测试边界**：`npm test` 覆盖增量计算、缓存切换、分块识别、ZIP 校验、面板及 HTTP 再验证，`npm run test:increment` 可单独执行增量计算；其余模块以用户手动验收为主，仅按 [工作约定](../../AGENTS.md) 授权执行测试。

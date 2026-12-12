@@ -119,9 +119,18 @@
     ['market-share.csv', ['/api/market-share', 'period trend apple huawei osta xiaomi oppo oneplus realme vivo iqoo honor'.split(' '), 'ISO 周,趋势,苹果,华为,OSTA,小米,OPPO,一加,realme,vivo,iQOO,荣耀']]
   ]);
 
-  async function readProject(name, decode = response => response.text()) {
+  const pendingTables=new Map();
+  function readRows(name,decode,force=false){
+    if(force||!projectUsesDatabase)return readProject(name,decode,true);
+    if(!pendingTables.has(name)){
+      const task=readProject(name,decode,true).finally(()=>pendingTables.delete(name));
+      pendingTables.set(name,task);
+    }
+    return pendingTables.get(name);
+  }
+  async function readProject(name, decode = response => response.text(),structured=false) {
     const table = projectUsesDatabase && projectTables.get(name);
-    const response = await fetch(table ? new URL(table[0], projectAPIOrigin || location.origin) : new URL(name, document.baseURI), {cache:'no-store'});
+    const response = await fetch(table ? new URL(table[0], projectAPIOrigin || location.origin) : new URL(name, document.baseURI), {cache:table?'no-cache':'no-store'});
     if (!response.ok) throw Error('HTTP ' + response.status);
     if (!table) return decode(response);
 
@@ -133,10 +142,11 @@
       const value = row[key];
       return headings && key === 'period' ? String(value ?? '').replace('-W', 'W') : value;
     }));
-    return CsvUtils.stringifyCSV([headings ? headings.split(',') : keys, ...rows]);
+    const matrix=[headings ? headings.split(',') : keys, ...rows];
+    return structured?matrix:CsvUtils.stringifyCSV(matrix);
   }
 
-  window.SalesSite = {sessionRead, sessionWrite, readProject, projectUsesDatabase, projectSupportsAdmin};
+  window.SalesSite = {sessionRead, sessionWrite, readProject, readRows, projectUsesDatabase, projectSupportsAdmin};
   applyTheme();
   system.addEventListener('change', applyTheme);
   window.addEventListener('storage', event => {

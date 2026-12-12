@@ -9,7 +9,13 @@ on:
       - 'sales-long-data.js'
       - 'csv-utils.js'
       - 'sales-chart-layout.js'
-      - 'tests/sales-increment.test.mjs'
+      - 'tests/*.test.mjs'
+      - 'ranking-scan.js'
+      - 'studio/zip-archive.js'
+      - 'cloudflare-worker.mjs'
+      - 'sales-series.js'
+      - 'sales-fusion.js'
+      - 'model-master.js'
       - '.github/workflows/test-increment.yml'
   pull_request:
     branches: [master]
@@ -19,7 +25,13 @@ on:
       - 'sales-long-data.js'
       - 'csv-utils.js'
       - 'sales-chart-layout.js'
-      - 'tests/sales-increment.test.mjs'
+      - 'tests/*.test.mjs'
+      - 'ranking-scan.js'
+      - 'studio/zip-archive.js'
+      - 'cloudflare-worker.mjs'
+      - 'sales-series.js'
+      - 'sales-fusion.js'
+      - 'model-master.js'
       - '.github/workflows/test-increment.yml'
   workflow_dispatch:
 
@@ -40,5 +52,5 @@ jobs:
       - uses: actions/setup-node@v5
         with:
           node-version: '24'
-      - name: Run sales-increment tests
-        run: npm run test:increment
+      - name: Run sales calculation and runtime tests
+        run: npm test

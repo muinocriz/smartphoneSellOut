@@ -73,9 +73,18 @@
    if(!periods.length)return;
    const labels=periods.map(v=>posterWeekLabel(v,periods)),size=MOBILE_POSTER_TYPE.axis,n=labels.length,gap=posterDp(POSTER_DESIGN.chart.axisGap),layout=posterXAxisLayout(ctx,labels,size);
    const items=labels.map((label,i)=>{const w=posterAxisMeasure(ctx,label,size);return {label,w,x:Math.max(left+w/2,Math.min(right-w/2,x(i)))};});
+   const dates=periods.map(period=>{
+    const match=/^(\d{4})-W(\d{2})$/.exec(period);
+    return match?root.IsoSalesWeek.isoWeekMonday(+match[1],+match[2]):null;
+   });
+   const continuous=dates.every((t,i)=>t!=null&&(!i||t-dates[i-1]===604800000));
    let selected=[];
    for(let count=Math.min(maxCount,n);count>=1;count--){
-    const ids=count===1?[n-1]:Array.from({length:count},(_,i)=>Math.round(i*(n-1)/(count-1)));
+    // Prefer uniform ISO intervals ending at the latest available observation.
+    const step=Math.ceil((n-1)/Math.max(1,count-1));
+    const ids=count===1?[n-1]:continuous
+     ?Array.from({length:Math.floor((n-1)/step)+1},(_,i)=>n-1-i*step).reverse()
+     :Array.from({length:count},(_,i)=>Math.round(i*(n-1)/(count-1)));
     const chosen=ids.map(i=>items[i]);
     if(chosen.every((v,i)=>v.w<=right-left&&(!i||v.x-v.w/2>=chosen[i-1].x+chosen[i-1].w/2+gap))){selected=chosen;break;}
    }

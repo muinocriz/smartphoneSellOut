@@ -2,7 +2,7 @@
 const salesPosterLayout = window.SalesResearch.posterLayout;
 const salesPosterChartLayout = window.SalesResearch.posterChartLayout;
 
-function posterHeading(...args){return window.SalesResearch.rankingPoster.posterHeading(...args);}
+
 function drawPosterBackdrop(...args){return window.SalesResearch.posterFrame.drawPosterBackdrop(...args);}
 
 /* Independent-axis poster layout. All geometry remains in original 1080px
@@ -87,7 +87,13 @@ function drawPosterWithTypography(type,canvas,o,showGuides,pixelRatio,publicatio
  const state=publication?.state||socialState,research=publication?publication.research:socialResearchSnapshot;
  const researchTemplate=isResearchTemplate(type);
  const H=state.ratio==='9:16'?1920:1440,W=1080;
- canvas.width=Math.round(W*pixelRatio);canvas.height=Math.round(H*pixelRatio);
+ const w=Math.round(W*pixelRatio),h=Math.round(H*pixelRatio);
+ if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
+ else{
+  const previous=canvas.getContext('2d',{alpha:false});
+  if(previous.reset)previous.reset();
+  else canvas.width=w;
+ }
  const ctx=canvas.getContext('2d',{alpha:false});
  ctx.setTransform(pixelRatio,0,0,pixelRatio,0,0);
  const p=publication?.palette||socialPalettes[state.theme];

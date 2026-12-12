@@ -22,14 +22,16 @@
   const num=(v,d,min,max)=>v==null||v===''||!Number.isFinite(Number(v))?d:Math.min(max,Math.max(min,Math.round(Number(v))));
   return {scopeId:p.scopeId||'',start:p.start||'',end:p.end||'',coverage:num(p.coverage,80,0,100),coverageBase:p.coverageBase==='all'?'all':'first',maxGap:num(p.maxGap,3,0,12),method:p.method==='linear'?'linear':'bounded',dataMode:p.dataMode==='raw'?'raw':'filled',missingBoard:p.missingBoard!==false,trailing:p.trailing!==false};
 }
-  function buildSalesPanel(rows,col,options={},master=null){
-  const p=salesPanelOptions(options);
-  const header=['source','series','period','period_start','period_end','sequence_id','model_id','model','raw_model','brand_group','rank','observed_wan','imputed_wan','weekly_wan','cumulative_wan','cutoff_wan','is_imputed','impute_method','observed_weeks','total_weeks','coverage_rate','coverage_base_weeks','first_observed_period','range_start','range_end','coverage_base','min_coverage_pct','max_gap_weeks','impute_rule','data_mode','allow_missing_board','allow_trailing'];
-  const scopes=new Map(),all=[],byScope=[],fmt=v=>v==null?'':v.toFixed(4),weekMs=604800000;
+  // The archive replaces its array on each import. Only cache that immutable revision.
+  const calendars=new WeakMap();
+  function calendarIndex(rows,col,master){
+    const cached=calendars.get(rows);
+    if(cached&&cached.master===master)return cached.index;
+  const scopes=new Map(),index=[],weekMs=604800000;
   for(const r of rows){
     if(r[col.period_type]!=='weekly')continue;
     const id=JSON.stringify([r[col.source],r[col.series]]);
-    if(p.scopeId&&id!==p.scopeId)continue;
+
     if(!scopes.has(id))scopes.set(id,[]);scopes.get(id).push(r);
   }
   for(const [id,records] of scopes){
@@ -43,8 +45,23 @@
       for(const r of list){const key=sequenceIdentity(r[col.model],master);if(!key||map.has(key))throw Error('同一期榜单存在空白或重复机型标识：'+period+' / '+key);map.set(key,r);if(!firstSeen.has(key))firstSeen.set(key,period);}
       fullWeeks.push({period,start,end,cutoff:cutoffOf(list,col),map,hasBoard:list.length>0,top:list[0]?.[col.top_n]||'',count:list.length});
     }
+    index.push({source,series,id,fullWeeks,firstSeen});
+  }
+  calendars.set(rows,{master,index});
+  return index;
+  }
+  function buildSalesPanel(rows,col,options={},master=null){
+  const p=salesPanelOptions(options);
+  const header=['source','series','period','period_start','period_end','sequence_id','model_id','model','raw_model','brand_group','rank','observed_wan','imputed_wan','weekly_wan','cumulative_wan','cutoff_wan','is_imputed','impute_method','observed_weeks','total_weeks','coverage_rate','coverage_base_weeks','first_observed_period','range_start','range_end','coverage_base','min_coverage_pct','max_gap_weeks','impute_rule','data_mode','allow_missing_board','allow_trailing'];
+  const all=[],byScope=[],fmt=v=>v==null?'':v.toFixed(4);
+  for(const {source,series,id,fullWeeks,firstSeen} of calendarIndex(rows,col,master)){
+    if(p.scopeId&&id!==p.scopeId)continue;
     const weeks=fullWeeks.filter(w=>(!p.start||w.period>=p.start)&&(!p.end||w.period<=p.end));
     if(!weeks.length)continue;
+    if(options.calendarOnly){
+      byScope.push({id,source,series,fullWeeks,weeks,models:[],rows:[],options:p});
+      continue;
+    }
     const models=new Map();
     for(const w of weeks)for(const [key,r] of w.map){if(!models.has(key))models.set(key,{key,count:0,first:firstSeen.get(key)});const m=models.get(key);m.count++;m.master=master?.resolve(r[col.model])||null;m.name=m.master?.model_name||r[col.model];m.brand=classifyHeadBrand(r,master)||'未识别品牌';}
     for(const m of models.values()){m.baseWeeks=p.coverageBase==='first'?weeks.filter(w=>w.period>=m.first).length:weeks.length;m.coverage=m.count/m.baseWeeks;}

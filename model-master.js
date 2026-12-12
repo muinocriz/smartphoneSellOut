@@ -42,7 +42,7 @@ function parse(raw){
   const get=id=>byId.get(id)||null,resolve=name=>byName.get(normalize(name))||null;
   const getSeries=(brand,series)=>Object.freeze([...(bySeries.get(JSON.stringify([normalize(brand),normalize(series)]))||[])]);
   const getPredecessor=id=>{const m=get(id);return m?.predecessor_id?Object.freeze({id:m.predecessor_id,model:get(m.predecessor_id)}):null;};
-  const catalog={version:VERSION,revision:fingerprint(String(raw)),models,issues:Object.freeze(issues.map(Object.freeze)),get,resolve,getSeries,getPredecessor};
+  const catalog={version:VERSION,revision:fingerprint(Array.isArray(raw)?JSON.stringify(raw):String(raw)),models,issues:Object.freeze(issues.map(Object.freeze)),get,resolve,getSeries,getPredecessor};
   catalog.enrich=rows=>rows.map(row=>{const model=resolve(row[Series.col.model]);return {row,model,sequence_id:Series.sequenceIdentity(row[Series.col.model],catalog),model_id:model?.model_id||null};});
   catalog.audit=rows=>{
     const unmatched=new Map(),seen=new Map(),conflicts=[];let matched=0;
@@ -58,7 +58,7 @@ function parse(raw){
 }
 async function load(url='model-master.csv'){
   if(url==='model-master.csv'&&root.SalesSite?.readProject){
-    return parse(await root.SalesSite.readProject(url));
+    return parse(await root.SalesSite.readRows(url));
   }
   const response=await fetch(url+'?t='+Date.now(),{cache:'no-store'});
   if(!response.ok)throw Error('HTTP '+response.status);

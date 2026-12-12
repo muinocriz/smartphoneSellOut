@@ -203,7 +203,7 @@
   // Cross-market studies need a calendar independent of the last observed board.
   // Only the raw board map is used here; never extend the model/imputation panel.
   function crossMarketPanel(p){
-    const raw=Series.buildSalesPanel(archiveBridge.history,{scopeId:p.scopeId,coverage:100,dataMode:'raw'},archiveBridge.masterCatalog);
+    const raw=Series.buildSalesPanel(archiveBridge.history,{scopeId:p.scopeId,calendarOnly:true,coverage:100,dataMode:'raw'},archiveBridge.masterCatalog);
     const markets=new Map((marketCache||[]).map(m=>[m.monday,m]));
     const weekMs=604800000;
     const scopes=raw.scopes.map(scope=>{
@@ -225,7 +225,7 @@
     return {...raw,scopes,rows:[]};
   }
   function marketWeekLabel(w){return w.period+(!w.hasBoard&&!w.hasMarket?'（两源缺失）':!w.hasBoard?'（无榜单）':!w.hasMarket?'（无市场份额）':'');}
-  function makePanel(p){if(isCrossMarket(researchView))return crossMarketPanel(p);if(!activeExpanded)return Series.buildSalesPanel(archiveBridge.history,p,archiveBridge.masterCatalog);const inputs=[archiveBridge.history,trackedSales,archiveBridge.masterCatalog];if(inputs.some((x,i)=>x!==fusionInputs[i])){fusionCache.clear();fusionInputs=inputs;}const raw=Series.buildSalesPanel(archiveBridge.history,{scopeId:p.scopeId,coverage:0,dataMode:'raw'},archiveBridge.masterCatalog);return window.SalesFusion.buildPanel(raw,archiveBridge.history,trackedSales,archiveBridge.masterCatalog,p,fusionCache);}
+  function makePanel(p){if(isCrossMarket(researchView))return crossMarketPanel(p);if(!activeExpanded)return Series.buildSalesPanel(archiveBridge.history,p,archiveBridge.masterCatalog);const inputs=[archiveBridge.history,trackedSales,archiveBridge.masterCatalog];if(inputs.some((x,i)=>x!==fusionInputs[i])){fusionCache.clear();fusionInputs=inputs;}const raw=Series.buildSalesPanel(archiveBridge.history,{scopeId:p.scopeId,calendarOnly:true,coverage:0,dataMode:'raw'},archiveBridge.masterCatalog);return window.SalesFusion.buildPanel(raw,archiveBridge.history,trackedSales,archiveBridge.masterCatalog,p,fusionCache);}
   $('trackerSampleMode').onchange=async()=>{
     preferredSampleMode=$('trackerSampleMode').value;
     if(wantsExpanded()&&!archiveBridge.masterCatalog){preferredSampleMode='original';$('trackerSampleMode').value='original';$('trackerSampleHint').textContent='机型主数据未加载，请先重试主数据。';return;}
@@ -392,7 +392,9 @@
     const previous=$('trackerScope').value||storedResearch.scopeId;
     try{
       activeExpanded=!!(wantsExpanded()&&trackedSales&&archiveBridge.masterCatalog);
-      catalog=makePanel({coverage:100,dataMode:'raw'}).scopes;
+      catalog=isCrossMarket(researchView)?crossMarketPanel({coverage:100,dataMode:'raw'}).scopes:
+        activeExpanded?makePanel({calendarOnly:true,coverage:100,dataMode:'raw'}).scopes:
+        Series.buildSalesPanel(archiveBridge.history,{calendarOnly:true},archiveBridge.masterCatalog).scopes;
       const sel=$('trackerScope');sel.replaceChildren();for(const s of catalog){const option=document.createElement('option');option.value=s.id;option.textContent=s.source+' / '+s.series;sel.append(option);}
       if(catalog.some(s=>s.id===previous))sel.value=previous;
       const scope=catalog.find(s=>s.id===sel.value),changed=activeScopeId!==scopeKey(sel.value);
@@ -751,7 +753,7 @@
     marketCache=null;marketError='';
     marketPending=(async()=>{
       try{
-        const content=await window.SalesSite.readProject('market-share.csv', async response =>
+        const content=await window.SalesSite.readRows('market-share.csv', async response =>
           window.MarketShareData.decodeCSV(await response.arrayBuffer()));
         marketCache=window.MarketShareData.parseMarketShareCSV(content,window.IsoSalesWeek.isoWeekMonday);
         return marketCache;

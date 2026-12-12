@@ -1,3 +1,4 @@
+import { packageEstimator } from './package-estimator.mjs';
 import { mkdir, rm, copyFile, readFile, writeFile, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
@@ -28,7 +29,7 @@ const assetSource = file => join(snapshot && SNAPSHOT_FILES.has(file) ? snapshot
 await rm(dist, {recursive:true, force:true});
 await mkdir(join(dist, 'studio'), {recursive:true});
 await cp(await prepareImageFonts(),join(dist,'image-fonts'),{recursive:true});
-await writeFile(join(dist,'_headers'),'/image-fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n');
+await writeFile(join(dist,'_headers'),'/studio/bundle-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/image-fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n');
 const siteShell = await readFile(join(root, 'site-shell.js'), 'utf8');
 const configuredOrigin = process.env.SALES_PAGES_API_ORIGIN;
 const pagesOrigin = configuredOrigin ? new URL(configuredOrigin) : null;
@@ -54,9 +55,11 @@ for (const file of studioFiles) {
   await mkdir(dirname(destination), { recursive: true });
   if(file.endsWith('.html')){
     const html=await readFile(join(root,file),'utf8');
-    await writeFile(destination,prepareModulePage(html, '../'));
+    await writeFile(destination,await packageEstimator(prepareModulePage(html, '../'),root,join(dist,'studio')));
   }else await copyFile(assetSource(file),destination);
 }
 if (snapshot) await copyFile(join(snapshot, MANIFEST_FILE), join(dist, MANIFEST_FILE));
 await generateSalesPanel(join(dist, 'studio', 'sales-estimates.csv'), join(dist, 'studio'));
+const graph=spawnSync(process.execPath,['scripts/scan-deps.mjs','--out',join(dist,'docs/deps-graph.json')],{cwd:root,stdio:'inherit'});
+if(graph.status!==0)throw Error('Architecture report generation failed');
 console.log('Site assets: three independent modules');

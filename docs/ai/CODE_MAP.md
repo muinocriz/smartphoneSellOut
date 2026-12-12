@@ -6,7 +6,7 @@
 
 | 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
 | --- | --- | --- |
-| 前端架构看板与扫描导入 | docs/arch-map.html、docs/deps-graph.json | `startDashboard` → `loadDefaultReport`、`normalizeScanReports`、`normalize`、`PROJECT_DATA` |
+| 前端架构看板与扫描导入 | docs/arch-map.html、scripts/scan-deps.mjs、docs/deps-graph.json | `startDashboard` → `loadDefaultReport`、`normalizeScanReports`、`normalize`、`PROJECT_DATA` |
 | 共用 CSV 语法 | csv-utils.js、studio-assets.mjs | `decodeCSV`、`parseCSV`、`stringifyCSV` |
 | 共用 ISO 自然周 | iso-sales-week.js | `isoWeek1Monday`、`isoWeekMonday` |
 | 共用销量长表结构与校验 | sales-long-data.js | `COLUMNS`、`isRecordType`、`isDecimal`、`numberText`、`recordKey`、`sameModelMetadata`、`addUniqueRecord` |
@@ -14,7 +14,7 @@
 | 主站部署防误操作 | package.json、wrangler.jsonc、scripts/guard-worker-deploy.mjs | `deploy` 拒绝、`build:worker` 核对 CI/master；MCP 独立入口 `services/data-mcp/package.json` |
 | 全站导航 · 当前部署提交 | scripts/build-cloudflare.mjs、site-shell.js、site-shell.css | `prepareModulePage` 注入 Git HEAD、`createDeploymentLink`（`data-platform`） |
 | AI 客户端正式数据读取 | services/data-mcp/src.mjs、docs/ai/DATABASE_ACCESS.md | `get_data_status` / `query_sales_data`、跨表使用 `/api/snapshot` |
-| D1 运行时读取（含 Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readProject` / `projectSupportsAdmin` → `readData`；`SALES_PAGES_API_ORIGIN` |
+| D1 运行时读取（含 Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readRows` / `readProject` / `projectSupportsAdmin` → `readData`；`SALES_PAGES_API_ORIGIN` |
 | D1 快照、静态发布与面板 | cloudflare-worker.mjs、scripts/export-db-snapshot.mjs、scripts/build-cloudflare.mjs、.github/workflows/pages.yml | `readPublicSnapshot` → `snapshotCSV` / `verifySnapshot` → `generateSalesPanel`、`sales-snapshot.json` |
 | GitHub CSV 自动同步与邮件 | .github/workflows/pages.yml、scripts/sync-github-csv.mjs、cloudflare-worker.mjs、github-csv-sync.mjs | `changedSchemas` / `planSheet` → `githubSyncRoute` → `applyGitHubCSV`、`deliverReports`、`scripts/send-icloud-mail.py` |
 | 共用出图字体授权与缓存 | image-fonts.js、scripts/prepare-image-fonts.mjs、poster-export.js、sales-increment.js | `ImageFonts.prepare` → `ImageFonts.guard`、`prepareImageFonts`、`dist/_headers` |
@@ -25,16 +25,16 @@
 
 | 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
 | --- | --- | --- |
-| 图表、插补递推、误差带、PNG 与剪贴板 | sales-increment.html、sales-increment.js | `loadSource` → `fillWeeklyGaps` / `seriesRows` / `errorBandSpans` → `plot`、`exportChart` / `exportMobileChart` / `copyChart` → `captureChartExport` / `runChartExport` / `renderChartBlob`；口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
+| 图表、插补递推、误差带、PNG 与剪贴板 | sales-increment.html、sales-increment.js | `loadSource` → `fillWeeklyGaps` / `seriesRows` / `errorBandSpans` → `plot`、`chartExportButtons` → `runChartExport` → `captureChartExport` / `renderChartBlob` / `exportMobileChart`；口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
 | 品牌筛选、列表多选与里程碑 | sales-increment.html、sales-increment.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`、`brandTopKeys`、`milestoneLists`、`activeLists` / `activeListKeys` |
 | 选中机型编辑、草稿与长表更新 | sales-increment.js | `drawEditor` → `drawEditCell`、`saveEdit` / `openSpecialEdit`、`persistDraft`、`longCSV`、`refreshDatabase` / `start` → `applySource`、`pagehide` |
-| 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment`、`vm.runInNewContext` 加载 `sales-increment.js`、`T1–T5`、`sales-long.csv` |
+| 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment`、`vm.runInNewContext` 加载 `sales-increment.js`、`T1–T5、缓存切换、tests/runtime.test.mjs`、`sales-long.csv` |
 
 ## 销量数据处理模块
 
 | 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
 | --- | --- | --- |
-| 网格编辑、特殊值、核查、撤销 | sales-data-editor.html | `commitInput` / `openSpecial`、`runChecks`、`travelHistory`、`persistDraft` |
+| 网格编辑、特殊值、核查、撤销 | sales-data-editor.html | `renderWindow` / `commitInput` / `rememberCells` / `indexedDraft` / `openSpecial`、`runChecks`、`travelHistory`、`persistDraft` |
 | 三张表表头升降序 | sales-data-editor.html | `sortableHeader` → `sortedTableRows` → `renderGrid` / `renderMaster` / `renderMarketGrid` |
 | 项目/本地/GitHub 扩展销量同步 | sales-data-editor.html | `syncProject` / `syncFile` / `readGitHubSales` → `previewSync` / `parseFile` → `buildSyncPlan`、`salesContent` / `masterContent` |
 | 微博销量文本导入 | weibo-sales-parser.js、sales-data-editor.html、studio-assets.mjs | `WeiboSalesParser.parse` → `openWeiboSalesImport` / `buildSyncPlan` → `renderSyncPlan` / `saveWeiboReport` |
@@ -47,9 +47,9 @@
 | 功能 / 用户现象 | 首读路径 | 关键入口及下一跳 |
 | --- | --- | --- |
 | 全市场份额、品牌竞争与覆盖率 | market-share-data.js、research/controller.js、research/shared/market-model.js、research-charts.js | `ensureMarketData` → `decodeCSV` / `parseMarketShareCSV` → `crossMarketPanel` / `fusionForScope` / `aggregateExpandedBrands` / `fillRangeControls` / `fillDualWeeks`、`research/topics/market-competition.js` / `market-coverage.js`、`marketModelRecords`、`marketCentersByPeriod`、`market-share.csv`、`brand-utils.js` |
-| 榜单截图 OCR | sales-estimator.html、sales-estimator.js、cloudflare-worker.mjs、ranking-ocr.mjs | `findRankingTitle` / `drawRankingCrop` → `recognizeRankingImage` → `alignRankingLabels`、`readRankingPeriod`、`applyRankingPeriod` |
+| 榜单截图 OCR | sales-estimator.html、sales-estimator.js、ranking-scan.js、cloudflare-worker.mjs、ranking-ocr.mjs | `findRankingTitle` / `drawRankingCrop` → `recognizeRankingImage` → `alignRankingLabels`、`readRankingPeriod`、`applyRankingPeriod` |
 | 截图、标定、历史与研究接入 | sales-estimator.html、sales-estimator.js、sales-estimate-archive.js | `parseImage`、`parseAmount`、`getFit`、`syncTrackingCalibrations`、`initEstimateArchive`、`openHistoryEstimateDraft` → `showHistoryEstimateDraft`、`archiveBridge` → `research/controller.js`（`initResearch`） |
-| 静态资源构建与重构基线 | studio-assets.mjs、scripts/build-cloudflare.mjs、sales-estimator.html | `studioFiles` → `dist/studio/`；基线见 [重构方案](../MODULE3_REFACTOR_PLAN.md#阶段-0-实施记录) |
+| 静态资源构建与重构基线 | studio-assets.mjs、scripts/build-cloudflare.mjs、scripts/package-estimator.mjs、sales-estimator.html | `studioFiles` → `dist/studio/`；基线见 [重构方案](../archive/MODULE3_REFACTOR_PLAN.md#阶段-0-实施记录) |
 | D1 当期榜单发布 | sales-estimate-archive.js、cloudflare-worker.mjs、ranking-editor-database.mjs | `buildRows` → `requestRanking` → `adminRoute` / `verifyAdmin` → `publishRanking` / `saveEditorRelease`、`migrations/0004_ranking_editor_releases.sql` |
 | 排名、身份、融合与价格/代际 | sales-series.js、model-master.js、sales-fusion.js、product-research.js | `sequenceIdentity`、`fuse` / `buildPanel`、`priceBand` / `generationAgeClassifier` |
 | W1–W4–W8 生命周期健康度 | research/shared/lifecycle-model.js、product-research.js、research/topics/lifecycle-health.js、research/controller.js、research-charts.js、sales-poster.js、sales-studio.js | `evaluateLifecycle`、`renderLifecycleStudy`、`drawLifecycleQuadrant` |
@@ -60,7 +60,7 @@
 | 研究结果、上下文、注册表与快照 | research/controller.js、research/context.js、research/registry.js、research/ui-common.js、research/filters.js、research/preferences.js、research/snapshot.js | 专题元数据、状态失效控制、TOP K 校验、版本 2 快照组装 |
 | 机型趋势与榜单生态专题 | research/topics/model-trend.js、long-tail.js、board-flow.js、brand-concentration.js | 机型销量/排名/矩阵、长尾韧性、榜单流动、品牌集中度 |
 | 出图台面板布局 | sales-estimator.html、studio-panel-layout.js、studio-ui.css | `data-panel` 折叠与拖动顺序恢复 |
-| 图卡模板、导出、剪贴板与 ZIP | sales-studio.js、studio/studio-publication.js、studio/studio-export.js、sales-poster.js、research/snapshot.js | `snapshot.create`、`posterCopyDefaults`、`freezePublication`、`copyCardToClipboard`、`saveCardVersions`、`saveBundle`、`poster-export.js`（`PosterExport.copyImageBlob`）、`poster-watermark.js`、`poster-themes.js` |
+| 图卡模板、导出、剪贴板与 ZIP | sales-studio.js、studio/studio-publication.js、studio/studio-export.js、studio/zip-archive.js、sales-poster.js、research/snapshot.js | `snapshot.create`、`posterCopyDefaults`、`freezePublication`、`copyCardToClipboard`、`saveCardVersions`、`saveBundle`、`poster-export.js`（`PosterExport.copyImageBlob`）、`poster-watermark.js`、`poster-themes.js` |
 | 出图台微博文案 | studio/studio-weibo.js、cloudflare-worker.mjs、weibo-draft.mjs | `weiboCardData` → `initWeiboDraft` → `adminRoute` / `verifyAdmin` → `generateWeiboDraft`、`weiboStyleOptions` |
 | 绘图与海报脚本加载顺序 | charts/、research-charts.js、sales-poster.js | 排版层 → 图种（先于 `ResearchCharts`）→ 海报模板（先于 `drawPoster`） |
 | 图卡字体、排版与轴距 | poster-typography.js、charts/poster-layout.js、charts/poster-chart-layout.js、sales-studio.js、sales-poster.js、research-charts.js | `PosterTypography.mount` → `getVisualPreferences` / `capturePublication` → `drawPoster`、`posterRoleFit`、`posterFont`、`posterXAxisLayout` / `posterYAxisTick` / `posterAxisGutter`、`spacing` |

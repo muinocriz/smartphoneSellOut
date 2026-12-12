@@ -8,9 +8,14 @@
     "build:worker": "node scripts/guard-worker-deploy.mjs",
     "snapshot:d1": "node scripts/export-db-snapshot.mjs",
     "generate:panel": "node scripts/generate-sales-panel.mjs",
-    "test:increment": "node --test tests/sales-increment.test.mjs"
+    "test:increment": "node --test tests/sales-increment.test.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "scan:deps": "node scripts/scan-deps.mjs"
   },
   "devDependencies": {
+    "acorn": "^8.19.2",
+    "acorn-walk": "^8.3.5",
+    "esbuild": "^0.28.2",
     "wawoff2": "^2.0.1",
     "wrangler": "^4.0.0"
   }

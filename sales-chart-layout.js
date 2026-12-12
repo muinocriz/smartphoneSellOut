@@ -68,8 +68,8 @@
     return {low,high,ticks,ratio,hasValues};
   }
   // 尺寸以设计画布为基准，图片还会按附注行数向下延伸。
-  function exportSize(mobile){
-    return mobile?{W:400,H:500,dpr:3}:{W:1200,H:675,dpr:2};
+  function exportSize(){
+    return {W:400,H:500,dpr:3};
   }
   function observedLine({name,data,color,panel,style,showSymbol}){
     return {
@@ -116,21 +116,18 @@
       return lines;
     }
     // 各尺寸参数：mobile 以 400px 宽设计、3 倍导出，所有文字 ≥12px
-    function spec(o){return o.mobile
-      ?{ax:12,end:13,val:12,lw:2,lwH:3,sym:5,maxEnd:0.40}
-      :{ax:11,end:12,val:11,lw:2,lwH:3,sym:o.exp?6:7,maxEnd:0.24}}
-
+    function spec(){return {ax:12,end:13,val:12,lw:2,lwH:3,sym:5,maxEnd:0.40}}
     function lastIdx(d,lo,hi){for(let k=Math.min(hi,d.length-1);k>=lo;k--)if(d[k]!=null)return k;return -1}
 
 
-    // ===== 手机（网页与导出）：线尾只标序号，名字和数值放到图下方的排行列表 =====
+    // ===== 手机导出：线尾只标序号，名字和数值放到图下方的排行列表 =====
     // 按最新值从高到低编号，顺序与线尾的上下位置基本一致。
-    // 导出：最多 2 列 × 6 行，超出的不编号并注明数量；网页：单列、全部列出
+    // 导出：最多 2 列 × 6 行，超出的不编号并注明数量
     const ML={row:21,rows:6,pad:16,gapTop:10};
     function mobileRank(sel,datas,o){
       const items=sel.map((r,i)=>{const j=lastIdx(datas[i],o.lo,o.hi);return j<0?null:{i,r,v:datas[i][j],flag:o.estFlags?.[i]?.[j]}}).filter(Boolean)
         .sort((a,b)=>b.v-a.v);
-      const cols=o.exp&&items.length>4?2:1,cap=o.exp?cols*ML.rows:Infinity; // 网页上列表可滚动，全部列出
+      const cols=items.length>4?2:1,cap=cols*ML.rows;
       let shown=items;if(items.length>cap)shown=items.slice(0,cap-1);
       o.rank=shown;o.more=items.length-shown.length;o.cols=cols;
       const rows=Math.ceil((shown.length+(o.more?1:0))/cols);
@@ -183,13 +180,13 @@
       const axis=o.logAxis;
       const logGutter=axis?Math.ceil(Math.max(0,...axis.ticks.map(v=>textW(String(v),f.ax,400,MONO))))+8:0;
       return {
-        animation:!o.exp,animationDuration:400,
+        animation:false,
         textStyle:{fontFamily:FONT()},
-        grid:{left:(o.mobile?8:12)+logGutter,right:Math.ceil(endW)+(o.mobile?18:22),
-          top:o.exp?(o.mobile?78:80):36,bottom:o.exp?o.footerHeight+(o.mobile?36+o.listH:40):(o.mobile?50:84),containLabel:true},
+        grid:{left:8+logGutter,right:Math.ceil(endW)+18,
+          top:78,bottom:o.footerHeight+36+o.listH,containLabel:true},
         xAxis:{type:"category",data:catT,boundaryGap:false,
           axisLine:{lineStyle:{color:t.ln}},axisLabel:{color:t.axisText??t.mu,fontSize:f.ax,hideOverlap:true},axisTick:{show:false}},
-        yAxis:{type:log?"log":"value",name:o.exp?"":metric,nameTextStyle:{color:t.mu,fontSize:f.ax},
+        yAxis:{type:log?"log":"value",name:"",nameTextStyle:{color:t.mu,fontSize:f.ax},
           scale:!log,min:axis?.low,max:axis?.high,axisTick:axis?{show:false}:undefined,
           axisLabel:{show:!axis,formatter:formatSales,color:t.axisText??t.mu,fontFamily:MONO,fontSize:f.ax},
           splitLine:{show:!axis,lineStyle:{color:t.ln,type:"dashed"}}},
@@ -201,9 +198,9 @@
       const rg=catT.length?catT[0].split("\n")[0]+" – "+catT[catT.length-1].split("\n")[0]:"";
       const bs=[...new Set(sel.map(r=>r.brand))];
       const meta=[bs.length===1?bs[0]:"",rg,metric,log?"对数纵轴":""];
-      const titleLeft=o.mobile?16:20,titleTop=o.mobile?16:18,titleSize=o.mobile?18:20,subSize=o.mobile?12:13,subLineHeight=o.mobile?17:19,itemGap=6;
+      const titleLeft=16,titleTop=16,titleSize=18,subSize=12,subLineHeight=17,itemGap=6;
       const maxSubWidth=W-titleLeft*2-4;
-      const lines=o.mobile?[...wrapExportSub(meta,maxSubWidth,subSize),...wrapExportSub(notes,maxSubWidth,subSize)]:wrapExportSub([...meta,...notes],maxSubWidth,subSize);
+      const lines=[...wrapExportSub(meta,maxSubWidth,subSize),...wrapExportSub(notes,maxSubWidth,subSize)];
       opt.title={text:"新机周销量追踪",subtext:lines.join("\n"),left:titleLeft,top:titleTop,padding:0,itemGap,
         textStyle:{color:t.fg,fontSize:titleSize,lineHeight:titleSize+4,fontWeight:700,fontFamily:FONT()},
         subtextStyle:{color:t.subtitle??t.mu,fontSize:subSize,lineHeight:subLineHeight,fontFamily:FONT()}};
@@ -231,7 +228,7 @@
     function placeLabels(inst,ctx,lo,hi){
       const {sel,datas,o}=ctx,t=theme(),f=spec(o);
       let rect;try{rect=inst.getModel().getComponent("grid").coordinateSystem.getRect()}catch(e){rect={x:0,y:0,width:inst.getWidth(),height:inst.getHeight()}}
-      const W=inst.getWidth(),right=rect.x+rect.width,top=rect.y,bottom=rect.y+rect.height,off=o.mobile?6:8;
+      const W=inst.getWidth(),right=rect.x+rect.width,top=rect.y,bottom=rect.y+rect.height,off=6;
       // 每条线在可见窗口内的折线（像素），用于避让
       const segs=[];
       sel.forEach((r,i)=>{const d=datas[i];let p=null;
@@ -249,7 +246,7 @@
         const text=o.names[i];
         L.push({i,text,color:colorOf(r),px:pt[0],py:pt[1],y0:pt[1],w:textW(text,f.end,500)+8,h:f.end+6,
           atEnd:pt[0]>=right-2})});
-      const gap=o.mobile?1:2;
+      const gap=1;
       // 右侧栏容量：放不下时优先保留数值高（位置靠上）的线，其余不标
       const cap=Math.max(1,Math.floor((bottom-top+8+gap)/((L[0]?L[0].h:20)+gap)));
       let gut=L.filter(l=>l.atEnd).sort((a,b)=>a.py-b.py);
@@ -280,9 +277,6 @@
       }
       const g=[];
       ctx.skipped=L.filter(l=>l.skip).length+sel.filter((r,i)=>lastIdx(datas[i],lo,hi)>=0&&!o.names[i]).length;
-      // 放不下的名字不再隐藏：留在线尾原位，按重要性（数值从高到低）逐级变淡；悬停该线时完全显出
-      // 导出的静态图无法悬停，淡色名字只会叠成一团，因此导出时不画；手机网页下方列表已列全，也不画
-      const faint=o.exp||o.mobile?[]:L.filter(l=>l.skip).sort((a,b)=>a.py-b.py);
       L.splice(0,L.length,...L.filter(l=>!l.skip));
       L.forEach(l=>{l.op=1;
         const lead=l.atEnd?Math.abs(l.y-l.y0)>2||l.x-l.px>off+4:Math.hypot(l.x-l.px,l.y-l.py)>off+h2(l);
@@ -294,20 +288,9 @@
         g.push({type:"rect",id:"eb"+l.i,z:100,silent:true,shape:{x:l.x,y:l.y-l.h/2,width:l.w,height:l.h,r:3},
           style:{fill:t.pn,opacity:.88}});
         g.push({type:"text",id:"et"+l.i,z:101,x:l.x+4,y:l.y,cursor:"default",
-          style:{text:l.text,fill:l.color,font:`${o.mobile?700:500} ${f.end}px ${FONT()}`,textVerticalAlign:"middle"},
+          style:{text:l.text,fill:l.color,font:`700 ${f.end}px ${FONT()}`,textVerticalAlign:"middle"},
           onmouseover:()=>inst.dispatchAction({type:"highlight",seriesIndex:l.i}),
           onmouseout:()=>inst.dispatchAction({type:"downplay",seriesIndex:l.i})});
-      });
-      faint.forEach((l,k)=>{
-        l.op=Math.max(.12,.42-k*.03);l.faint=true;l.lead=false;
-        l.x=Math.min(l.px+off,W-2-l.w);l.y=Math.max(top+l.h/2,Math.min(bottom-l.h/2,l.py));
-        g.push({type:"rect",id:"eb"+l.i,z:102,silent:true,shape:{x:l.x,y:l.y-l.h/2,width:l.w,height:l.h,r:3},
-          style:{fill:t.pn,opacity:0}});
-        g.push({type:"text",id:"et"+l.i,z:103-k*.001,x:l.x+4,y:l.y,cursor:"default",
-          style:{text:l.text,fill:l.color,opacity:l.op,font:`${f.end}px ${FONT()}`,textVerticalAlign:"middle"},
-          onmouseover:()=>inst.dispatchAction({type:"highlight",seriesIndex:l.i}),
-          onmouseout:()=>inst.dispatchAction({type:"downplay",seriesIndex:l.i})});
-        L.push(l);
       });
       const base=[...(ctx.base||[])];
       // Use ECharts' log coordinates for the shared tick values and the series.
@@ -318,17 +301,17 @@
         base.push({type:"text",z:1,x:rect.x-5,y,silent:true,
           style:{text:String(tick),fill:t.axisText??t.mu,font:`400 ${f.ax}px ${MONO}`,textAlign:"right",textVerticalAlign:"middle"}});
       }
-      // 导出图：没有名字/序号的线改成浅灰细线，只表示「还有其他机型」，不用颜色误导；桌面导出在底部注明数量
+      // 导出图：没有名字/序号的线改成浅灰细线，只表示「还有其他机型」，不用颜色误导
       // （手机导出的数量写在下方列表末尾）
-      if(o.exp&&!o.preserveSeriesColors){const done=new Set(L.map(l=>l.i));
+      if(!o.preserveSeriesColors){const done=new Set(L.map(l=>l.i));
         const un=sel.map((r,i)=>i).filter(i=>lastIdx(datas[i],lo,hi)>=0&&!done.has(i));
         if(un.length){const u=new Set(un);
           const updates=sel.map((r,i)=>u.has(i)?{z:1,showSymbol:false,label:{show:false},
             lineStyle:{color:t.mu,width:1,opacity:.35},itemStyle:{color:t.mu,opacity:.35}}:{z:3});
           if(o.overlayIndices)for(const [index,{i,virtual}] of o.overlayIndices)updates[index]=u.has(i)?(virtual?{z:1,showSymbol:true,label:{show:true,color:t.mu},itemStyle:{borderColor:t.mu}}:{z:1,showSymbol:false,label:{show:false},lineStyle:{type:"dashed",color:t.mu,width:1,opacity:.35}}):{z:3};
           inst.setOption({series:updates});
-          if(!o.mobile)base.push({type:"text",right:20,bottom:14+o.footerHeight,silent:true,
-            style:{text:`另有 ${un.length} 个机型未标注（灰线）`,fill:t.mu,font:`12px ${FONT()}`}})}}
+        }
+      }
       ctx.labels=L;
       inst.setOption({graphic:[...base,...g]},{replaceMerge:["graphic"]});
     }

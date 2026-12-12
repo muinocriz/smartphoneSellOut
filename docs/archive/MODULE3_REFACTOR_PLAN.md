@@ -1,3 +1,5 @@
+> 历史设计记录。当前行为以[运行架构](../ai/ARCHITECTURE.md)和[业务决策](../ai/DECISIONS.md)为准。
+
 # 热销机型与榜单研究模块：单文件巨石前端无损拆分架构方案（v2）
 
 > 状态：模块拆分及发布接线已合入。阶段 0 的对照版本已锁定，基线快照采集、字段比对和人工验收待完成。
@@ -307,4 +309,4 @@ studio/                            # 阶段 6 拆分目标（保留 sales-studio
 - `docs/ai/CODE_MAP.md`：更新拆分后的文件入口与符号索引。
 - `docs/ai/ARCHITECTURE.md` 与 `docs/MODULE3_ARCHITECTURE.md`：更新模块化结构与资源发布路径。
 - `docs/ai/STATE.md`：按阶段记录实际提交 SHA 与待验收项。
-- 各阶段的实际提交和验收状态记录在 [开发状态](ai/STATE.md)。
+- 各阶段的实际提交和验收状态记录在 [开发状态](../ai/STATE.md)。

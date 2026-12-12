@@ -4,7 +4,7 @@
   const { posterRule } = namespace.posterFrame;
   const salesPosterLayout = namespace.posterLayout;
 
-  function posterHeading(type){const titles={top:'热销机型 TOP10',versus:'同榜机型 销量 PK',brands:'品牌上榜实力',leader:'榜首究竟有多强？'};const subs={top:'本榜单前十名 · 销量估算',versus:'同一榜单 · 销量差距',brands:'各品牌入榜销量与占比',leader:'榜首差距与样本销量占比'};return {title:titles[type],sub:subs[type]}}
+
 
   function paintBar(ctx,x,y,w,h,ratio,p,highlight=false,brandColor=null){
    if(w<=0||h<=0)return;
@@ -279,7 +279,7 @@
   }
 
   namespace.rankingPoster = Object.freeze({
-    posterHeading, TOP10_DESIGN, drawTop, chooseDuelModelLabel, drawDuel, drawBrands,
+    TOP10_DESIGN, drawTop, chooseDuelModelLabel, drawDuel, drawBrands,
     leaderCumulativeProfile, drawLeader
 
   });

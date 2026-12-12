@@ -37,7 +37,7 @@ if (pagesOrigin && (pagesOrigin.protocol !== 'https:' || pagesOrigin.username ||
 }
 const fontDir = join(dist, 'image-fonts');
 if (process.env.WORKERS_CI === '1' || pagesOrigin) {
-  // Production serves Chinese faces via R2. Keep licenses and small local faces.
+  // Both production sites use the standalone static font project. Keep licenses and small local faces.
   const source = join(root, 'image-fonts');
   const manifest = JSON.parse(await readFile(join(source, 'manifest.json'), 'utf8'));
   await mkdir(fontDir, {recursive:true});
@@ -45,7 +45,13 @@ if (process.env.WORKERS_CI === '1' || pagesOrigin) {
   for (const file of [...manifest.licenses, ...localFaces.map(face => face.file)]) {
     await copyFile(join(source, file), join(fontDir, file));
   }
-  if (pagesOrigin) manifest.fontOrigin = pagesOrigin.origin;
+  manifest.fontOrigin = 'https://smartphonesellout-fonts.zirconium.workers.dev';
+  if (process.env.WORKERS_CI === '1') {
+    // Cached manifests and older Pages clients may still use the main origin.
+    const redirects = manifest.faces.filter(face => face.family !== 'SalesImageMono')
+      .map(({file}) => `/image-fonts/${file} ${manifest.fontOrigin}/image-fonts/${file} 302`);
+    await writeFile(join(dist, '_redirects'), redirects.join('\n') + '\n');
+  }
   await writeFile(join(fontDir, 'manifest.json'), JSON.stringify(manifest) + '\n');
 } else {
   await cp(await prepareImageFonts(), fontDir, {recursive:true});

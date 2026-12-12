@@ -41,7 +41,7 @@ Cloudflare 发布数据后，GitHub Pages 重新读取或刷新页面即可获�
 
 ## 出图字体资源
 
-双站点字体来源见[架构](ai/ARCHITECTURE.md)。更新中文字体时先将新版本 WOFF2 按清单文件名上传至私有桶 `smartphonesellout-fonts` 根目录，读回核对 SHA-256，再更新 Worker 的 `fontPaths`、本地恢复脚本、忽略规则与清单。保留旧对象和旧路径供缓存页面使用。Pages 的 `SALES_PAGES_API_ORIGIN` 必须同时提供字体路径。发布后核对两站 PNG 导出和缓存复用。
+双站点字体来源见[架构](ai/ARCHITECTURE.md)。独立项目 `smartphonesellout-fonts` 只发布静态文件，无脚本。换字体时先独立发布完整的 `image-fonts/` 中文 WOFF2 和对应 OFL 文件，保留旧版本。通过静态站 `_headers` 设置 `/image-fonts/*` 的 `Access-Control-Allow-Origin: *` 和 `/image-fonts/*.woff2` 的 `Cache-Control: public, max-age=31536000, immutable`。核对线上 SHA-256 和跨域响应后再更新本地恢复脚本、忽略规则和清单。不要把独立项目的发布加入主站构建。
 
 ## 管理员身份验证
 

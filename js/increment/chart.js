@@ -70,7 +70,7 @@ function draw({resetRange=false}={}){
   byId('errorRateLabel').hidden=!allowErrorBand||byId('errorBand').value==='off';
 }
 function drawChartAndLegend(){
-  chartWarm?.schedule();
+  scheduleChartPreview();
   const {sets}=current;
   const svg=document.getElementById('incrementChart');
   const w=Math.max(300,Math.round(svg.getBoundingClientRect().width)||800);

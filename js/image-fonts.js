@@ -65,7 +65,12 @@
           if(!res.ok)throw Error('字体文件加载失败（HTTP '+res.status+'）');
           await cache.put(entry.url,res.clone()).catch(()=>{});
         }
-        await activateFace(entry,await res.arrayBuffer());
+        try{await activateFace(entry,await res.arrayBuffer())}
+        catch(error){
+          // Retry must not read the same undecodable response from Cache Storage.
+          await cache.delete(entry.url).catch(()=>{});
+          throw error;
+        }
       }else{
         await activateFace(entry,'url("'+entry.url+'")');
       }
@@ -76,7 +81,7 @@
     try{
       await init();
       await Promise.all(faces.filter(e=>includeSerif||e.family!=='SalesImageSerif').map(loadEntry));
-    }catch(err){throw Error('开源出图字体未加载成功，无法导出图片。请确认网络和站点字体资源后刷新重试（'+err.message+'）');}
+    }catch(err){throw Object.assign(Error('开源出图字体未加载成功，请检查网络后重试（'+err.message+'）'),{fontLoadFailed:true});}
   }
   async function warmPreview(){
     try{

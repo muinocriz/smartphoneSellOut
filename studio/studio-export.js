@@ -46,12 +46,13 @@
   function usesSerif(typography){
     return Object.values(typography||{}).some(group=>Object.values(group).some(role=>role?.family==='serif'));
   }
-  function posterBlob(publication,card,t){
+  const posterProgress=PngRuntime.progress('posterProgress',()=>preparePreview(true));
+  function posterBlob(publication,card,t,indicator){
     // Bundle membership and filenames do not affect pixels. Retain all drawing inputs.
     const {cards,original,folder,label,...visual}=publication;
-    return posterCache.get([visual,card],async()=>{
+    return posterCache.get([visual,card],async ready=>{
       await Promise.all([
-        t.measure('fonts',()=>PosterExport.waitForFonts({serif:usesSerif(publication.typography)})),
+        t.measure('fonts',()=>PosterExport.waitForFonts({serif:usesSerif(publication.typography)})).then(ready),
         t.measure('library',()=>window.loadPosterScripts?.())
       ]);
       // Keep at most one large export canvas alive even when a click supersedes idle work.
@@ -63,10 +64,13 @@
       },t));
       renderTail=next.catch(()=>{});
       return next;
-    },t);
+    },t,indicator);
   }
   const warmFonts=PngRuntime.idle(()=>{
-    if(!$('socialStudio').hidden)return PngRuntime.warmFonts(usesSerif(namespace.studioContext.posterTypographyConfig));
+    if($('socialStudio').hidden)return;
+    const fonts=PngRuntime.warmFonts(usesSerif(namespace.studioContext.posterTypographyConfig));
+    posterProgress.warm(fonts);
+    return fonts;
   },80);
   const prepareCard=PngRuntime.idle(async valid=>{
     if(!valid()||publicationJob.busy||$('socialStudio').hidden||$('downloadCard').disabled)return;
@@ -76,13 +80,14 @@
     const t=PngRuntime.trace('studio.prepare');
     try{
       const pub=t.measure('snapshot',()=>capturePublication([type],o));
-      await posterBlob(pub,pub.cards[0],t);
+      await posterBlob(pub,pub.cards[0],t,posterProgress);
       t.finish();
     }catch(error){t.finish(false);throw error}
   },700);
-  function preparePreview(){
-    warmFonts.schedule();
-    prepareCard.schedule();
+  function preparePreview(force=false){
+    posterProgress.reset();
+    warmFonts.schedule(force===true);
+    prepareCard.schedule(force===true);
   }
 
   function safeExport(type=namespace.studioContext.socialState.template){const o=namespace.studioContext.socialData();if(!namespace.studioContext.studioCopyConfig){notify(namespace.studioContext.studioCopyLoadMessage);return null;}if(namespace.studioContext.isResearchTemplate(type)){if(namespace.studioContext.socialResearchSnapshot?.ready)return o;notify('请先生成有有效数据的研究专题');return null;}if(!namespace.studioContext.canDownloadSocial(o,type)){notify('请先完成可靠标定，并补全对应图卡所需的机型名称/品牌信息');return null}return o}
@@ -94,7 +99,7 @@
    if(!beginPublication(copy?'正在生成高清 PNG 并写入剪贴板…':'正在生成高清 PNG…'))return;
    try{
     const pub=t.measure('snapshot',()=>capturePublication([namespace.studioContext.socialState.template],o));
-    const card=pub.cards[0],png=posterBlob(pub,card,t);
+    const card=pub.cards[0],png=posterBlob(pub,card,t,posterProgress);
     if(copy)await PngRuntime.copy(png,PosterExport.copyImageBlob,t);
     else{
      const blob=await png;

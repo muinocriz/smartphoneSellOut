@@ -100,3 +100,14 @@
   .site-header .site-build-version{padding-inline:5px;font-size:11px}
   .site-header .site-build-version svg,.site-header-divider{display:none}
 }
+
+/* PNG preparation, independent of download and clipboard feedback. */
+.png-progress-row{display:flex;flex-wrap:wrap;gap:6px 20px;flex-basis:100%;margin-top:6px}
+.png-progress{display:inline-flex;align-items:center;gap:7px;font-size:13px;line-height:1.6;color:inherit}
+.png-progress::before{content:"";width:8px;height:8px;border-radius:50%;background:var(--phase-color,#8897aa);flex:none}
+.png-progress[data-phase="loading"]{--phase-color:#ea8015}
+.png-progress[data-phase="drawing"]{--phase-color:#d4a007}
+.png-progress[data-phase="ready"]{--phase-color:#12a779}
+.png-progress[data-phase="error"]{--phase-color:#e04646}
+.png-progress button[hidden]{display:none}
+.png-progress button:not([hidden]){font:inherit;color:inherit;background:none;border:0;padding:2px 5px;text-decoration:underline;cursor:pointer}

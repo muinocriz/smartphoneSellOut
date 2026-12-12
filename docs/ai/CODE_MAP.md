@@ -21,7 +21,7 @@
 | 两模块默认发布文案 | studio-copy.json、js/studio-copy.js、scripts/studio-assets.mjs | `StudioCopy.ready`、`salesIncrement.footer`、`salesEstimator.disclaimer` / `crossMarketDisclaimer`、`posterCopyDefaults`、`publicResearchCopy`、`initWeiboDraft` |
 | 共用销售周、导出排版与刻度 | js/iso-sales-week.js、js/sales-chart-layout.js | `firstFullWeekMonday`、`partialWeek`、`lifecycleWeekIndex`、`renderPNG`、`exportFilename`、`SalesChartLayout.logAxis`、`SalesChartLayout.integerAxis` |
 
-PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与计时)。销量增量追踪模块从 `chartWarm` / `chartBlob` 进入，出图工作台从 `requestPosterPreview` → `preparePreview` / `posterBlob` 进入，共用 `js/png-runtime.js`。
+PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与计时)。销量增量追踪模块从 `chartWarm` / `chartBlob` 进入，出图工作台从 `requestPosterPreview` → `preparePreview` / `posterBlob` 进入，共用 `js/png-runtime.js` 的 `progress`（出图状态、失败重试）和 `cache`。
 
 ## 销量增量追踪模块
 

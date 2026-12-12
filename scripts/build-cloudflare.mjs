@@ -19,6 +19,8 @@ function prepareModulePage(html, prefix = '') {
   const page = html.replace('src="js/site-shell.js"', `src="${prefix}js/site-shell.js${version}"`)
     .replace('href="site-shell.css"', `href="${prefix}site-shell.css${version}"`)
     .replace('href="favicon-adaptive.svg"', `href="${prefix}favicon-adaptive.svg"`)
+    .replace('src="js/png-runtime.js"', `src="js/png-runtime.js${prefix ? '' : version}"`)
+    .replace('src="js/sales-increment.js"', `src="js/sales-increment.js${version}"`)
     .replace('src="js/image-fonts.js"', `src="${prefix}js/image-fonts.js${version}"`);
   return commit ? page.replace('<html ', `<html data-site-commit="${commit}" `) : page;
 }

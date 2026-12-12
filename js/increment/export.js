@@ -203,15 +203,22 @@ function captureChartExport(mobile){
 }
 
 const chartPngCache=window.PngRuntime?.cache(2);
+const chartProgress=['desktopProgress','mobileProgress'].map(id=>
+  window.PngRuntime?.progress(id,()=>chartWarm.schedule(true)));
+function scheduleChartPreview(){
+  for(const indicator of chartProgress)indicator?.reset();
+  chartWarm?.schedule();
+}
 function chartBlob(snapshot,t){
   const {filename,chart,...visual}=snapshot;
   const key={...visual,sets:chart.sets,labelsByTick:chart.ticks.map(x=>chart.rangeLabel(x))};
-  return chartPngCache.get(key,()=>renderChartBlob(snapshot,t),t);
+  return chartPngCache.get(key,ready=>renderChartBlob(snapshot,t,ready),t,chartProgress[Number(snapshot.mobile)]);
 }
 const chartWarm=window.PngRuntime?.idle(async valid=>{
-  if(!incrementCopyReady||activeEdit||chartExportJob||!current?.sets.length)return;
+  if(!incrementCopyReady||activeEdit||!current?.sets.length)return;
   for(const mobile of [false,true]){
-    if(!valid()||chartExportJob||activeEdit)return;
+    if(!valid()||activeEdit)return;
+    if(chartExportJob){chartExportJob.resumePreview=true;return}
     const t=PngRuntime.trace(mobile?'mobile.prepare':'desktop.prepare');
     try{
       const snap=t.measure('snapshot',()=>captureChartExport(mobile));
@@ -220,12 +227,16 @@ const chartWarm=window.PngRuntime?.idle(async valid=>{
     }catch{t.finish(false)}
   }
 });
-const chartFonts=window.PngRuntime?.idle(()=>PngRuntime.warmFonts(),80);
-async function renderChartBlob(snapshot,t){
+const chartFonts=window.PngRuntime?.idle(()=>{
+  const fonts=PngRuntime.warmFonts();
+  for(const indicator of chartProgress)indicator.warm(fonts);
+  return fonts;
+},80);
+async function renderChartBlob(snapshot,t,ready){
   const {chart,mobile,log,footer,heading,bandNote,colors}=snapshot;
   const [library]=await Promise.all([
     mobile?t.measure('library',loadExportChartLibrary):null,
-    t.measure('fonts',()=>ImageFonts.prepare())
+    t.measure('fonts',()=>ImageFonts.prepare()).then(ready)
   ]);
   if(mobile){
     const url=t.measure('draw',()=>ImageFonts.guard(()=>exportMobileChart(library,snapshot,t)));
@@ -349,6 +360,7 @@ async function runChartExport(mobile,copy){
     throw error;
   }finally{
     chartExportJob=null;
+    if(job.resumePreview)chartWarm?.schedule();
     for(const [id] of chartExportButtons)byId(id).disabled=false;
   }
 }
@@ -365,11 +377,11 @@ const incrementFooter=byId('footer'),incrementFooterKey='increments.footer';
 byId('defaultFooter').onclick=()=>{
  if(!incrementCopyReady)return;
  incrementFooter.value=incrementFooter.defaultValue;
- chartWarm?.schedule();
+ scheduleChartPreview();
  try{localStorage.removeItem(incrementFooterKey)}catch{}
 };
 incrementFooter.oninput=()=>{
- chartWarm?.schedule();
+ scheduleChartPreview();
  if(!incrementCopyReady)return;
  try{
   if(incrementFooter.value===incrementFooter.defaultValue)localStorage.removeItem(incrementFooterKey);
@@ -381,7 +393,7 @@ StudioCopy.ready.then(config=>{
  incrementFooter.value=config.salesIncrement.footer;
  try{incrementFooter.value=localStorage.getItem(incrementFooterKey)??incrementFooter.value}catch{}
  incrementCopyReady=true;
- chartFonts?.schedule();chartWarm?.schedule();
+ chartFonts?.schedule();scheduleChartPreview();
  incrementFooter.disabled=false;
  byId('defaultFooter').disabled=false;
 },error=>{

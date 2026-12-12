@@ -252,6 +252,10 @@ main .comparison-details{margin:0}
   <button id="desktopCopy">桌面（剪贴板）</button>
   <button id="mobilePNG">手机 PNG</button>
   <button id="mobileCopy">手机（剪贴板）</button>
+  <span class="png-progress-row">
+    <span class="png-progress" id="desktopProgress" data-phase="waiting"><span role="status">桌面版 · <span>等待加载</span></span><button type="button" hidden>重试</button></span>
+    <span class="png-progress" id="mobileProgress" data-phase="waiting"><span role="status">手机版 · <span>等待加载</span></span><button type="button" hidden>重试</button></span>
+  </span>
   <small id="exportStatus" role="status"></small>
 </p>
 <div class="footer-actions">

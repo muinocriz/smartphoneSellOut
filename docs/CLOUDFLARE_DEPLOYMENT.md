@@ -41,7 +41,7 @@ Cloudflare 发布数据后，GitHub Pages 重新读取或刷新页面即可获�
 
 ## 出图字体资源
 
-两种部署共用仓库已提交的 `image-fonts/` WOFF2、OFL 许可及字形清单。正常构建直接复用，不需要在 Pages 工作流中安装字体压缩依赖或重新下载上游字体。仅在资源缺失或需要重新生成时安装开发依赖并执行 `npm run fonts`。构建将资源复制到 `dist/image-fonts/`，并生成 WOFF2 的不可变缓存头；实际缓存响应以部署平台为准。发布后由维护者核对两站的字体资源可访问性、PNG 导出及缓存复用。详见 [架构](ai/ARCHITECTURE.md)。
+双站点字体来源见[架构](ai/ARCHITECTURE.md)。更新中文字体时先将新版本 WOFF2 按清单文件名上传至私有桶 `smartphonesellout-fonts` 根目录，读回核对 SHA-256，再更新 Worker 的 `fontPaths`、本地恢复脚本、忽略规则与清单。保留旧对象和旧路径供缓存页面使用。Pages 的 `SALES_PAGES_API_ORIGIN` 必须同时提供字体路径。发布后核对两站 PNG 导出和缓存复用。
 
 ## 管理员身份验证
 

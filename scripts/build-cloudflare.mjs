@@ -28,13 +28,27 @@ const assetSource = file => join(snapshot && SNAPSHOT_FILES.has(file) ? snapshot
 // 只按白名单复制站点资源，绝不递归复制仓库根目录。
 await rm(dist, {recursive:true, force:true});
 await mkdir(join(dist, 'studio'), {recursive:true});
-await cp(await prepareImageFonts(),join(dist,'image-fonts'),{recursive:true});
 await writeFile(join(dist,'_headers'),'/studio/bundle-*.js\n  Cache-Control: public, max-age=31536000, immutable\n/image-fonts/*.woff2\n  Cache-Control: public, max-age=31536000, immutable\n');
 const siteShell = await readFile(join(root, 'js/site-shell.js'), 'utf8');
 const configuredOrigin = process.env.SALES_PAGES_API_ORIGIN;
 const pagesOrigin = configuredOrigin ? new URL(configuredOrigin) : null;
 if (pagesOrigin && (pagesOrigin.protocol !== 'https:' || pagesOrigin.username || pagesOrigin.password)) {
   throw Error('SALES_PAGES_API_ORIGIN must be a public HTTPS origin');
+}
+const fontDir = join(dist, 'image-fonts');
+if (process.env.WORKERS_CI === '1' || pagesOrigin) {
+  // Production serves Chinese faces via R2. Keep licenses and small local faces.
+  const source = join(root, 'image-fonts');
+  const manifest = JSON.parse(await readFile(join(source, 'manifest.json'), 'utf8'));
+  await mkdir(fontDir, {recursive:true});
+  const localFaces = manifest.faces.filter(face => face.family === 'SalesImageMono');
+  for (const file of [...manifest.licenses, ...localFaces.map(face => face.file)]) {
+    await copyFile(join(source, file), join(fontDir, file));
+  }
+  if (pagesOrigin) manifest.fontOrigin = pagesOrigin.origin;
+  await writeFile(join(fontDir, 'manifest.json'), JSON.stringify(manifest) + '\n');
+} else {
+  await cp(await prepareImageFonts(), fontDir, {recursive:true});
 }
 await mkdir(join(dist, 'js'), {recursive:true});
 await writeFile(join(dist, 'js/site-shell.js'),siteShell.replace(

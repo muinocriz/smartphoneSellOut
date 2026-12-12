@@ -317,9 +317,35 @@ async function githubSyncRoute(request, env) {
   }
 }
 
+// Only these immutable public fonts are accessible through the private binding.
+const fontPaths = new Set([
+  '/image-fonts/NotoSansSC.fb0637ba.woff2',
+  '/image-fonts/NotoSerifSC.eab063fa.woff2'
+]);
+
+async function serveImageFont(request, bucket, pathname) {
+  if (request.method !== 'GET' && request.method !== 'HEAD') {
+    return new Response(null, {status:405, headers:{Allow:'GET, HEAD'}});
+  }
+  const key = pathname.slice('/image-fonts/'.length);
+  const head = request.method === 'HEAD';
+  const font = head ? await bucket.head(key) : await bucket.get(key);
+  if (!font) return new Response(null, {status:404});
+  return new Response(head ? null : font.body, {headers:{
+    'Content-Type':'font/woff2',
+    'Content-Length':String(font.size),
+    'Cache-Control':'public, max-age=31536000, immutable',
+    'Access-Control-Allow-Origin':'*',
+    'ETag':font.httpEtag
+  }});
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (fontPaths.has(url.pathname) && env.IMAGE_FONTS) {
+      return serveImageFont(request, env.IMAGE_FONTS, url.pathname);
+    }
     if (url.pathname === '/admin' || url.pathname.startsWith('/admin/')) {
       return adminRoute(request, env, url);
     }

@@ -24,9 +24,10 @@
       if(!res.ok)throw Error('出图字体清单加载失败（HTTP '+res.status+'）');
       const data=await res.json();
       if(!Array.isArray(data.faces)||!data.coverage||[...approved].some(f=>!Array.isArray(data.coverage[f])))throw Error('出图字体清单无效');
+      const chineseBase=data.fontOrigin ? new URL('/image-fonts/',data.fontOrigin) : base;
       const entries=data.faces.map(entry=>{
         if(!approved.has(entry.family)||!/^[A-Za-z0-9.-]+\.(?:woff2|ttf)$/.test(entry.file))throw Error('出图字体清单无效');
-        return {family:entry.family,weight:entry.weight,url:new URL(entry.file,base).href,face:null,loading:null};
+        return {family:entry.family,weight:entry.weight,url:new URL(entry.file,entry.family==='SalesImageMono'?base:chineseBase).href,face:null,loading:null};
       });
       if([...approved].some(f=>!entries.some(e=>e.family===f)))throw Error('出图字体清单不完整');
       faces=entries;manifest=data;

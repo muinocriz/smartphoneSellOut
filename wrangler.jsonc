@@ -30,6 +30,9 @@
       "/studio/sales-estimator.html"
     ]
   },
+  "r2_buckets": [
+    { "binding": "IMAGE_FONTS", "bucket_name": "smartphonesellout-fonts" }
+  ],
   "d1_databases": [
     {
       "binding": "DB",

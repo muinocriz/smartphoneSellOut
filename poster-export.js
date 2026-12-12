@@ -68,13 +68,15 @@
     return Object.freeze({get busy(){return busy},begin,report,end,offerDownloads});
   }
   async function waitForFonts(options){await ImageFonts.prepare(options)}
-  async function canvasPNG(draw){
+  async function canvasPNG(draw,timing){
     const canvas=document.createElement('canvas');
     try{
-      ImageFonts.guard(()=>draw(canvas));
-      return await new Promise((resolve,reject)=>{
+      const paint=()=>ImageFonts.guard(()=>draw(canvas));
+      if(timing)timing.measure('draw',paint);else paint();
+      const encode=()=>new Promise((resolve,reject)=>{
         canvas.toBlob(blob=>blob?resolve(blob):reject(new Error('图像导出失败，请尝试降低导出分辨率')),'image/png');
       });
+      return await (timing?timing.measure('encode',encode):encode());
     }finally{canvas.width=0;canvas.height=0}
   }
   function downloadBlob(blob,name){
@@ -105,7 +107,7 @@
     }
   }
   // Capture both versions synchronously, then render serially to bound canvas memory.
-  async function exportSafeVersions(job,filename,capture,render){
+  async function exportSafeVersions(job,filename,capture,render,timing){
     const stem=filename.replace(/\.png$/i,'');
     const versions=[
       {enabled:true,label:'规避版'},
@@ -118,7 +120,7 @@
     }
     let initiated=0;
     for(const file of files){
-      try{downloadBlob(file.blob,file.name);initiated++}
+      try{const deliver=()=>downloadBlob(file.blob,file.name);if(timing)timing.measure('download',deliver);else deliver();initiated++}
       catch(err){console.warn('自动下载未能启动：',err)}
     }
     job.offerDownloads(files,initiated===files.length?'两张 PNG 已生成':'两张 PNG 已生成，请分别下载');

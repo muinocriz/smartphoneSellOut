@@ -1,9 +1,9 @@
-# 开发状态 · 2026-12-12
-核对基线 `4fc49e0`。完整历史见 [CHANGELOG](../../CHANGELOG.md)。
+# 开发状态 · 2026-12-13
+核对基线 `8e2065f`。完整历史见 [CHANGELOG](../../CHANGELOG.md)。
 
 | 范围 | 状态 / 已知问题 | 提交 / 核对点 |
 | --- | --- | --- |
-| 性能改造 | 待 Safari 和后台写入验收。 | 随本次改动 |
+| 性能改造 | PNG 预生成待真机验收。 | a12e843、本次 |
 | 主站部署保护与独立 AI MCP | 主站禁用手动部署并加 CI 保护；独立 MCP 已新增但尚未部署与接入客户端，待验收。 | `dd6ea4e`、`30b1835`，`scripts/guard-worker-deploy.mjs`、`services/data-mcp/` |
 | 销量增量追踪模块 · 短缺口插补与周增量递推 | 线性/拟合模式支持 1–3 周内部缺口夹逼插补（双锚点归一化）、`≈` 累计递推、断点反算与可选误差带；周增量递推可触发跨期里程碑，待验收。 | `9d3c33b`、`f5bf8a8`，`fillWeeklyGaps` / `seriesRows` / `errorBandSpans` / `milestoneLists` |
 | 销量增量追踪模块 · 品牌筛选与多选列表 | 已移除「近12周新机」，全部品牌默认按各品牌近期精确周增量最高选 1 款；自动与自建列表改为多选并集并重置图表周期，待验收。 | `3d17a8c`，`brandTopKeys` / `activeLists` / `renderLists` / `syncBrand` |

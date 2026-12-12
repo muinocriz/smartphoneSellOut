@@ -78,7 +78,7 @@
       itemStyle:{color,borderColor:panel,borderWidth:1.5}
     };
   }
-  function renderPNG(echarts,{W,H,dpr},footerHeight,background,render){
+  function renderPNG(echarts,{W,H,dpr},footerHeight,background,render,timing){
     const height=H+footerHeight;
     const div=document.createElement("div");
     div.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${height}px`;
@@ -87,7 +87,8 @@
     try{
       inst=echarts.init(div,null,{renderer:"canvas",devicePixelRatio:dpr,width:W,height});
       render(inst);
-      return inst.getDataURL({type:"png",pixelRatio:dpr,backgroundColor:background});
+      const encode=()=>inst.getDataURL({type:"png",pixelRatio:dpr,backgroundColor:background});
+      return timing?timing.measure('encode',encode):encode();
     }finally{
       inst?.dispose();
       div.remove();

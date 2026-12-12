@@ -17,9 +17,11 @@
 | D1 运行时读取（含 Pages） | site-shell.js、scripts/build-cloudflare.mjs、cloudflare-worker.mjs、.github/workflows/pages.yml | `readRows` / `readProject` / `projectSupportsAdmin` → `readData`；`SALES_PAGES_API_ORIGIN` |
 | D1 快照、静态发布与面板 | cloudflare-worker.mjs、scripts/export-db-snapshot.mjs、scripts/build-cloudflare.mjs、.github/workflows/pages.yml | `readPublicSnapshot` → `snapshotCSV` / `verifySnapshot` → `generateSalesPanel`、`sales-snapshot.json` |
 | GitHub CSV 自动同步与邮件 | .github/workflows/pages.yml、scripts/sync-github-csv.mjs、cloudflare-worker.mjs、github-csv-sync.mjs | `changedSchemas` / `planSheet` → `githubSyncRoute` → `applyGitHubCSV`、`deliverReports`、`scripts/send-icloud-mail.py` |
-| 共用出图字体授权与缓存 | image-fonts.js、scripts/prepare-image-fonts.mjs、poster-export.js、sales-increment.js | `ImageFonts.prepare` → `ImageFonts.guard`、`prepareImageFonts`、`dist/_headers` |
+| 共用出图字体授权与缓存 | image-fonts.js、png-runtime.js、scripts/prepare-image-fonts.mjs、poster-export.js、sales-increment.js | `ImageFonts.prepare` → `ImageFonts.guard`、`prepareImageFonts`、`dist/_headers` |
 | 两模块默认发布文案 | studio-copy.json、studio-copy.js、studio-assets.mjs | `StudioCopy.ready`、`salesIncrement.footer`、`salesEstimator.disclaimer` / `crossMarketDisclaimer`、`posterCopyDefaults`、`publicResearchCopy`、`initWeiboDraft` |
 | 共用销售周、导出排版与刻度 | iso-sales-week.js、sales-chart-layout.js | `firstFullWeekMonday`、`partialWeek`、`lifecycleWeekIndex`、`renderPNG`、`exportFilename`、`SalesChartLayout.logAxis`、`SalesChartLayout.integerAxis` |
+
+PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与计时)。销量增量追踪模块从 `chartWarm` / `chartBlob` 进入，出图工作台从 `requestPosterPreview` → `preparePreview` / `posterBlob` 进入，共用 `png-runtime.js`。
 
 ## 销量增量追踪模块
 

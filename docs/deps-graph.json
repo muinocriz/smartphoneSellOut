@@ -20,6 +20,7 @@
       "iso-sales-week.js",
       "market-share-data.js",
       "model-master.js",
+      "png-runtime.js",
       "poster-export.js",
       "poster-themes.js",
       "poster-typography.js",
@@ -104,11 +105,12 @@
       "services/data-mcp/src.mjs"
     ],
     "tests": [
+      "tests/png-runtime.test.mjs",
       "tests/runtime.test.mjs",
       "tests/sales-increment.test.mjs"
     ]
   },
-  "generatedAt": "2026-12-12T15:48:40.713Z",
+  "generatedAt": "2026-12-12T20:26:13.733Z",
   "entries": [
     "index.html",
     "sales-data-editor.html",
@@ -117,8 +119,8 @@
   ],
   "summary": {
     "totalPages": 4,
-    "totalReferencedJs": 73,
-    "sharedJsCount": 10,
+    "totalReferencedJs": 74,
+    "sharedJsCount": 11,
     "unreferencedJsCount": 0
   },
   "sharedFiles": [
@@ -177,6 +179,13 @@
     },
     {
       "file": "image-fonts.js",
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ]
+    },
+    {
+      "file": "png-runtime.js",
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
@@ -302,6 +311,7 @@
         "poster-themes.js",
         "poster-watermark.js",
         "image-fonts.js",
+        "png-runtime.js",
         "poster-export.js",
         "iso-sales-week.js",
         "market-share-data.js",
@@ -367,7 +377,7 @@
         "research/controller.js",
         "sales-estimate-archive.js"
       ],
-      "scriptCount": 70,
+      "scriptCount": 71,
       "duplicateDefines": [],
       "edges": [
         {
@@ -382,6 +392,13 @@
           "to": "sales-estimator.js",
           "symbols": [
             "e"
+          ]
+        },
+        {
+          "from": "png-runtime.js",
+          "to": "sales-estimator.js",
+          "symbols": [
+            "timer"
           ]
         },
         {
@@ -1257,6 +1274,7 @@
     "sales-increment.html": {
       "loadOrder": [
         "image-fonts.js",
+        "png-runtime.js",
         "csv-utils.js",
         "sales-long-data.js",
         "site-shell.js",
@@ -1265,7 +1283,7 @@
         "studio-copy.js",
         "sales-increment.js"
       ],
-      "scriptCount": 8,
+      "scriptCount": 9,
       "duplicateDefines": [],
       "edges": [
         {
@@ -1274,6 +1292,13 @@
           "symbols": [
             "selected",
             "draw"
+          ]
+        },
+        {
+          "from": "png-runtime.js",
+          "to": "sales-increment.js",
+          "symbols": [
+            "start"
           ]
         },
         {
@@ -2603,7 +2628,7 @@
     {
       "file": "image-fonts.js",
       "type": "external",
-      "lines": 145,
+      "lines": 149,
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
@@ -2646,9 +2671,43 @@
       "calledBy": []
     },
     {
+      "file": "png-runtime.js",
+      "type": "external",
+      "lines": 106,
+      "usedByPages": [
+        "sales-estimator.html",
+        "sales-increment.html"
+      ],
+      "isShared": true,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "timer",
+          "targetFile": "sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "timer"
+          ]
+        },
+        {
+          "symbol": "start",
+          "targetFile": "sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "start"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
       "file": "poster-export.js",
       "type": "external",
-      "lines": 128,
+      "lines": 130,
       "usedByPages": [
         "sales-estimator.html"
       ],
@@ -2809,7 +2868,7 @@
     {
       "file": "sales-chart-layout.js",
       "type": "external",
-      "lines": 333,
+      "lines": 334,
       "usedByPages": [
         "sales-estimator.html",
         "sales-increment.html"
@@ -4847,6 +4906,7 @@
       "calledBy": [
         "csv-utils.js",
         "image-fonts.js",
+        "png-runtime.js",
         "sales-series.js",
         "sales-fusion.js",
         "research/shared/lifecycle-model.js",
@@ -5357,7 +5417,7 @@
     {
       "file": "studio/studio-export.js",
       "type": "external",
-      "lines": 121,
+      "lines": 169,
       "usedByPages": [
         "sales-estimator.html"
       ],
@@ -5776,7 +5836,7 @@
     {
       "file": "sales-studio.js",
       "type": "external",
-      "lines": 304,
+      "lines": 308,
       "usedByPages": [
         "sales-estimator.html"
       ],
@@ -7359,7 +7419,7 @@
     {
       "file": "sales-increment.js",
       "type": "external",
-      "lines": 1722,
+      "lines": 1751,
       "usedByPages": [
         "sales-increment.html"
       ],
@@ -7726,6 +7786,22 @@
           "kind": "function"
         },
         {
+          "name": "chartPngCache",
+          "kind": "object/var"
+        },
+        {
+          "name": "chartBlob",
+          "kind": "function"
+        },
+        {
+          "name": "chartWarm",
+          "kind": "object/var"
+        },
+        {
+          "name": "chartFonts",
+          "kind": "object/var"
+        },
+        {
           "name": "renderChartBlob",
           "kind": "function"
         },
@@ -7929,6 +8005,7 @@
       ],
       "calledBy": [
         "image-fonts.js",
+        "png-runtime.js",
         "site-shell.js",
         "iso-sales-week.js",
         "sales-chart-layout.js"

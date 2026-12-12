@@ -45,8 +45,12 @@
     const cache=await openCache();
     if(!cache)return false;
     const cached=await cache.match(entry.url);
+    if(entry.loading)return entry.loading;
     if(!cached)return false;
-    await activateFace(entry,await cached.arrayBuffer());
+    entry.loading=cached.arrayBuffer().then(buffer=>activateFace(entry,buffer)).catch(error=>{
+      entry.loading=null;throw error;
+    });
+    await entry.loading;
     return true;
   }
   function loadEntry(entry){
@@ -138,7 +142,7 @@
       return value;
     }finally{for(const name of methods)proto[name]=originals[name];}
   }
-  // Warm lightweight mono font for previews immediately; keep large CJK fonts cache-only until export.
+  // Warm lightweight mono font for previews immediately; page-specific idle jobs prepare the required CJK fonts.
   const ready=warmPreview();
   root.ImageFonts=Object.freeze({sans,mono,serif,ready,prepare,guard});
 })(window);

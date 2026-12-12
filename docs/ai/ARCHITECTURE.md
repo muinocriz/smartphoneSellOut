@@ -21,6 +21,13 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 - **D1 快照与 GitHub CSV 同步**：`readPublicSnapshot` 在单批次读取四表与版本，供 GitHub Pages 构建快照与派生 `weekly-sales-panel`。Pages 同步前可将四份正式 CSV 变更增量导入 D1（以持久化的 GitHub 提交为基线，保留库内冲突与仅存于 D1 的记录），结果经 iCloud SMTP 发邮件并记入 `github_csv_sync_runs`。
 - **静态构建与部署保护**：主站仅由 Cloudflare Workers Builds 的 `master` 自动部署；`npm run build:worker` 经 `scripts/guard-worker-deploy.mjs` 检查 CI 与分支，`npm run deploy` 拒绝手动执行。`npm run build` 调用 `scripts/build-cloudflare.mjs` 按 `studio-assets.mjs` 生成 `dist/`（含 `dist/studio/` 与 `dist/docs/` 架构看板），部署细节见 [部署指南](../CLOUDFLARE_DEPLOYMENT.md)。
 
+## PNG 预生成与计时
+
+- 销量增量追踪模块加载默认文案后在空闲时准备字体。图表稳定 550 毫秒后先生成桌面版，再生成手机版。手机版沿用原 ECharts 资源，预生成可能提前触发外部请求。热销机型与榜单研究模块在打开出图工作台后预热字体，预览稳定 700 毫秒后准备当前可发布图卡。页面隐藏或浏览器启用节省流量模式时跳过主动预生成。
+- 点击时重新捕获快照，以实际绘制输入匹配 PNG。每页仅保留最近两项，文件名按本次操作生成。相同输入可复用进行中的任务，失败移除并允许下次重试。高清工作台按顺序绘制，双版本、批量导出逐张匹配。图片缓存仅在本页内存中，字体继续使用原有缓存和授权校验。
+- 在浏览器控制台执行 `console.table(PngRuntime.history())` 查看最近 50 条记录，执行 `PngRuntime.debug = true` 打开后续实时输出。计时单位为毫秒，记录不含原始数据、文件名或图片。缓存状态包括 `hit`（直接复用）、`joined`（等待已有任务）、`miss`（重新生成）、`mixed`（批量混合）。
+- `snapshot`、`key` 为快照与匹配开销，`fonts`、`library` 可并行。绘图、SVG 解码、PNG 编码、格式转换、等待已有任务和 ZIP 打包分别记为 `draw`、`decode`、`encode`、`convert`、`wait` 和 `zip`。命中缓存时不再列出已跳过的绘制阶段。`clipboard` 只统计 PNG 就绪到剪贴板写入完成的时间，`download` 统计触发下载，不包括文件落盘。`total` 为当前操作总耗时，各阶段存在并行，不能简单相加。
+
 ## 销量增量追踪模块
 
 - 每次切换数据源、增删周或重置都会清空机型序列缓存。单机编辑按机型失效，估算模式、趋势窗口和误差参数参与缓存判断。拖动范围按帧更新，聚焦与调整宽度只重绘图表和图例。

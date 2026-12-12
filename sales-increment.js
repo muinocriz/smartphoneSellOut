@@ -691,6 +691,7 @@ function draw({resetRange=false}={}){
   byId('errorRateLabel').hidden=!allowErrorBand||byId('errorBand').value==='off';
 }
 function drawChartAndLegend(){
+  chartWarm?.schedule();
   const {sets}=current;
   const svg=document.getElementById('incrementChart');
   const w=Math.max(300,Math.round(svg.getBoundingClientRect().width)||800);
@@ -1083,7 +1084,7 @@ function chartColors(){
   return {paper:themeColor('--paper'),ink:themeColor('--ink'),grid:themeColor('--grid'),sub:themeColor('--sub')};
 }
 
-function exportMobileChart(echarts,{chart,log,footer:footerText,colors,metric,showBand,bandNote}){
+function exportMobileChart(echarts,{chart,log,footer:footerText,colors,metric,showBand,bandNote},timing){
   const size=SalesChartLayout.exportSize();
   const {W,H}=size;
   const theme={
@@ -1138,7 +1139,7 @@ function exportMobileChart(echarts,{chart,log,footer:footerText,colors,metric,sh
   return SalesChartLayout.renderPNG(echarts,size,footer.height,theme.pn,inst=>{
     inst.setOption(opt);
     layout.placeLabels(inst,{sel,datas,o,base:[...layout.mobileList(o),...footer.graphic]},o.lo,o.hi);
-  });
+  },timing);
 }
 
 function captureChartExport(mobile){
@@ -1171,18 +1172,38 @@ function captureChartExport(mobile){
   });
 }
 
-async function renderChartBlob(snapshot,job){
-  const {chart,mobile,log,filename,footer,heading,bandNote,colors}=snapshot;
-  const [library]=await Promise.all([mobile?loadExportChartLibrary():null,ImageFonts.prepare()]);
-  job.phase='rendering';
+const chartPngCache=window.PngRuntime?.cache(2);
+function chartBlob(snapshot,t){
+  const {filename,chart,...visual}=snapshot;
+  const key={...visual,sets:chart.sets,labelsByTick:chart.ticks.map(x=>chart.rangeLabel(x))};
+  return chartPngCache.get(key,()=>renderChartBlob(snapshot,t),t);
+}
+const chartWarm=window.PngRuntime?.idle(async valid=>{
+  if(!incrementCopyReady||activeEdit||chartExportJob||!current?.sets.length)return;
+  for(const mobile of [false,true]){
+    if(!valid()||chartExportJob||activeEdit)return;
+    const t=PngRuntime.trace(mobile?'mobile.prepare':'desktop.prepare');
+    try{
+      const snap=t.measure('snapshot',()=>captureChartExport(mobile));
+      await chartBlob(snap,t);
+      t.finish();
+    }catch{t.finish(false)}
+  }
+});
+const chartFonts=window.PngRuntime?.idle(()=>PngRuntime.warmFonts(),80);
+async function renderChartBlob(snapshot,t){
+  const {chart,mobile,log,footer,heading,bandNote,colors}=snapshot;
+  const [library]=await Promise.all([
+    mobile?t.measure('library',loadExportChartLibrary):null,
+    t.measure('fonts',()=>ImageFonts.prepare())
+  ]);
   if(mobile){
-    const url=ImageFonts.guard(()=>exportMobileChart(library,snapshot));
-    const res=await fetch(url);
-    return {blob:await res.blob(),filename};
+    const url=t.measure('draw',()=>ImageFonts.guard(()=>exportMobileChart(library,snapshot,t)));
+    return t.measure('convert',async()=> (await fetch(url)).blob());
   }
   const width=1200,base=675,scale=2;
   const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),font='14px '+bodyFont;
-  const {svg,chartText,chartH,notes}=ImageFonts.guard(()=>{
+  const {svg,chartText,chartH,notes}=t.measure('draw',()=>ImageFonts.guard(()=>{
   ctx.font=font;
   const lines=text=>{
     const result=[];
@@ -1207,11 +1228,11 @@ async function renderChartBlob(snapshot,job){
   svg.setAttribute('width',width);svg.setAttribute('height',chartH);
   const chartText=takeChartText(svg);
   return {svg,chartText,chartH,notes};
-  });
+  }));
   const url=URL.createObjectURL(new Blob([new XMLSerializer().serializeToString(svg)],{type:'image/svg+xml'}));
   try{
-    const img=new Image();img.src=url;await img.decode();
-    ImageFonts.guard(()=>{
+    const img=new Image();img.src=url;await t.measure('decode',()=>img.decode());
+    t.measure('draw',()=>ImageFonts.guard(()=>{
     ctx.drawImage(img,0,67);
     for(const label of chartText){
       ctx.font=label.font;ctx.fillStyle=label.fill;ctx.textAlign=label.align;ctx.textBaseline=label.baseline;
@@ -1226,11 +1247,11 @@ async function renderChartBlob(snapshot,job){
     ctx.textBaseline='alphabetic';
     let y=chartH+86;
     ctx.textAlign='left';ctx.font=font;ctx.fillStyle=colors.sub;for(const line of notes){ctx.fillText(line,18,y);y+=20}
-    });
-    const blob=await new Promise((resolve,reject)=>{
+    }));
+    const blob=await t.measure('encode',()=>new Promise((resolve,reject)=>{
       canvas.toBlob(b=>b?resolve(b):reject(Error('图像生成失败')),'image/png');
-    });
-    return {blob,filename};
+    }));
+    return blob;
   }finally{URL.revokeObjectURL(url);canvas.width=0;canvas.height=0}
 }
 async function copyImageBlob(blobPromise){
@@ -1269,26 +1290,31 @@ const chartExportButtons=[
 let chartExportJob=null,exportTaskId=0,exportStatusTimer=0;
 async function runChartExport(mobile,copy){
   if(chartExportJob)return;
-  const snapshot=captureChartExport(mobile);
+  const t=PngRuntime.trace((mobile?'mobile':'desktop')+(copy?'.copy':'.download'));
+  let snapshot;
+  try{snapshot=t.measure('snapshot',()=>captureChartExport(mobile))}catch(error){t.finish(false);throw error}
   const job={id:++exportTaskId,phase:'preparing'};
   chartExportJob=job;
   const status=byId('exportStatus');
   clearTimeout(exportStatusTimer);
   status.textContent=copy?'正在复制…':'正在生成 PNG…';
   for(const [id] of chartExportButtons)byId(id).disabled=true;
-  const rendering=renderChartBlob(snapshot,job).then(result=>{
-    job.phase='delivering';
-    return result;
-  });
+  let rendering;
   try{
-    if(copy)await copyImageBlob(rendering.then(({blob})=>blob));
-    else downloadChart(await rendering);
+    rendering=chartBlob(snapshot,t);
+    if(copy)await PngRuntime.copy(rendering,copyImageBlob,t);
+    else{
+      const blob=await rendering;
+      t.measure('download',()=>downloadChart({blob,filename:snapshot.filename}));
+    }
+    t.finish();
     if(job.id===exportTaskId){
       status.textContent=copy?(mobile?'已复制手机版 PNG 到剪贴板':'已复制桌面版 PNG 到剪贴板'):'已导出 PNG';
       exportStatusTimer=setTimeout(()=>{if(job.id===exportTaskId)status.textContent=''},3000);
     }
   }catch(error){
-    await rendering.catch(()=>{});
+    await rendering?.catch(()=>{});
+    t.finish(false);
     if(job.id===exportTaskId)status.textContent='';
     throw error;
   }finally{
@@ -1309,9 +1335,11 @@ const incrementFooter=byId('footer'),incrementFooterKey='increments.footer';
 byId('defaultFooter').onclick=()=>{
  if(!incrementCopyReady)return;
  incrementFooter.value=incrementFooter.defaultValue;
+ chartWarm?.schedule();
  try{localStorage.removeItem(incrementFooterKey)}catch{}
 };
 incrementFooter.oninput=()=>{
+ chartWarm?.schedule();
  if(!incrementCopyReady)return;
  try{
   if(incrementFooter.value===incrementFooter.defaultValue)localStorage.removeItem(incrementFooterKey);
@@ -1323,6 +1351,7 @@ StudioCopy.ready.then(config=>{
  incrementFooter.value=config.salesIncrement.footer;
  try{incrementFooter.value=localStorage.getItem(incrementFooterKey)??incrementFooter.value}catch{}
  incrementCopyReady=true;
+ chartFonts?.schedule();chartWarm?.schedule();
  incrementFooter.disabled=false;
  byId('defaultFooter').disabled=false;
 },error=>{

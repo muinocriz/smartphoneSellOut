@@ -290,7 +290,7 @@ brand,model,category,date,period,metric,value_wan,operator
 
 ## 销量增量追踪模块
 
-入口 `/sales-increment.html`，项目长表 `sales-long.csv`，页面和脚本为 `sales-increment.html`、`js/sales-increment.js`。本地导入也接受同一八字段格式。累计与直接周增量分别维护；仅相邻精确累计可生成精确差分，并优先于直接周增量。
+入口 `/sales-increment.html`，项目长表 `sales-long.csv`，`js/increment/` 按职责分文件，`js/sales-increment.js` 最后启动。页面脚本顺序与 `scripts/studio-assets.mjs` 的 `incrementScripts` 保持一致。本地导入也接受同一八字段格式。累计与直接周增量分别维护；仅相邻精确累计可生成精确差分，并优先于直接周增量。
 
 自然周和完整销售周使用共享 ISO 周工具。日期无效时仍可看自然周。多机比较、动态与自建列表、缺口估算和双尺寸 PNG 都使用当前数据。线性或趋势估算只处理有两端的区间，允许参考下限端点；含直接周记录的整个区间保留原始观测。计算值不写入 CSV。趋势不明显或样本不足时回退线性。
 

@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import { incrementScripts } from '../scripts/studio-assets.mjs';
 import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 
@@ -338,7 +339,7 @@ function createSandbox() {
     vm.runInContext(src, context, { filename: file });
   }
 
-  const incrementSrc = fs.readFileSync(path.join(ROOT, 'js/sales-increment.js'), 'utf8');
+  const incrementSrc = incrementScripts.map(file => fs.readFileSync(path.join(ROOT, file), 'utf8')).join('\n;\n');
   const exportTail = `
 ;globalThis.__testApi = {
   records, metadata, periods, selected, activeLists,

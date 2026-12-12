@@ -5,6 +5,8 @@ on:
     branches: [master]
     paths:
       - 'js/sales-increment.js'
+      - 'js/increment/*.js'
+      - 'scripts/studio-assets.mjs'
       - 'js/iso-sales-week.js'
       - 'js/sales-long-data.js'
       - 'js/csv-utils.js'
@@ -24,6 +26,8 @@ on:
     branches: [master]
     paths:
       - 'js/sales-increment.js'
+      - 'js/increment/*.js'
+      - 'scripts/studio-assets.mjs'
       - 'js/iso-sales-week.js'
       - 'js/sales-long-data.js'
       - 'js/csv-utils.js'

@@ -283,9 +283,20 @@ textarea{width:100%;min-height:190px;height:min(49vh,460px);padding:10px;border:
       "category": "data",
       "summary": "将微博市场份额周报转换为结构化数据。"
     },
+    "js/increment/core.js": { "category": "controller", "summary": "日期、颜色与共享状态。" },
+    "js/increment/series.js": { "category": "controller", "summary": "计算序列、插补与误差带。" },
+    "js/increment/lists.js": { "category": "controller", "summary": "机型选择与里程碑。" },
+    "js/increment/chart.js": { "category": "controller", "summary": "绘制趋势图并处理缩放。" },
+    "js/increment/export.js": { "category": "controller", "summary": "导出 PNG 和复制图表。" },
+    "js/increment/editor.js": { "category": "controller", "summary": "编辑销量记录与撤销。" },
+    "research/controller/panels.js": { "category": "controller", "summary": "创建专题与参数面板。" },
+    "research/controller/fusion.js": { "category": "controller", "summary": "构建融合样本与跨市场面板。" },
+    "research/controller/market.js": { "category": "controller", "summary": "加载市场数据与展示覆盖率。" },
+    "research/controller/groups.js": { "category": "controller", "summary": "编辑分组与代际配对。" },
+    "research/controller/publication.js": { "category": "controller", "summary": "生成研究快照与发布图卡。" },
     "js/sales-increment.js": {
       "category": "controller",
-      "summary": "管理销量来源、机型选择、销量计算、编辑、绘图与 PNG 导出。"
+      "summary": "管理销量来源、草稿恢复和页面启动。"
     },
     "sales-data-editor.html#inline-1": {
       "category": "controller",
@@ -587,14 +598,14 @@ textarea{width:100%;min-height:190px;height:min(49vh,460px);padding:10px;border:
         },
         {
           "stepNum": 3,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/series.js",
           "actionFn": "seriesRows",
           "detail": "根据所选机型与数据类型计算累计销量、周增量和可选误差带。",
           "domOrStateChange": "得到绘图序列"
         },
         {
           "stepNum": 4,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/chart.js",
           "actionFn": "plot",
           "detail": "按坐标轴、机型与周期设置刷新趋势。",
           "domOrStateChange": "更新趋势图"
@@ -610,21 +621,21 @@ textarea{width:100%;min-height:190px;height:min(49vh,460px);padding:10px;border:
       "steps": [
         {
           "stepNum": 1,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/lists.js",
           "actionFn": "applyKeys",
           "detail": "应用机型列表或筛选后的选择。",
           "domOrStateChange": "更新所选机型"
         },
         {
           "stepNum": 2,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/editor.js",
           "actionFn": "drawEditor / drawEditCell",
           "detail": "按选中机型和周次生成编辑单元格。",
           "domOrStateChange": "刷新销量编辑区"
         },
         {
           "stepNum": 3,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/editor.js",
           "actionFn": "saveEdit / openSpecialEdit",
           "detail": "按录入类型接收等值或特殊值。",
           "domOrStateChange": "更新当前编辑记录"
@@ -647,21 +658,21 @@ textarea{width:100%;min-height:190px;height:min(49vh,460px);padding:10px;border:
       "steps": [
         {
           "stepNum": 1,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/export.js",
           "actionFn": "captureChartExport",
           "detail": "获取当前指标准备导出快照。",
           "domOrStateChange": "冻结导出参数和图表数据"
         },
         {
           "stepNum": 2,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/export.js",
           "actionFn": "runChartExport / renderChartBlob",
           "detail": "按设备布局执行共享渲染流程。",
           "domOrStateChange": "生成 PNG Blob"
         },
         {
           "stepNum": 3,
-          "fileId": "js/sales-increment.js",
+          "fileId": "js/increment/export.js",
           "actionFn": "downloadChart / copyImageBlob",
           "detail": "根据用户动作交付渲染结果。",
           "domOrStateChange": "触发下载或写入剪贴板"
@@ -848,7 +859,7 @@ textarea{width:100%;min-height:190px;height:min(49vh,460px);padding:10px;border:
       "steps": [
         {
           "stepNum": 1,
-          "fileId": "research/controller.js",
+          "fileId": "research/controller/market.js",
           "actionFn": "ensureMarketData",
           "detail": "准备专题所需的周度市场份额。",
           "domOrStateChange": "获取周度市场输入"

@@ -1,7 +1,6 @@
 {
   "runtimeGroups": {
     "browser": [
-      "js/brand-utils.js",
       "charts/poster-chart-layout.js",
       "charts/poster-frame.js",
       "charts/poster-layout.js",
@@ -15,8 +14,15 @@
       "charts/research-chart-lines.js",
       "charts/research-chart-market.js",
       "charts/research-poster.js",
+      "js/brand-utils.js",
       "js/csv-utils.js",
       "js/image-fonts.js",
+      "js/increment/chart.js",
+      "js/increment/core.js",
+      "js/increment/editor.js",
+      "js/increment/export.js",
+      "js/increment/lists.js",
+      "js/increment/series.js",
       "js/iso-sales-week.js",
       "js/market-share-data.js",
       "js/model-master.js",
@@ -27,8 +33,29 @@
       "js/poster-watermark.js",
       "js/product-research.js",
       "js/research-charts.js",
+      "js/sales-chart-layout.js",
+      "js/sales-estimate-archive.js",
+      "js/sales-estimator.js",
+      "js/sales-fusion.js",
+      "js/sales-increment.js",
+      "js/sales-long-data.js",
+      "js/sales-poster.js",
+      "js/sales-series.js",
+      "js/sales-studio.js",
+      "js/sales-tracking.js",
+      "js/site-shell.js",
+      "js/studio-copy.js",
+      "js/studio-panel-layout.js",
+      "js/studio-preferences.js",
+      "js/weibo-market-parser.js",
+      "js/weibo-sales-parser.js",
       "research/context.js",
       "research/controller.js",
+      "research/controller/fusion.js",
+      "research/controller/groups.js",
+      "research/controller/market.js",
+      "research/controller/panels.js",
+      "research/controller/publication.js",
       "research/filters.js",
       "research/preferences.js",
       "research/registry.js",
@@ -54,27 +81,11 @@
       "research/topics/product-structure.js",
       "research/topics/tier-comparison.js",
       "research/ui-common.js",
-      "js/sales-chart-layout.js",
-      "js/sales-estimate-archive.js",
-      "js/sales-estimator.js",
-      "js/sales-fusion.js",
-      "js/sales-increment.js",
-      "js/sales-long-data.js",
-      "js/sales-poster.js",
-      "js/sales-series.js",
-      "js/sales-studio.js",
-      "js/sales-tracking.js",
-      "js/site-shell.js",
-      "js/studio-copy.js",
-      "js/studio-panel-layout.js",
-      "js/studio-preferences.js",
       "studio/studio-export.js",
       "studio/studio-poster-copy.js",
       "studio/studio-publication-preferences.js",
       "studio/studio-publication.js",
-      "studio/studio-weibo.js",
-      "js/weibo-market-parser.js",
-      "js/weibo-sales-parser.js"
+      "studio/studio-weibo.js"
     ],
     "dynamic": [
       "js/ranking-scan.js",
@@ -98,8 +109,9 @@
       "scripts/package-estimator.mjs",
       "scripts/prepare-image-fonts.mjs",
       "scripts/scan-deps.mjs",
+      "scripts/studio-assets.mjs",
       "scripts/sync-github-csv.mjs",
-      "scripts/studio-assets.mjs"
+      "scripts/tmp-scan.mjs"
     ],
     "services": [
       "services/data-mcp/src.mjs"
@@ -110,7 +122,7 @@
       "tests/sales-increment.test.mjs"
     ]
   },
-  "generatedAt": "2026-12-12T20:26:13.733Z",
+  "generatedAt": "2026-12-12T20:54:39.147Z",
   "entries": [
     "index.html",
     "sales-data-editor.html",
@@ -119,7 +131,7 @@
   ],
   "summary": {
     "totalPages": 4,
-    "totalReferencedJs": 74,
+    "totalReferencedJs": 85,
     "sharedJsCount": 11,
     "unreferencedJsCount": 0
   },
@@ -374,10 +386,15 @@
         "research/preferences.js",
         "research/ui-common.js",
         "research/context.js",
+        "research/controller/panels.js",
+        "research/controller/fusion.js",
+        "research/controller/groups.js",
+        "research/controller/market.js",
+        "research/controller/publication.js",
         "research/controller.js",
         "js/sales-estimate-archive.js"
       ],
-      "scriptCount": 71,
+      "scriptCount": 76,
       "duplicateDefines": [],
       "edges": [
         {
@@ -1189,20 +1206,47 @@
           ]
         },
         {
-          "from": "research/controller.js",
+          "from": "research/controller/panels.js",
+          "to": "js/sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/controller/fusion.js",
+          "to": "js/sales-estimator.js",
+          "symbols": [
+            "e"
+          ]
+        },
+        {
+          "from": "research/controller/groups.js",
+          "to": "js/sales-estimator.js",
+          "symbols": [
+            "$",
+            "mode"
+          ]
+        },
+        {
+          "from": "research/controller/market.js",
+          "to": "js/sales-estimator.js",
+          "symbols": [
+            "$"
+          ]
+        },
+        {
+          "from": "research/controller/publication.js",
           "to": "js/sales-estimator.js",
           "symbols": [
             "$",
             "mode",
-            "e",
             "notify"
           ]
         },
         {
-          "from": "research/controller.js",
+          "from": "research/controller/publication.js",
           "to": "js/sales-studio.js",
           "symbols": [
-            "exportCSVBlob",
             "socialPalettes",
             "socialState",
             "watermarkState",
@@ -1211,24 +1255,40 @@
           ]
         },
         {
-          "from": "research/controller.js",
-          "to": "js/research-charts.js",
-          "symbols": [
-            "ResearchCharts"
-          ]
-        },
-        {
-          "from": "research/controller.js",
+          "from": "research/controller/publication.js",
           "to": "js/poster-typography.js",
           "symbols": [
             "PosterTypography"
           ]
         },
         {
-          "from": "research/controller.js",
+          "from": "research/controller/publication.js",
           "to": "js/sales-poster.js",
           "symbols": [
             "exportResearchChartPNG"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "js/sales-estimator.js",
+          "symbols": [
+            "$",
+            "mode",
+            "e"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "js/sales-studio.js",
+          "symbols": [
+            "exportCSVBlob"
+          ]
+        },
+        {
+          "from": "research/controller.js",
+          "to": "js/research-charts.js",
+          "symbols": [
+            "ResearchCharts"
           ]
         },
         {
@@ -1281,16 +1341,28 @@
         "js/iso-sales-week.js",
         "js/sales-chart-layout.js",
         "js/studio-copy.js",
+        "js/increment/core.js",
+        "js/increment/series.js",
+        "js/increment/lists.js",
+        "js/increment/chart.js",
+        "js/increment/export.js",
+        "js/increment/editor.js",
         "js/sales-increment.js"
       ],
-      "scriptCount": 9,
+      "scriptCount": 15,
       "duplicateDefines": [],
       "edges": [
         {
           "from": "js/image-fonts.js",
-          "to": "js/sales-increment.js",
+          "to": "js/increment/core.js",
           "symbols": [
-            "selected",
+            "selected"
+          ]
+        },
+        {
+          "from": "js/image-fonts.js",
+          "to": "js/increment/chart.js",
+          "symbols": [
             "draw"
           ]
         },
@@ -1303,7 +1375,7 @@
         },
         {
           "from": "js/site-shell.js",
-          "to": "js/sales-increment.js",
+          "to": "js/increment/chart.js",
           "symbols": [
             "current"
           ]
@@ -1312,23 +1384,308 @@
           "from": "js/iso-sales-week.js",
           "to": "js/sales-increment.js",
           "symbols": [
-            "start",
+            "start"
+          ]
+        },
+        {
+          "from": "js/iso-sales-week.js",
+          "to": "js/increment/core.js",
+          "symbols": [
             "monday"
           ]
         },
         {
           "from": "js/sales-chart-layout.js",
-          "to": "js/sales-increment.js",
+          "to": "js/increment/chart.js",
           "symbols": [
             "fitText",
             "segHitsBox"
           ]
         },
         {
-          "from": "js/sales-increment.js",
+          "from": "js/increment/core.js",
+          "to": "js/increment/editor.js",
+          "symbols": [
+            "activeEdit"
+          ]
+        },
+        {
+          "from": "js/increment/core.js",
+          "to": "js/increment/lists.js",
+          "symbols": [
+            "syncBrand",
+            "choices"
+          ]
+        },
+        {
+          "from": "js/increment/core.js",
+          "to": "js/increment/chart.js",
+          "symbols": [
+            "draw"
+          ]
+        },
+        {
+          "from": "js/increment/core.js",
+          "to": "js/sales-increment.js",
+          "symbols": [
+            "sourceText"
+          ]
+        },
+        {
+          "from": "js/increment/series.js",
+          "to": "js/increment/core.js",
+          "symbols": [
+            "records",
+            "byId",
+            "metadata",
+            "periods",
+            "monday"
+          ]
+        },
+        {
+          "from": "js/increment/series.js",
+          "to": "js/sales-increment.js",
+          "symbols": [
+            "start"
+          ]
+        },
+        {
+          "from": "js/increment/lists.js",
+          "to": "js/increment/core.js",
+          "symbols": [
+            "metadata",
+            "records",
+            "monday",
+            "weekMs",
+            "savedLists",
+            "byId",
+            "selected",
+            "styles",
+            "brandDotColor",
+            "selectFilter",
+            "periods"
+          ]
+        },
+        {
+          "from": "js/increment/lists.js",
+          "to": "js/increment/editor.js",
+          "symbols": [
+            "activeEdit",
+            "drawEditor"
+          ]
+        },
+        {
+          "from": "js/increment/lists.js",
+          "to": "js/increment/chart.js",
+          "symbols": [
+            "draw"
+          ]
+        },
+        {
+          "from": "js/increment/lists.js",
+          "to": "js/increment/series.js",
+          "symbols": [
+            "groupRecordsByKey",
+            "seriesRows"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
+          "to": "js/increment/lists.js",
+          "symbols": [
+            "svgNS",
+            "nameOf"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
+          "to": "js/increment/core.js",
+          "symbols": [
+            "periods",
+            "byId",
+            "selected",
+            "styles",
+            "focused",
+            "isoWeekLabel",
+            "filterLabel",
+            "display"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
+          "to": "js/sales-increment.js",
+          "symbols": [
+            "hasDraft",
+            "start"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
+          "to": "js/increment/series.js",
+          "symbols": [
+            "groupRecordsByKey",
+            "seriesRows",
+            "errorBandActive",
+            "errorBandSpans"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
+          "to": "js/increment/export.js",
+          "symbols": [
+            "chartWarm",
+            "chartColors"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
           "to": "js/sales-chart-layout.js",
           "symbols": [
             "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "js/increment/chart.js",
+          "to": "js/increment/editor.js",
+          "symbols": [
+            "activeEdit"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/sales-chart-layout.js",
+          "symbols": [
+            "SalesChartLayout"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/increment/series.js",
+          "symbols": [
+            "errorBandSpans",
+            "errorBandActive",
+            "errorBandNote"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/sales-increment.js",
+          "symbols": [
+            "start"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/increment/chart.js",
+          "symbols": [
+            "bodyFont",
+            "numberFont",
+            "current",
+            "lastVisible",
+            "plot",
+            "draw"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/increment/core.js",
+          "symbols": [
+            "themeColor",
+            "byId",
+            "metadata",
+            "savedLists"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/increment/editor.js",
+          "symbols": [
+            "activeEdit"
+          ]
+        },
+        {
+          "from": "js/increment/export.js",
+          "to": "js/increment/lists.js",
+          "symbols": [
+            "nameOf",
+            "presets",
+            "activeLists",
+            "svgNS",
+            "saveLists"
+          ]
+        },
+        {
+          "from": "js/increment/editor.js",
+          "to": "js/increment/core.js",
+          "symbols": [
+            "byId",
+            "display",
+            "records",
+            "isoWeekLabel",
+            "selected",
+            "periods",
+            "monday",
+            "weekMs",
+            "iso"
+          ]
+        },
+        {
+          "from": "js/increment/editor.js",
+          "to": "js/increment/series.js",
+          "symbols": [
+            "invalidateSeries"
+          ]
+        },
+        {
+          "from": "js/increment/editor.js",
+          "to": "js/sales-increment.js",
+          "symbols": [
+            "persistDraft"
+          ]
+        },
+        {
+          "from": "js/increment/editor.js",
+          "to": "js/increment/lists.js",
+          "symbols": [
+            "renderLists",
+            "nameOf"
+          ]
+        },
+        {
+          "from": "js/increment/editor.js",
+          "to": "js/increment/chart.js",
+          "symbols": [
+            "draw"
+          ]
+        },
+        {
+          "from": "js/sales-increment.js",
+          "to": "js/increment/core.js",
+          "symbols": [
+            "records",
+            "metadata",
+            "periods",
+            "selected",
+            "byId",
+            "monday",
+            "weekMs",
+            "iso",
+            "styles",
+            "assignColors",
+            "selectFilter",
+            "savedLists"
+          ]
+        },
+        {
+          "from": "js/sales-increment.js",
+          "to": "js/increment/editor.js",
+          "symbols": [
+            "initialPeriods",
+            "initial",
+            "activeEdit",
+            "editHistory",
+            "specialDialog",
+            "refresh"
           ]
         },
         {
@@ -1336,6 +1693,34 @@
           "to": "js/site-shell.js",
           "symbols": [
             "SalesSite"
+          ]
+        },
+        {
+          "from": "js/sales-increment.js",
+          "to": "js/increment/lists.js",
+          "symbols": [
+            "activeLists",
+            "incrementBrandKey",
+            "brandDisplayName",
+            "renderCategoryFilters",
+            "brandTopKeys",
+            "presetCount",
+            "choices"
+          ]
+        },
+        {
+          "from": "js/sales-increment.js",
+          "to": "js/increment/series.js",
+          "symbols": [
+            "invalidateSeries"
+          ]
+        },
+        {
+          "from": "js/sales-increment.js",
+          "to": "js/increment/chart.js",
+          "symbols": [
+            "current",
+            "draw"
           ]
         }
       ]
@@ -1453,7 +1838,7 @@
         },
         {
           "symbol": "current",
-          "targetFile": "js/sales-increment.js",
+          "targetFile": "js/increment/chart.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -1494,7 +1879,7 @@
         },
         {
           "symbol": "monday",
-          "targetFile": "js/sales-increment.js",
+          "targetFile": "js/increment/core.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2648,7 +3033,7 @@
         },
         {
           "symbol": "selected",
-          "targetFile": "js/sales-increment.js",
+          "targetFile": "js/increment/core.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2659,7 +3044,7 @@
         },
         {
           "symbol": "draw",
-          "targetFile": "js/sales-increment.js",
+          "targetFile": "js/increment/chart.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2883,7 +3268,7 @@
       "calls": [
         {
           "symbol": "fitText",
-          "targetFile": "js/sales-increment.js",
+          "targetFile": "js/increment/chart.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2894,7 +3279,7 @@
         },
         {
           "symbol": "segHitsBox",
-          "targetFile": "js/sales-increment.js",
+          "targetFile": "js/increment/chart.js",
           "pages": [
             "sales-increment.html"
           ],
@@ -2912,7 +3297,8 @@
         "charts/research-chart-board-flow.js",
         "charts/research-poster.js",
         "research/topics/model-trend.js",
-        "js/sales-increment.js"
+        "js/increment/chart.js",
+        "js/increment/export.js"
       ]
     },
     {
@@ -2953,7 +3339,7 @@
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
         "js/sales-studio.js",
-        "research/controller.js"
+        "research/controller/publication.js"
       ]
     },
     {
@@ -4592,7 +4978,7 @@
         "charts/poster-png-export.js",
         "studio/studio-export.js",
         "js/sales-studio.js",
-        "research/controller.js"
+        "research/controller/publication.js"
       ]
     },
     {
@@ -4942,6 +5328,11 @@
         "research/topics/brand-concentration.js",
         "research/preferences.js",
         "research/ui-common.js",
+        "research/controller/panels.js",
+        "research/controller/fusion.js",
+        "research/controller/groups.js",
+        "research/controller/market.js",
+        "research/controller/publication.js",
         "research/controller.js",
         "js/sales-estimate-archive.js"
       ]
@@ -6361,6 +6752,7 @@
         "studio/studio-publication.js",
         "studio/studio-export.js",
         "studio/studio-publication-preferences.js",
+        "research/controller/publication.js",
         "research/controller.js",
         "js/sales-estimate-archive.js"
       ]
@@ -7047,9 +7439,55 @@
       "calledBy": []
     },
     {
-      "file": "research/controller.js",
+      "file": "research/controller/panels.js",
       "type": "external",
-      "lines": 1129,
+      "lines": 107,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "js/sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/controller/fusion.js",
+      "type": "external",
+      "lines": 80,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "e",
+          "targetFile": "js/sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/controller/groups.js",
+      "type": "external",
+      "lines": 190,
       "usedByPages": [
         "sales-estimator.html"
       ],
@@ -7076,38 +7514,63 @@
           "usages": [
             "mode"
           ]
-        },
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/controller/market.js",
+      "type": "external",
+      "lines": 149,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
         {
-          "symbol": "e",
+          "symbol": "$",
           "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
           "usages": [
-            "e",
-            "e()"
+            "$()",
+            "$"
           ]
-        },
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/controller/publication.js",
+      "type": "external",
+      "lines": 103,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
         {
-          "symbol": "exportCSVBlob",
-          "targetFile": "js/sales-studio.js",
+          "symbol": "$",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
           "usages": [
-            "exportCSVBlob()"
+            "$()",
+            "$"
           ]
         },
         {
-          "symbol": "ResearchCharts",
-          "targetFile": "js/research-charts.js",
+          "symbol": "mode",
+          "targetFile": "js/sales-estimator.js",
           "pages": [
             "sales-estimator.html"
           ],
           "usages": [
-            "ResearchCharts",
-            "ResearchCharts.svgLine()",
-            "ResearchCharts.renderComposition()"
+            "mode"
           ]
         },
         {
@@ -7190,6 +7653,73 @@
           ],
           "usages": [
             "applyResearchTopicToStudio()"
+          ]
+        }
+      ],
+      "calledBy": []
+    },
+    {
+      "file": "research/controller.js",
+      "type": "external",
+      "lines": 635,
+      "usedByPages": [
+        "sales-estimator.html"
+      ],
+      "isShared": false,
+      "defines": [],
+      "calls": [
+        {
+          "symbol": "$",
+          "targetFile": "js/sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "$()",
+            "$"
+          ]
+        },
+        {
+          "symbol": "mode",
+          "targetFile": "js/sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "mode"
+          ]
+        },
+        {
+          "symbol": "e",
+          "targetFile": "js/sales-estimator.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "e",
+            "e()"
+          ]
+        },
+        {
+          "symbol": "exportCSVBlob",
+          "targetFile": "js/sales-studio.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "exportCSVBlob()"
+          ]
+        },
+        {
+          "symbol": "ResearchCharts",
+          "targetFile": "js/research-charts.js",
+          "pages": [
+            "sales-estimator.html"
+          ],
+          "usages": [
+            "ResearchCharts",
+            "ResearchCharts.svgLine()",
+            "ResearchCharts.renderComposition()"
           ]
         }
       ],
@@ -7417,9 +7947,9 @@
       "calledBy": []
     },
     {
-      "file": "js/sales-increment.js",
+      "file": "js/increment/core.js",
       "type": "external",
-      "lines": 1751,
+      "lines": 71,
       "usedByPages": [
         "sales-increment.html"
       ],
@@ -7516,7 +8046,80 @@
         {
           "name": "weekMs",
           "kind": "object/var"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "activeEdit",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeEdit"
+          ]
         },
+        {
+          "symbol": "syncBrand",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "syncBrand()"
+          ]
+        },
+        {
+          "symbol": "draw",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "draw()"
+          ]
+        },
+        {
+          "symbol": "sourceText",
+          "targetFile": "js/sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "sourceText"
+          ]
+        },
+        {
+          "symbol": "choices",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "choices()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "js/image-fonts.js",
+        "js/iso-sales-week.js",
+        "js/increment/series.js",
+        "js/increment/lists.js",
+        "js/increment/chart.js",
+        "js/increment/export.js",
+        "js/increment/editor.js",
+        "js/sales-increment.js"
+      ]
+    },
+    {
+      "file": "js/increment/series.js",
+      "type": "external",
+      "lines": 179,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
         {
           "name": "indexedRecords",
           "kind": "object/var"
@@ -7564,7 +8167,89 @@
         {
           "name": "trendSlope",
           "kind": "function"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "records",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "records",
+            "records.filter()"
+          ]
         },
+        {
+          "symbol": "byId",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "byId()"
+          ]
+        },
+        {
+          "symbol": "metadata",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "metadata"
+          ]
+        },
+        {
+          "symbol": "periods",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "periods",
+            "periods.map()"
+          ]
+        },
+        {
+          "symbol": "monday",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "monday()"
+          ]
+        },
+        {
+          "symbol": "start",
+          "targetFile": "js/sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "start"
+          ]
+        }
+      ],
+      "calledBy": [
+        "js/increment/lists.js",
+        "js/increment/chart.js",
+        "js/increment/export.js",
+        "js/increment/editor.js",
+        "js/sales-increment.js"
+      ]
+    },
+    {
+      "file": "js/increment/lists.js",
+      "type": "external",
+      "lines": 369,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
         {
           "name": "nameOf",
           "kind": "function"
@@ -7672,7 +8357,197 @@
         {
           "name": "svgNS",
           "kind": "object/var"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "metadata",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "metadata"
+          ]
         },
+        {
+          "symbol": "records",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "records",
+            "records.filter()"
+          ]
+        },
+        {
+          "symbol": "monday",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "monday()"
+          ]
+        },
+        {
+          "symbol": "weekMs",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "weekMs"
+          ]
+        },
+        {
+          "symbol": "savedLists",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "savedLists",
+            "savedLists.findIndex()",
+            "savedLists.push()",
+            "savedLists.splice()"
+          ]
+        },
+        {
+          "symbol": "byId",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "byId()"
+          ]
+        },
+        {
+          "symbol": "selected",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selected",
+            "selected.delete()",
+            "selected.has()",
+            "selected.add()",
+            "selected.clear()"
+          ]
+        },
+        {
+          "symbol": "styles",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "styles",
+            "styles.get()"
+          ]
+        },
+        {
+          "symbol": "brandDotColor",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "brandDotColor()"
+          ]
+        },
+        {
+          "symbol": "activeEdit",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeEdit"
+          ]
+        },
+        {
+          "symbol": "draw",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "draw()"
+          ]
+        },
+        {
+          "symbol": "drawEditor",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "drawEditor()"
+          ]
+        },
+        {
+          "symbol": "selectFilter",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selectFilter()"
+          ]
+        },
+        {
+          "symbol": "periods",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "periods",
+            "periods.slice()"
+          ]
+        },
+        {
+          "symbol": "groupRecordsByKey",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "groupRecordsByKey()"
+          ]
+        },
+        {
+          "symbol": "seriesRows",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "seriesRows()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "js/increment/core.js",
+        "js/increment/chart.js",
+        "js/increment/export.js",
+        "js/increment/editor.js",
+        "js/sales-increment.js"
+      ]
+    },
+    {
+      "file": "js/increment/chart.js",
+      "type": "external",
+      "lines": 351,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
         {
           "name": "svgNode",
           "kind": "function"
@@ -7756,7 +8631,236 @@
         {
           "name": "chartWidth",
           "kind": "object/var"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "svgNS",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "svgNS"
+          ]
         },
+        {
+          "symbol": "periods",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "periods"
+          ]
+        },
+        {
+          "symbol": "byId",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "byId()"
+          ]
+        },
+        {
+          "symbol": "hasDraft",
+          "targetFile": "js/sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "hasDraft()"
+          ]
+        },
+        {
+          "symbol": "groupRecordsByKey",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "groupRecordsByKey()"
+          ]
+        },
+        {
+          "symbol": "selected",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selected",
+            "selected.has()"
+          ]
+        },
+        {
+          "symbol": "styles",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "styles",
+            "styles.get()"
+          ]
+        },
+        {
+          "symbol": "seriesRows",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "seriesRows()"
+          ]
+        },
+        {
+          "symbol": "focused",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "focused"
+          ]
+        },
+        {
+          "symbol": "start",
+          "targetFile": "js/sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "start"
+          ]
+        },
+        {
+          "symbol": "isoWeekLabel",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "isoWeekLabel()"
+          ]
+        },
+        {
+          "symbol": "filterLabel",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "filterLabel()"
+          ]
+        },
+        {
+          "symbol": "nameOf",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "nameOf()"
+          ]
+        },
+        {
+          "symbol": "display",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "display()"
+          ]
+        },
+        {
+          "symbol": "chartWarm",
+          "targetFile": "js/increment/export.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "chartWarm",
+            "chartWarm.schedule()"
+          ]
+        },
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "js/sales-chart-layout.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.logAxis()",
+            "SalesChartLayout.integerAxis()",
+            "SalesChartLayout.formatSales()"
+          ]
+        },
+        {
+          "symbol": "chartColors",
+          "targetFile": "js/increment/export.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "chartColors()"
+          ]
+        },
+        {
+          "symbol": "errorBandActive",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "errorBandActive()"
+          ]
+        },
+        {
+          "symbol": "errorBandSpans",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "errorBandSpans()"
+          ]
+        },
+        {
+          "symbol": "activeEdit",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeEdit"
+          ]
+        }
+      ],
+      "calledBy": [
+        "js/image-fonts.js",
+        "js/site-shell.js",
+        "js/sales-chart-layout.js",
+        "js/increment/core.js",
+        "js/increment/lists.js",
+        "js/increment/export.js",
+        "js/increment/editor.js",
+        "js/sales-increment.js"
+      ]
+    },
+    {
+      "file": "js/increment/export.js",
+      "type": "external",
+      "lines": 412,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
         {
           "name": "takeChartText",
           "kind": "function"
@@ -7848,7 +8952,242 @@
         {
           "name": "incrementFooterKey",
           "kind": "object/var"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "SalesChartLayout",
+          "targetFile": "js/sales-chart-layout.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "SalesChartLayout",
+            "SalesChartLayout.observedLine()",
+            "SalesChartLayout.exportSize()",
+            "SalesChartLayout.needsBrand()",
+            "SalesChartLayout.create()",
+            "SalesChartLayout.logAxis()",
+            "SalesChartLayout.integerAxis()",
+            "SalesChartLayout.renderPNG()",
+            "SalesChartLayout.exportFilename()"
+          ]
         },
+        {
+          "symbol": "errorBandSpans",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "errorBandSpans()"
+          ]
+        },
+        {
+          "symbol": "start",
+          "targetFile": "js/sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "start"
+          ]
+        },
+        {
+          "symbol": "bodyFont",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "bodyFont"
+          ]
+        },
+        {
+          "symbol": "themeColor",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "themeColor()"
+          ]
+        },
+        {
+          "symbol": "numberFont",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "numberFont"
+          ]
+        },
+        {
+          "symbol": "activeEdit",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeEdit"
+          ]
+        },
+        {
+          "symbol": "byId",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "byId()"
+          ]
+        },
+        {
+          "symbol": "current",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "current"
+          ]
+        },
+        {
+          "symbol": "lastVisible",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "lastVisible()"
+          ]
+        },
+        {
+          "symbol": "metadata",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "metadata"
+          ]
+        },
+        {
+          "symbol": "nameOf",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "nameOf()"
+          ]
+        },
+        {
+          "symbol": "presets",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "presets()"
+          ]
+        },
+        {
+          "symbol": "activeLists",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeLists"
+          ]
+        },
+        {
+          "symbol": "errorBandActive",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "errorBandActive()"
+          ]
+        },
+        {
+          "symbol": "errorBandNote",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "errorBandNote()"
+          ]
+        },
+        {
+          "symbol": "svgNS",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "svgNS"
+          ]
+        },
+        {
+          "symbol": "plot",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "plot()"
+          ]
+        },
+        {
+          "symbol": "draw",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "draw()"
+          ]
+        },
+        {
+          "symbol": "savedLists",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "savedLists",
+            "savedLists.push()"
+          ]
+        },
+        {
+          "symbol": "saveLists",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "saveLists()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "js/increment/chart.js"
+      ]
+    },
+    {
+      "file": "js/increment/editor.js",
+      "type": "external",
+      "lines": 184,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
         {
           "name": "initial",
           "kind": "object/var"
@@ -7912,7 +9251,175 @@
         {
           "name": "refresh",
           "kind": "function"
+        }
+      ],
+      "calls": [
+        {
+          "symbol": "byId",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "byId()"
+          ]
         },
+        {
+          "symbol": "display",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "display()"
+          ]
+        },
+        {
+          "symbol": "invalidateSeries",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "invalidateSeries()"
+          ]
+        },
+        {
+          "symbol": "records",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "records",
+            "records.findIndex()",
+            "records.splice()",
+            "records.filter()",
+            "records.indexOf()"
+          ]
+        },
+        {
+          "symbol": "persistDraft",
+          "targetFile": "js/sales-increment.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "persistDraft()"
+          ]
+        },
+        {
+          "symbol": "renderLists",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "renderLists()"
+          ]
+        },
+        {
+          "symbol": "draw",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "draw()"
+          ]
+        },
+        {
+          "symbol": "nameOf",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "nameOf()"
+          ]
+        },
+        {
+          "symbol": "isoWeekLabel",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "isoWeekLabel()"
+          ]
+        },
+        {
+          "symbol": "selected",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selected"
+          ]
+        },
+        {
+          "symbol": "periods",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "periods",
+            "periods.at()",
+            "periods.push()",
+            "periods.pop()",
+            "periods.splice()"
+          ]
+        },
+        {
+          "symbol": "monday",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "monday()"
+          ]
+        },
+        {
+          "symbol": "weekMs",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "weekMs"
+          ]
+        },
+        {
+          "symbol": "iso",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "iso()"
+          ]
+        }
+      ],
+      "calledBy": [
+        "js/increment/core.js",
+        "js/increment/lists.js",
+        "js/increment/chart.js",
+        "js/increment/export.js",
+        "js/sales-increment.js"
+      ]
+    },
+    {
+      "file": "js/sales-increment.js",
+      "type": "external",
+      "lines": 187,
+      "usedByPages": [
+        "sales-increment.html"
+      ],
+      "isShared": false,
+      "defines": [
         {
           "name": "longCSV",
           "kind": "function"
@@ -7972,22 +9479,67 @@
       ],
       "calls": [
         {
-          "symbol": "SalesChartLayout",
-          "targetFile": "js/sales-chart-layout.js",
+          "symbol": "records",
+          "targetFile": "js/increment/core.js",
           "pages": [
             "sales-increment.html"
           ],
           "usages": [
-            "SalesChartLayout",
-            "SalesChartLayout.logAxis()",
-            "SalesChartLayout.integerAxis()",
-            "SalesChartLayout.formatSales()",
-            "SalesChartLayout.observedLine()",
-            "SalesChartLayout.exportSize()",
-            "SalesChartLayout.needsBrand()",
-            "SalesChartLayout.create()",
-            "SalesChartLayout.renderPNG()",
-            "SalesChartLayout.exportFilename()"
+            "records",
+            "records.map()",
+            "records.push()"
+          ]
+        },
+        {
+          "symbol": "metadata",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "metadata"
+          ]
+        },
+        {
+          "symbol": "periods",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "periods",
+            "periods.push()"
+          ]
+        },
+        {
+          "symbol": "initialPeriods",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "initialPeriods",
+            "initialPeriods.push()"
+          ]
+        },
+        {
+          "symbol": "initial",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "initial"
+          ]
+        },
+        {
+          "symbol": "activeEdit",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeEdit"
           ]
         },
         {
@@ -8001,14 +9553,243 @@
             "SalesSite.sessionWrite()",
             "SalesSite.sessionRead()"
           ]
+        },
+        {
+          "symbol": "selected",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selected",
+            "selected.clear()",
+            "selected.add()"
+          ]
+        },
+        {
+          "symbol": "activeLists",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "activeLists",
+            "activeLists.clear()",
+            "activeLists.add()"
+          ]
+        },
+        {
+          "symbol": "byId",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "byId()"
+          ]
+        },
+        {
+          "symbol": "monday",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "monday()"
+          ]
+        },
+        {
+          "symbol": "weekMs",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "weekMs"
+          ]
+        },
+        {
+          "symbol": "iso",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "iso()"
+          ]
+        },
+        {
+          "symbol": "invalidateSeries",
+          "targetFile": "js/increment/series.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "invalidateSeries()"
+          ]
+        },
+        {
+          "symbol": "editHistory",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "editHistory"
+          ]
+        },
+        {
+          "symbol": "specialDialog",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "specialDialog",
+            "specialDialog.close()"
+          ]
+        },
+        {
+          "symbol": "incrementBrandKey",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "incrementBrandKey()"
+          ]
+        },
+        {
+          "symbol": "styles",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "styles",
+            "styles.clear()",
+            "styles.set()"
+          ]
+        },
+        {
+          "symbol": "assignColors",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "assignColors()"
+          ]
+        },
+        {
+          "symbol": "brandDisplayName",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "brandDisplayName()"
+          ]
+        },
+        {
+          "symbol": "renderCategoryFilters",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "renderCategoryFilters()"
+          ]
+        },
+        {
+          "symbol": "selectFilter",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "selectFilter()"
+          ]
+        },
+        {
+          "symbol": "brandTopKeys",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "brandTopKeys()"
+          ]
+        },
+        {
+          "symbol": "presetCount",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "presetCount"
+          ]
+        },
+        {
+          "symbol": "savedLists",
+          "targetFile": "js/increment/core.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "savedLists"
+          ]
+        },
+        {
+          "symbol": "choices",
+          "targetFile": "js/increment/lists.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "choices()"
+          ]
+        },
+        {
+          "symbol": "refresh",
+          "targetFile": "js/increment/editor.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "refresh()"
+          ]
+        },
+        {
+          "symbol": "current",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "current"
+          ]
+        },
+        {
+          "symbol": "draw",
+          "targetFile": "js/increment/chart.js",
+          "pages": [
+            "sales-increment.html"
+          ],
+          "usages": [
+            "draw()"
+          ]
         }
       ],
       "calledBy": [
-        "js/image-fonts.js",
         "js/png-runtime.js",
-        "js/site-shell.js",
         "js/iso-sales-week.js",
-        "js/sales-chart-layout.js"
+        "js/increment/core.js",
+        "js/increment/series.js",
+        "js/increment/chart.js",
+        "js/increment/export.js",
+        "js/increment/editor.js"
       ]
     }
   ]

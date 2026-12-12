@@ -1,7 +1,7 @@
-import './js/iso-sales-week.js';
-import './js/brand-utils.js';
-import SalesSeries from './js/sales-series.js';
-import CsvUtils from './js/csv-utils.js';
+import '../js/iso-sales-week.js';
+import '../js/brand-utils.js';
+import SalesSeries from '../js/sales-series.js';
+import CsvUtils from '../js/csv-utils.js';
 import { EditorError, readEditorSheet, saveEditorRelease } from './sales-editor-database.mjs';
 
 const { HEADER, col, parseCSV } = SalesSeries;

@@ -81,14 +81,14 @@
       "studio/zip-archive.js"
     ],
     "worker": [
-      "cloudflare-worker.mjs",
-      "github-csv-sync.mjs",
-      "model-autofill.mjs",
-      "ranking-editor-database.mjs",
-      "ranking-ocr.mjs",
-      "sales-editor-database.mjs",
-      "weibo-draft.mjs",
-      "weibo-market-ai.mjs"
+      "worker/cloudflare-worker.mjs",
+      "worker/github-csv-sync.mjs",
+      "worker/model-autofill.mjs",
+      "worker/ranking-editor-database.mjs",
+      "worker/ranking-ocr.mjs",
+      "worker/sales-editor-database.mjs",
+      "worker/weibo-draft.mjs",
+      "worker/weibo-market-ai.mjs"
     ],
     "build": [
       "scripts/build-cloudflare.mjs",
@@ -99,7 +99,7 @@
       "scripts/prepare-image-fonts.mjs",
       "scripts/scan-deps.mjs",
       "scripts/sync-github-csv.mjs",
-      "studio-assets.mjs"
+      "scripts/studio-assets.mjs"
     ],
     "services": [
       "services/data-mcp/src.mjs"

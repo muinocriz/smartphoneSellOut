@@ -1,6 +1,6 @@
 {
   "name": "smartphonesellout",
-  "main": "cloudflare-worker.mjs",
+  "main": "worker/cloudflare-worker.mjs",
   "compatibility_date": "2026-11-20",
   "workers_dev": true,
   "preview_urls": false,

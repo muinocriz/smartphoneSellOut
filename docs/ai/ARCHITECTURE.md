@@ -19,7 +19,7 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 | 销量增量追踪模块 | `sales-long.csv`（区分累计/周增量及运算符） | 自然周/完整周对比、缺周插补递推、选中机型编辑；导出 PNG / 剪贴板 / 长表 |
 
 - **D1 快照与 GitHub CSV 同步**：`readPublicSnapshot` 在单批次读取四表与版本，供 GitHub Pages 构建快照与派生 `weekly-sales-panel`。Pages 同步前可将四份正式 CSV 变更增量导入 D1（以持久化的 GitHub 提交为基线，保留库内冲突与仅存于 D1 的记录），结果经 iCloud SMTP 发邮件并记入 `github_csv_sync_runs`。
-- **静态构建与部署保护**：主站仅由 Cloudflare Workers Builds 的 `master` 自动部署；`npm run build:worker` 经 `scripts/guard-worker-deploy.mjs` 检查 CI 与分支，`npm run deploy` 拒绝手动执行。`npm run build` 调用 `scripts/build-cloudflare.mjs` 按 `studio-assets.mjs` 生成 `dist/`（含 `dist/studio/` 与 `dist/docs/` 架构看板），部署细节见 [部署指南](../CLOUDFLARE_DEPLOYMENT.md)。
+- **静态构建与部署保护**：主站仅由 Cloudflare Workers Builds 的 `master` 自动部署；`npm run build:worker` 经 `scripts/guard-worker-deploy.mjs` 检查 CI 与分支，`npm run deploy` 拒绝手动执行。`npm run build` 调用 `scripts/build-cloudflare.mjs` 按 `scripts/studio-assets.mjs` 生成 `dist/`（含 `dist/studio/` 与 `dist/docs/` 架构看板），部署细节见 [部署指南](../CLOUDFLARE_DEPLOYMENT.md)。
 
 ## PNG 预生成与计时
 

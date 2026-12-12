@@ -195,7 +195,7 @@ Cloudflare 管理员可用当前图卡显示的数据生成微博草稿，编辑
 ## 7. 技术与部署
 
 - **共享导出与水印**：`js/poster-export.js` 提供尺寸档位、导出作业锁、状态、字体等待、Canvas Blob、下载与双版本流程；`js/poster-watermark.js` 提供共享默认值、参数与控件绑定。SVG／Canvas 的业务渲染仍独立。质量提示只在需处理时显示。
-- **静态页面**：`sales-estimator.html`、`sales-data-editor.html`、`sales-increment.html`，`index.html` 仅为首页及旧链接跳转入口。公共外壳、主题、销售周和图表布局组件按页面引用；热销机型与榜单研究模块加载 `studio-ui.css`、`js/poster-themes.js`、`js/brand-utils.js`、`js/market-share-data.js` 等公共组件，并通过研究入口按需读取 `market-share.csv`、`sales-long.csv`、`model-master.csv`。部署资源以 `studio-assets.mjs` 为唯一白名单；各页面的完整入口见 [代码索引](ai/CODE_MAP.md)。V3.3 编辑器保留独立页面内的 ISO 周及推导实现，尚未与热销机型与榜单研究模块引擎合并。日期边界由维护者手动验收。
+- **静态页面**：`sales-estimator.html`、`sales-data-editor.html`、`sales-increment.html`，`index.html` 仅为首页及旧链接跳转入口。公共外壳、主题、销售周和图表布局组件按页面引用；热销机型与榜单研究模块加载 `studio-ui.css`、`js/poster-themes.js`、`js/brand-utils.js`、`js/market-share-data.js` 等公共组件，并通过研究入口按需读取 `market-share.csv`、`sales-long.csv`、`model-master.csv`。部署资源以 `scripts/studio-assets.mjs` 为唯一白名单；各页面的完整入口见 [代码索引](ai/CODE_MAP.md)。V3.3 编辑器保留独立页面内的 ISO 周及推导实现，尚未与热销机型与榜单研究模块引擎合并。日期边界由维护者手动验收。
 - **依赖**：销量增量追踪模块的桌面图表导出使用 Apache ECharts（cdnjs）；热销机型与榜单研究模块使用 Canvas 图卡导出。普通网页 UI 可使用网络字体及系统字体回退；两模块生成 PNG 仅使用仓库随站部署的 OFL 字体 Noto Sans SC、Noto Serif SC 和 IBM Plex Mono。出图前由 `ImageFonts.prepare` 加载所需字体、`ImageFonts.guard` 校验字形，加载失败或缺字时阻止下载。字体资源与许可、字形清单见 `image-fonts/`；构建与缓存流程见 [架构](ai/ARCHITECTURE.md)。完整离线部署仍需考虑 ECharts CDN 等外部依赖。
 - **本地预览**：项目根目录执行 `python3 -m http.server 8000`，浏览器访问 `http://localhost:8000`；直接打开 HTML 可能触发 CSV 的本地文件访问限制。
 - **生产部署**：Cloudflare Workers 与 GitHub Pages 均从公开仓库的 `master` 发布，各自运行 `npm run build`，使用共享构建清单产生的 `dist/`。

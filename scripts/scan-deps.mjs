@@ -389,8 +389,8 @@ const allProjectJs = collectAllProjectJs(projectRoot);
 const runtimeGroups = {
   browser: [...referencedExternalFiles].sort(),
   dynamic: ['js/ranking-scan.js','studio/zip-archive.js'],
-  worker: allProjectJs.filter(f=>f.endsWith('.mjs')&&f!=='studio-assets.mjs').sort(),
-  build: ['studio-assets.mjs',...collectAllProjectJs(path.join(projectRoot,'scripts'))].sort(),
+  worker: allProjectJs.filter(f=>f.endsWith('.mjs')).sort(),
+  build: collectAllProjectJs(path.join(projectRoot,'scripts')).sort(),
   services: collectAllProjectJs(path.join(projectRoot,'services')).sort(),
   tests: collectAllProjectJs(path.join(projectRoot,'tests')).sort()
 };

@@ -1,7 +1,7 @@
-import marketShareData from './js/market-share-data.js';
-import CsvUtils from './js/csv-utils.js';
-import IsoSalesWeek from './js/iso-sales-week.js';
-import SalesLongData from './js/sales-long-data.js';
+import marketShareData from '../js/market-share-data.js';
+import CsvUtils from '../js/csv-utils.js';
+import IsoSalesWeek from '../js/iso-sales-week.js';
+import SalesLongData from '../js/sales-long-data.js';
 
 const MARKET_COLUMNS = 'period trend apple huawei osta xiaomi oppo oneplus realme vivo iqoo honor'.split(' ');
 const MARKET_HEADER = 'ISO 周,趋势,苹果,华为,OSTA,小米,OPPO,一加,realme,vivo,iQOO,荣耀'.split(',');

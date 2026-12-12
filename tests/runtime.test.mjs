@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {scan} from '../js/ranking-scan.js';
 import {crc32,zipArchive} from '../studio/zip-archive.js';
-import worker from '../cloudflare-worker.mjs';
+import worker from '../worker/cloudflare-worker.mjs';
 import '../js/brand-utils.js';
 import '../js/iso-sales-week.js';
 import Series from '../js/sales-series.js';

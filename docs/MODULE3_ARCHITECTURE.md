@@ -8,7 +8,7 @@
 - `js/sales-studio.js` 管理工作台状态和界面入口。`studio/` 内的独立脚本负责图卡文案、微博草稿、冻结快照、导出和发布偏好，共用工作台提供的状态接口。
 - `js/product-research.js` 聚合属性统计和生命周期兼容接口。生命周期评级由 `research/shared/lifecycle-model.js` 提供。
 - js/studio-preferences.js：版本化本地配置；不存原始 CSV、身份凭证或研究数据快照。研究参数与分组自动保存，可清除；视觉偏好自动保存；发布方案显式保存/恢复，数据变化时不复用旧统计文案。
-- studio-assets.mjs：Cloudflare 静态资源发布清单。当前三个模块及已发布 CSV 公开访问；热销机型与榜单研究模块原始榜单历史、融合引擎与衍生生成物在 `/studio/` 下。长表和主数据另有公开根路径副本；`market-share.csv` 和 `js/market-share-data.js` 保留根路径及 `/studio/` 副本，供热销机型与榜单研究模块跨市场研究。
+- scripts/studio-assets.mjs：Cloudflare 静态资源发布清单。当前三个模块及已发布 CSV 公开访问；热销机型与榜单研究模块原始榜单历史、融合引擎与衍生生成物在 `/studio/` 下。长表和主数据另有公开根路径副本；`market-share.csv` 和 `js/market-share-data.js` 保留根路径及 `/studio/` 副本，供热销机型与榜单研究模块跨市场研究。
 - js/poster-export.js / js/poster-watermark.js / js/poster-themes.js：公共导出作业、分辨率、下载、水印与主题组件，热销机型与榜单研究模块保留原有 Canvas 业务渲染。
 
 静态资源子目录约定见 [运行、发布与验收](ai/ARCHITECTURE.md#数据源d1-与双站点发布)。专题拆分顺序和兼容接口基线见 [重构方案](archive/MODULE3_REFACTOR_PLAN.md)。

@@ -2,7 +2,7 @@
 
 ## Cloudflare Workers
 
-Cloudflare 从公开仓库的 `master` 分支部署 `smartphonesellout`。Cloudflare 控制台的构建命令留空，部署命令为 `npx wrangler deploy`，由 `wrangler.jsonc` 的自定义构建命令 `npm run build:worker` 先校验 Workers Builds 的 `WORKERS_CI=1`、`WORKERS_CI_BRANCH=master`，再运行普通静态构建。静态资源目录为 `dist/`，发布文件由 `studio-assets.mjs` 列出。
+Cloudflare 从公开仓库的 `master` 分支部署 `smartphonesellout`。Cloudflare 控制台的构建命令留空，部署命令为 `npx wrangler deploy`，由 `wrangler.jsonc` 的自定义构建命令 `npm run build:worker` 先校验 Workers Builds 的 `WORKERS_CI=1`、`WORKERS_CI_BRANCH=master`，再运行普通静态构建。静态资源目录为 `dist/`，发布文件由 `scripts/studio-assets.mjs` 列出。
 
 三个模块及其已发布数据均允许匿名访问。热销机型与榜单研究模块在生产环境使用 `/studio/`，同目录包含榜单历史、研究脚本及构建生成的销量面板。市场份额模块的页面已下线，市场份额 CSV 和解析器仍保留根路径及 `/studio/` 副本，供热销机型与榜单研究模块研究使用；旧版销量追踪模块已下线，根路径通过轻量 index.html 跳转销量增量追踪模块，扩展销量表 `sales-long.csv` 随站点发布，历史宽表 `data.csv` 保留在仓库。本地开发直接从仓库根目录读取文件。
 

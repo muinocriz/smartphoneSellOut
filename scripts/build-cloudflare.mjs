@@ -3,7 +3,7 @@ import { mkdir, rm, copyFile, readFile, writeFile, cp } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { dirname, join } from 'node:path';
 import { spawnSync } from 'node:child_process';
-import { publicFiles, studioFiles } from '../studio-assets.mjs';
+import { publicFiles, studioFiles } from './studio-assets.mjs';
 import { prepareImageFonts } from './prepare-image-fonts.mjs';
 import { generateSalesPanel } from './generate-sales-panel.mjs';
 import { MANIFEST_FILE, SNAPSHOT_FILES, verifySnapshot } from './export-db-snapshot.mjs';

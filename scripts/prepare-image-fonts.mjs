@@ -1,6 +1,6 @@
 // Fixed, unmodified Google Fonts upstream TTFs verified by blob SHA-1 and packaged as WOFF2; the original OFL notices travel with them.
-import { createHash } from 'node:crypto';
-import { access, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { createHash, randomUUID } from 'node:crypto';
+import { access, mkdir, readdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath } from 'node:url';
 import { join, resolve } from 'node:path';
 
@@ -21,6 +21,12 @@ const faces = [
   {family:'SalesImageSerif',weight:'200 900',folder:'notoserifsc',upstream:'NotoSerifSC[wght].ttf',file:'NotoSerifSC.eab063fa.woff2',sha:'eab063faf229160a52d3760f5555150e4eb9e5bf'},
   ...mono
 ];
+// Pin the actual WOFF2 bytes separately from the upstream TTF blob IDs.
+const archive='https://raw.githubusercontent.com/muinocriz/smartphoneSellOut/0d8e1494adeab3778f0ad37c91a188917658be8f/image-fonts/';
+const checksums=new Map([
+  ['NotoSansSC.fb0637ba.woff2','43c2f58299a21aaa962886e536c9e69f3c284f6cb6be39c57ce54a89d05205aa'],
+  ['NotoSerifSC.eab063fa.woff2','201e9b44cd136e8fb2f5f8e527749917d063729e7342e46e87057eb4cdf73e64']
+]);
 const licenses = [
   {folder:'notosanssc',file:'NotoSansSC-OFL.txt',sha:'1c9f43281b8f216c5461fe9ac729afbade7724e4'},
   {folder:'notoserifsc',file:'NotoSerifSC-OFL.txt',sha:'94d1bf7b52481343e2983fb7751e8b7abe1ea07b'},
@@ -89,6 +95,40 @@ function ranges(set){
   }
   return out;
 }
+function matchesChecksum(face,bytes){
+  return createHash('sha256').update(bytes).digest('hex')===checksums.get(face.file);
+}
+async function saveFont(face,bytes){
+  if(checksums.has(face.file)&&!matchesChecksum(face,bytes)){
+    throw Error('WOFF2 checksum mismatch: '+face.file);
+  }
+  const temp=join(directory,'..','.font-'+randomUUID());
+  try{
+    await writeFile(temp,bytes);
+    await rename(temp,join(directory,face.file));
+  }finally{
+    await rm(temp,{force:true});
+  }
+}
+async function restoreFont(face){
+  const local=await readFile(join(directory,face.file)).catch(error=>{
+    if(error.code!=='ENOENT')throw error;
+    return null;
+  });
+  if(local&&matchesChecksum(face,local))return;
+  let bytes;
+  try{
+    const response=await fetch(archive+face.file,{signal:AbortSignal.timeout(60000)});
+    if(!response.ok)throw Error('HTTP '+response.status);
+    bytes=Buffer.from(await response.arrayBuffer());
+    if(!matchesChecksum(face,bytes))throw Error('WOFF2 checksum mismatch');
+  }catch(error){
+    console.warn('Rebuilding '+face.file+' from upstream: '+error.message);
+    const { compress }=await import('wawoff2');
+    bytes=await compress(await downloadVerified(face));
+  }
+  await saveFont(face,bytes);
+}
 async function hasPreparedCache(){
   try{
     const raw=await readFile(join(directory,'manifest.json'),'utf8');
@@ -99,7 +139,7 @@ async function hasPreparedCache(){
     if(JSON.stringify(existing.faces)!==JSON.stringify(expectedFaces))return false;
     if(JSON.stringify(existing.licenses)!==JSON.stringify(expectedLicenses))return false;
     if(!existing.coverage||!['SalesImageSans','SalesImageSerif','SalesImageMono'].every(f=>Array.isArray(existing.coverage[f])&&existing.coverage[f].length>0))return false;
-    for(const face of faces)await access(join(directory,face.file));
+    for(const face of faces)if(!checksums.has(face.file))await access(join(directory,face.file));
     for(const license of licenses)await acquireLicense(license);
     return true;
   }catch{return false;}
@@ -112,6 +152,7 @@ async function pruneStaleFiles(){
 export async function prepareImageFonts(){
   await mkdir(directory,{recursive:true});
   if(await hasPreparedCache()){
+    for(const face of faces)if(checksums.has(face.file))await restoreFont(face);
     await pruneStaleFiles();
     return directory;
   }
@@ -123,7 +164,7 @@ export async function prepareImageFonts(){
     const set=glyphs(ttf),prior=coverage[face.family];
     coverage[face.family]=prior?new Set([...prior].filter(c=>set.has(c))):set;
     const woff2=await compress(ttf);
-    await writeFile(join(directory,face.file),woff2);
+    await saveFont(face,woff2);
   }
   for(const license of licenses)await acquireLicense(license);
   const manifest={

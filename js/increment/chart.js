@@ -10,7 +10,7 @@ let current;
 let labelPreferenceChanged=false;
 function draw({resetRange=false}={}){
   if(!periods.length)return;
-  byId('editStatus').textContent=hasDraft()?'含临时数据，可导出长表保存。':'';
+  byId('editStatus').textContent=hasDraft()?'含临时数据。导出更新涵盖所有机型的新增和修改，不含删除。':'';
   const life=byId('axis').dataset.value==='life';
   const dark=document.documentElement.dataset.theme==='dark';
   const grouped=groupRecordsByKey();

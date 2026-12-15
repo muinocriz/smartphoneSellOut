@@ -1,20 +1,67 @@
 'use strict';
 // === 7. Draft Persistence & Data Loading ===
-function longCSV({bom=false}={}){
- const rows=records.map(([name,week,kind,v,op])=>[...metadata[name],week,kind,v,op].map(String));
+function longCSV({bom=false,source=records}={}){
+ const rows=source.map(([name,week,kind,v,op])=>[...metadata[name],week,kind,v,op].map(String));
  return CsvUtils.stringifyCSV([FIELDS,...rows],{bom});
 }
 function hasDraft(){return periods.length!==initialPeriods.length||JSON.stringify(records)!==JSON.stringify(initial)}
-document.querySelector('#download').onclick=()=>{
+function draftChanges(){
+ const key=([model,week,kind])=>JSON.stringify([model,week,kind]);
+ const baseline=new Map(initial.map(row=>[key(row),row]));
+ const updates=records.filter(row=>{
+   const slot=key(row),original=baseline.get(slot);
+   baseline.delete(slot);
+   return !original||original[3]!==row[3]||original[4]!==row[4];
+ });
+ return {updates,deleted:baseline.size};
+}
+function downloadLongTable(source,filename){
+ const url=URL.createObjectURL(new Blob([longCSV({bom:true,source})],{type:'text/csv;charset=utf-8'}));
+ const link=document.createElement('a');link.href=url;link.download=filename;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+byId('downloadSelected').onclick=()=>{
  if(activeEdit)return alert('请先保存或取消当前编辑');
- const url=URL.createObjectURL(new Blob([longCSV({bom:true})],{type:'text/csv;charset=utf-8'}));
- const link=document.createElement('a');link.href=url;link.download='sales-long.csv';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ if(!selected.size)return alert('请先选择机型');
+ const rows=records.filter(row=>selected.has(row[0]));
+ if(!rows.length)return alert('所选机型暂无可导出的销量记录');
+ downloadLongTable(rows,'sales-long-selected.csv');
+};
+byId('downloadUpdates').onclick=()=>{
+ if(activeEdit)return alert('请先保存或取消当前编辑');
+ const {updates,deleted}=draftChanges();
+ const notice=deleted?'有 '+deleted+' 条临时删除的记录，长表 CSV 无法表示删除操作。':'';
+ if(!updates.length)return alert(notice+'暂无新增或修改的销量记录可导出。');
+ if(deleted&&!confirm(notice+'继续导出其余 '+updates.length+' 条更新？'))return;
+ downloadLongTable(updates,'sales-long-updates.csv');
 };
 
 
 
 let sourceText='',sourceKey='',loadSequence=0,currentSourcePeriods=[];
+// Only the last editing tab publishes a snapshot. An unrelated tab must not clear it.
+const trackingUpdateKey='phoneSales.trackingUpdates.v1';
+let trackingSourceLabel='';
+function publishTrackingUpdates(restoring=false){
+  try{
+    const {updates,deleted}=draftChanges();
+    const previous=localStorage.getItem(trackingUpdateKey);
+    const owned=previous&&JSON.parse(previous).id===sessionStorage.getItem(trackingUpdateKey);
+    if(!updates.length&&!deleted){
+      if(owned)localStorage.removeItem(trackingUpdateKey);
+      return;
+    }
+    if(restoring&&previous)return;
+    const id=crypto.randomUUID();
+    const snapshot={id,source:trackingSourceLabel,time:Date.now(),deleted,csv:updates.length?longCSV({source:updates}):''};
+    if(owned)localStorage.removeItem(trackingUpdateKey);
+    localStorage.setItem(trackingUpdateKey,JSON.stringify(snapshot));
+    sessionStorage.setItem(trackingUpdateKey,id);
+  }catch{
+    if(!restoring)alert('无法同步临时数据到销量数据处理页面，请使用「导出更新」保存 CSV。');
+  }
+}
 function persistDraft(){
+  publishTrackingUpdates();
   try{
     const changed=periods.length!==initialPeriods.length||JSON.stringify(records)!==JSON.stringify(initial);
     if(changed)sessionStorage.setItem(sourceKey,JSON.stringify({sourceText,records,periods,sourcePeriods:currentSourcePeriods}));
@@ -113,6 +160,8 @@ function applySource(source,options){
   const key=kind==='local'?(source.draftKey||'local.'+name):'project';
   loadSource(text,key,sourcePeriods,options);
   const label=kind==='local'?'本地 · '+name:SalesSite.projectUsesDatabase?'数据库 · 销量长表':'项目 · sales-long.csv';
+  trackingSourceLabel=label;
+  publishTrackingUpdates(options?.restoring);
   byId('currentSource').textContent='当前来源：'+label;
   byId('currentSource').hidden=false;
 }
@@ -162,7 +211,7 @@ async function start(kind,file){
       byId('loadState').hidden=false;
     }else{
       if(kind!=='restore'&&sourceText&&hasDraft()&&!confirm('切换数据来源将替换当前显示的临时修改。继续导入？'))return;
-      applySource(source);
+      applySource(source,{restoring:kind==='restore'});
     }
     if(kind!=='restore'){
       const saved=SalesSite.sessionWrite(localSourceKey,source.kind==='project'?null:source);

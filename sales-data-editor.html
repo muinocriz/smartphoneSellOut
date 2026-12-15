@@ -75,7 +75,7 @@ th > .sort-column:hover,th[aria-sort] > .sort-column{color:var(--accent)}
 <main>
 <section class="panel" aria-label="导入与导出">
 <div class="toolbar" role="group" aria-label="扩展销量表"><strong class="source-label">扩展销量表：</strong><button class="primary" id="projectSales">从项目导入</button><button id="githubSalesSync" hidden>从 GitHub 导入扩展销量表</button><button id="weiboSalesImport" hidden disabled>微博导入</button><button id="weiboLastReport" hidden>上次微博导入报告</button><button id="newData">新建</button><button id="undoBtn" disabled>撤销</button><button id="redoBtn" disabled>重做</button><span class="spacer"></span><a id="openDatabaseEditor" class="file-btn" href="/admin/" hidden>数据库录入</a><button id="saveDatabaseSales" class="primary" hidden disabled>保存到数据库</button><button id="longExport" disabled>导出</button></div>
-<div class="toolbar source-row" role="group" aria-label="增量导入"><strong class="source-label">增量导入：</strong><button id="syncProject">从项目导入</button><button id="syncLocal">从本地导入</button><input id="syncFile" class="sr-only" type="file" accept=".csv,text/csv"></div>
+<div class="toolbar source-row" role="group" aria-label="增量导入"><strong class="source-label">增量导入：</strong><button id="syncProject">从项目导入</button><button id="syncLocal">从本地导入</button><button id="syncTracking" hidden>从销量追踪导入</button><input id="syncFile" class="sr-only" type="file" accept=".csv,text/csv"></div>
 <div class="import-options"><label class="check muted">无年份周列使用年份 <input id="defaultYear" type="number" min="1900" max="9999" step="1" value="2026"></label></div>
 <p class="muted" id="editorImportHint" style="margin-top:7px">默认读取项目扩展销量表（已有本地草稿优先恢复）。增量导入支持项目扩展销量表和本地累计宽表。预览新增及冲突记录后再合并到草稿。</p>
 <div class="toolbar" style="margin-top:10px"><label class="check"><input type="checkbox" id="autoDraft" checked>本地自动保存草稿</label><button id="clearDraft" class="subtle">清除本地草稿</button><span id="draftStatus" class="muted"></span></div><div id="status" class="status" role="status" aria-live="polite">正在准备导入项目扩展销量表…</div>
@@ -1895,7 +1895,7 @@ function renderSyncPlan(plan){
  const weibo=!!plan.weibo;
  const local=plan.source==='local';
  const project=plan.source==='project';
- const sourceLabel=local?'本地':project?'项目':'GitHub';
+ const sourceLabel=plan.source==='tracking'?'销量追踪':local?'本地':project?'项目':'GitHub';
  const longSource=sourceLabel+'扩展销量表';
  const from=weibo?'微博':plan.isLong?sourceLabel:'数据表';
  const difference=plan.isLong?'数值或运算符冲突':'数值冲突';
@@ -2049,7 +2049,7 @@ async function previewSync(read,sourceName,source){
  try{requireLongBaseline();}
  catch(err){status('增量同步失败：'+err.message,true);return;}
  const readJob=beginDraftRead('tracking');
- syncBusy=true;$('syncProject').disabled=$('syncLocal').disabled=$('githubSalesSync').disabled=true;
+ syncBusy=true;$('syncProject').disabled=$('syncLocal').disabled=$('syncTracking').disabled=$('githubSalesSync').disabled=true;
  try{
   const txt=await read();
   if(!ownsDraftRead(readJob))return;
@@ -2066,7 +2066,7 @@ async function previewSync(read,sourceName,source){
   pendingSync={...buildSyncPlan(incoming),source,sourceName};
   renderSyncPlan(pendingSync);
  }catch(err){pendingSync=null;status('增量同步失败：'+err.message,true);}
- finally{finishDraftRead(readJob);syncBusy=false;$('syncProject').disabled=$('syncLocal').disabled=$('githubSalesSync').disabled=false;}
+ finally{finishDraftRead(readJob);syncBusy=false;$('syncProject').disabled=$('syncLocal').disabled=$('syncTracking').disabled=$('githubSalesSync').disabled=false;}
 }
 $('githubSalesSync').onclick=()=>previewSync(readGitHubSales,'GitHub master / sales-long.csv','github');
 $('syncProject').onclick=()=>previewSync(()=>readProject('sales-long.csv'),'项目扩展销量表 (sales-long.csv)','project');
@@ -2114,6 +2114,17 @@ $('openDatabaseEditor').hidden=!SalesSite.projectSupportsAdmin||adminEditor;
 if(adminEditor){
  $('projectSales').textContent='从数据库读取';
  $('githubSalesSync').hidden=false;
+ $('syncTracking').hidden=false;
+ $('syncTracking').onclick=()=>{
+   if(databaseRevision.tracking===null)return status('请先从数据库读取扩展销量表，再导入销量追踪临时数据。',true);
+   let snapshot;
+   try{snapshot=JSON.parse(localStorage.getItem('phoneSales.trackingUpdates.v1'));}
+   catch{return status('无法读取销量追踪临时数据，请从本地导入更新 CSV。',true);}
+   const skipped=snapshot?.deleted?'已跳过 '+snapshot.deleted+' 条临时删除记录。':'';
+   if(!snapshot?.csv)return status(skipped+'暂无可导入的销量追踪临时数据。');
+   const name='销量追踪 · '+snapshot.source+' · '+new Date(snapshot.time).toLocaleString('zh-CN')+' '+skipped;
+   return previewSync(()=>snapshot.csv,name,'tracking');
+ };
  $('weiboSalesImport').hidden=false;
  updateExportStyles();
  $('projectMaster').textContent='从数据库读取机型表';
@@ -2130,7 +2141,7 @@ if(adminEditor){
  syncRankingModelList();
  loadRankings(true);
  if(state.ready||master)$('draftStatus').textContent='草稿已恢复；可从数据库重新读取正式数据。';
- $('editorImportHint').textContent='默认读取数据库（已有录入草稿时优先恢复）。项目导入和 GitHub 导入使用扩展销量表，本地增量导入支持累计宽表和扩展销量表。确认增量预览后合并到草稿，再保存到数据库。';
+ $('editorImportHint').textContent='默认读取数据库（已有录入草稿时优先恢复）。项目导入和 GitHub 导入使用扩展销量表，本地增量导入支持累计宽表和扩展销量表。从销量追踪导入会读取同一浏览器、同一站点最近编辑的临时更新。确认增量预览后合并到草稿，再保存到数据库。';
 }
 if(!state.ready)loadProjectSales(true);
 else if(!state.isLong)status('已恢复旧版数据表草稿。请先导出备份，再从项目导入或新建扩展销量表。');

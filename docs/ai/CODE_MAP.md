@@ -30,7 +30,7 @@ PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与�
 | 日期、颜色、共享状态与加载顺序 | js/increment/core.js、scripts/studio-assets.mjs、scripts/build-cloudflare.mjs | `incrementScripts` 按页面顺序合并，最后由 js/sales-increment.js 启动 |
 | 图表、插补递推、误差带、PNG 与剪贴板 | sales-increment.html、js/sales-increment.js、js/increment/series.js、js/increment/chart.js、js/increment/export.js | `loadSource` → `fillWeeklyGaps` / `seriesRows` / `errorBandSpans` → `plot`、`chartExportButtons` → `runChartExport` → `captureChartExport` / `renderChartBlob` / `exportMobileChart`；口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
 | 品牌筛选、列表多选与里程碑 | sales-increment.html、js/increment/lists.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`、`brandTopKeys`、`milestoneLists`、`activeLists` / `activeListKeys` |
-| 选中机型编辑、草稿与长表更新 | js/increment/editor.js、js/sales-increment.js | `drawEditor` → `drawEditCell`、`saveEdit` / `openSpecialEdit`、`persistDraft`、`longCSV`、`refreshDatabase` / `start` → `applySource`、`pagehide` |
+| 选中机型编辑、草稿与长表更新 | js/increment/editor.js、js/sales-increment.js | `drawEditor` → `drawEditCell`、`saveEdit` / `openSpecialEdit`、`persistDraft`、`downloadSelected` / `downloadUpdates` → `draftChanges`（仅更新） / `downloadLongTable` → `longCSV`、`refreshDatabase` / `start` → `applySource`、`pagehide` |
 | 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment`、`vm.runInNewContext` 加载 `js/sales-increment.js`、`T1–T5、缓存切换、tests/runtime.test.mjs`、`sales-long.csv` |
 
 ## 销量数据处理模块
@@ -39,7 +39,7 @@ PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与�
 | --- | --- | --- |
 | 网格编辑、特殊值、核查、撤销 | sales-data-editor.html | `renderWindow` / `commitInput` / `rememberCells` / `indexedDraft` / `openSpecial`、`runChecks`、`travelHistory`、`persistDraft` |
 | 三张表表头升降序 | sales-data-editor.html | `sortableHeader` → `sortedTableRows` → `renderGrid` / `renderMaster` / `renderMarketGrid` |
-| 项目/本地/GitHub 扩展销量同步 | sales-data-editor.html | `syncProject` / `syncFile` / `readGitHubSales` → `previewSync` / `parseFile` → `buildSyncPlan`、`salesContent` / `masterContent` |
+| 项目/本地/GitHub/销量追踪扩展销量同步 | sales-data-editor.html、js/sales-increment.js | `publishTrackingUpdates` → `syncTracking` / `syncProject` / `syncFile` / `readGitHubSales` → `previewSync` / `parseFile` → `buildSyncPlan`、`salesContent` / `masterContent` |
 | 微博销量文本导入 | js/weibo-sales-parser.js、sales-data-editor.html、scripts/studio-assets.mjs | `WeiboSalesParser.parse` → `openWeiboSalesImport` / `buildSyncPlan` → `renderSyncPlan` / `saveWeiboReport` |
 | 市场份额微博导入与 AI 解析 | js/weibo-market-parser.js、sales-data-editor.html、js/market-share-data.js、worker/cloudflare-worker.mjs、worker/weibo-market-ai.mjs、studio-copy.json | `previewMarketImport` → `/admin/api/weibo-market-parse` / `normalizeMarketWeibo`（`deepseek.marketShareParser.prompt`）→ `WeiboMarketParser.parse` → `marketImportIndex` / `weiboMarketApply` |
 | 管理员 D1 整表录入、删机型与 AI 填入 | sales-data-editor.html、worker/cloudflare-worker.mjs、worker/sales-editor-database.mjs、worker/ranking-editor-database.mjs、worker/model-autofill.mjs | `reviewDatabase` → `adminRoute` / `verifyAdmin` → `readEditorSheet` / `editEditorSheet` / `editRankingModels`、`renderMarketGrid`（`parseMarketShareCSV`）、`renderRankingGrid` / `loadRankings`、`renderDatabaseMaster` / `findMasterModelReferences` / `deleteMasterModel`、`openMaster` / `autofillModel` / `sanitizeAutofill`、migrations `0002`–`0004` |

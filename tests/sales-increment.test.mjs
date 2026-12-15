@@ -241,7 +241,8 @@ function createSandbox() {
   register('labels', 'input', el => { el.checked = true; });
   register('choiceCategory', 'div', el => { el.dataset.value = ''; });
   register('incrementChart', 'svg');
-  register('download', 'button');
+  register('downloadSelected', 'button');
+  register('downloadUpdates', 'button');
   for (const id of ['exportChart', 'exportMobileChart', 'copyChart', 'copyMobileChart']) {
     register(id, 'button');
   }

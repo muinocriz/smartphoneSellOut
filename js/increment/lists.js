@@ -85,11 +85,35 @@ function choiceKeys(){
   const brand=byId('brand').dataset.value;
   return Object.keys(metadata).filter(key=>!brand||incrementBrandKey(metadata[key][0])===brand);
 }
+let launchPeerRange=null;
+function launchMonday(key){
+  const parts=String(metadata[key]?.[3]??'').trim().split(/[/.-]/).map(Number);
+  return IsoSalesWeek.isoMonday(parts);
+}
+byId('launchPeers').onclick=()=>{
+  if(launchPeerRange){
+    launchPeerRange=null;
+  }else{
+    const weeks=Array.from(selected,launchMonday).filter(Number.isFinite);
+    if(!weeks.length){
+      byId('launchPeerStatus').textContent='已选机型缺少有效开售日期，无法筛选同期机型。';
+      return;
+    }
+    // 固定点击时的范围，避免勾选边界机型时不断扩大筛选区间。
+    launchPeerRange={start:Math.min(...weeks)-3*weekMs,end:Math.max(...weeks)+3*weekMs};
+  }
+  byId('choices').scrollTop=0;
+  choices();
+};
 function visibleChoiceKeys(){
   const cat=byId('choiceCategory').dataset.value;
   const query=byId('choiceSearch').value.trim().toLowerCase();
   const base=choiceKeys();
   const filtered=base.filter(key=>{
+    if(launchPeerRange){
+      const week=launchMonday(key);
+      if(week==null||week<launchPeerRange.start||week>launchPeerRange.end)return false;
+    }
     if(cat&&categoryGroup(metadata[key][2])!==cat)return false;
     if(query&&!nameOf(key).toLowerCase().includes(query)&&!brandDisplayName(incrementBrandKey(metadata[key][0])).toLowerCase().includes(query))return false;
     return true;
@@ -151,12 +175,19 @@ function createChoiceItem(key,text){
   return label;
 }
 function choices(){
+  if(!selected.size)launchPeerRange=null;
+  const peers=byId('launchPeers');
+  peers.disabled=!selected.size;
+  peers.setAttribute('aria-pressed',String(!!launchPeerRange));
   renderSelectedSummary();
   const box=byId('choices');
   const scrollTop=box.scrollTop;
   box.replaceChildren();
   const baseKeys=choiceKeys();
   const keys=visibleChoiceKeys();
+  byId('launchPeerStatus').textContent=launchPeerRange
+    ? iso(launchPeerRange.start)+' 至 '+iso(launchPeerRange.end)+' · 可见 '+keys.length+' 款 · 再次点击退出'
+    : '';
   if(!keys.length){
     const empty=document.createElement('div');
     empty.className='choices-empty';
@@ -166,6 +197,7 @@ function choices(){
     reset.type='button';
     reset.textContent='重置筛选';
     reset.onclick=()=>{
+      launchPeerRange=null;
       byId('choiceSearch').value='';
       selectFilter('choiceCategory','');
       choices();

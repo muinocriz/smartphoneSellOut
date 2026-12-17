@@ -3,6 +3,7 @@
 
 | 范围 | 状态 / 已知问题 | 提交 / 核对点 |
 | --- | --- | --- |
+| 销量增量追踪模块 · 同期机型 | 点击时按所选开售周范围向两侧各扩 3 周，叠加现有筛选，待验收。 | 随本次改动，`launchPeers` / `visibleChoiceKeys` |
 | 性能改造 | PNG 预生成、字体与图片状态及重试待真机验收。 | `a12e843`、`d4b1e39`、随本次改动 |
 | 主站部署保护与独立 AI MCP | 主站禁用手动部署并加 CI 保护；独立 MCP 已新增但尚未部署与接入客户端，待验收。 | `dd6ea4e`、`30b1835`，`scripts/guard-worker-deploy.mjs`、`services/data-mcp/` |
 | 销量增量追踪模块 · 短缺口插补与周增量递推 | 线性/拟合模式支持 1–3 周内部缺口夹逼插补（双锚点归一化）、`≈` 累计递推、断点反算与可选误差带；周增量递推可触发跨期里程碑，待验收。 | `9d3c33b`、`f5bf8a8`，`fillWeeklyGaps` / `seriesRows` / `errorBandSpans` / `milestoneLists` |

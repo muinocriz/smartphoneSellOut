@@ -129,7 +129,6 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
     byId('brand').append(button);
   }
   byId('choiceSearch').value='';
-  launchPeerRange=null;
   renderCategoryFilters();
   selectFilter('brand','');
   selected.clear();

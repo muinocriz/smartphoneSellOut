@@ -29,7 +29,7 @@ PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与�
 | --- | --- | --- |
 | 日期、颜色、共享状态与加载顺序 | js/increment/core.js、scripts/studio-assets.mjs、scripts/build-cloudflare.mjs | `incrementScripts` 按页面顺序合并，最后由 js/sales-increment.js 启动 |
 | 图表、插补递推、误差带、PNG 与剪贴板 | sales-increment.html、js/sales-increment.js、js/increment/series.js、js/increment/chart.js、js/increment/export.js | `loadSource` → `fillWeeklyGaps` / `seriesRows` / `errorBandSpans` → `plot`、`chartExportButtons` → `runChartExport` → `captureChartExport` / `renderChartBlob` / `exportMobileChart`；口径见 [销量增量追踪模块逻辑](../SALES_INCREMENT_LOGIC.md) |
-| 品牌筛选、同期机型（`launchMonday` / `launchPeerRange`）、列表多选与里程碑 | sales-increment.html、js/increment/lists.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`、`brandTopKeys`、`milestoneLists`、`activeLists` / `activeListKeys` |
+| 品牌筛选、同期机型批量追加（`launchPeers` / `launchMonday`）、列表多选与里程碑 | sales-increment.html、js/increment/lists.js | `syncBrand` → `choiceKeys` / `visibleChoiceKeys` / `choices` / `renderSelectedSummary` / `applyKeys`、`brandTopKeys`、`milestoneLists`、`activeLists` / `activeListKeys` |
 | 选中机型编辑、草稿与长表更新 | js/increment/editor.js、js/sales-increment.js | `drawEditor` → `drawEditCell`、`saveEdit` / `openSpecialEdit`、`persistDraft`、`downloadSelected` / `downloadUpdates` → `draftChanges`（仅更新） / `downloadLongTable` → `longCSV`、`refreshDatabase` / `start` → `applySource`、`pagehide` |
 | 核心计算自动化测试与 CI | tests/sales-increment.test.mjs、package.json、.github/workflows/test-increment.yml | `npm run test:increment`、`vm.runInNewContext` 加载 `js/sales-increment.js`、`T1–T5、缓存切换、tests/runtime.test.mjs`、`sales-long.csv` |
 

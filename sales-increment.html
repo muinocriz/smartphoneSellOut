@@ -128,7 +128,7 @@ main label.inline-field:not([hidden]) {
 .choices-filter-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 .choices-filter-group>span{color:var(--sub);font-size:13px}
 .choices-filter-group button{padding:4px 10px;border:1px solid var(--control-border);border-radius:6px;background:var(--control-bg);color:var(--ink);font-size:13px;line-height:1.4;white-space:nowrap}
-#launchPeers[aria-pressed="true"],.choices-filter-group button[aria-pressed="true"]{background:var(--active);border-color:var(--control-accent);font-weight:500}
+.choices-filter-group button[aria-pressed="true"]{background:var(--active);border-color:var(--control-accent);font-weight:500}
 .choices-search-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
 #choiceSearch,#choiceSort{padding:5px 9px;border:1px solid var(--control-border);border-radius:6px;background:var(--control-bg);color:var(--ink);font-size:13px;line-height:1.4}
 #choiceSearch{width:min(210px,100%)}
@@ -187,9 +187,8 @@ main .comparison-details{margin:0}
   <button id="all">全选当前可见</button>
   <button id="brandTops">每品牌近期增量最高</button>
   <button id="none">清空对比</button>
-  <button type="button" id="launchPeers" aria-pressed="false" aria-controls="choices" disabled>同期机型</button>
+  <button type="button" id="launchPeers" disabled>同期机型</button>
 </div>
-<small id="launchPeerStatus" role="status"></small>
 <div class="choices-toolbar">
   <div class="choices-filter-group" id="choiceCategory" role="group" aria-label="按类别筛选" data-value=""></div>
   <div class="choices-search-group">

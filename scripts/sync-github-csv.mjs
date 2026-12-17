@@ -50,7 +50,7 @@ function trackingRow(row) {
   if (!SalesLongData.hasModelIdentity(brand, model) || !SalesLongData.isRecordType(metric, op)) {
     throw new Error('销量记录的机型、类型或运算符无效：' + model + ' ' + period);
   }
-  return [brand, model, category, date, normalizeWeek(period), metric, decimals(value), op];
+  return [brand, model, SalesLongData.normalizeCategory(category), date, normalizeWeek(period), metric, decimals(value), op];
 }
 
 function marketRow([period, trend, ...shares]) {

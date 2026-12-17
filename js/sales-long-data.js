@@ -43,6 +43,10 @@
     return left === right || Boolean(left && right && left[0] === right[0] && left[1] === right[1]);
   }
 
+  function normalizeCategory(category) {
+    return /^中端SO-荣耀-\d+$/.test(category) ? '中端SO' : category;
+  }
+
   function addUniqueRecord(index, key, value) {
     if (index.has(key)) return false;
     index.set(key, value);
@@ -51,7 +55,7 @@
 
   const api = Object.freeze({
     COLUMNS, META_COLUMNS, METRICS, hasModelIdentity, isRecordType, isDecimal, numberText,
-    modelKey, recordKey, sameModelMetadata, addUniqueRecord
+    modelKey, recordKey, sameModelMetadata, normalizeCategory, addUniqueRecord
   });
   if (typeof module === 'object' && module.exports) module.exports = api;
   root.SalesLongData = api;

@@ -40,6 +40,7 @@ function snapshotCSV(sheet, table, columns, headings) {
     if (value != null && typeof value !== 'string' && typeof value !== 'number') {
       throw new Error(sheet + ' row ' + (index + 1) + ' contains an invalid ' + key);
     }
+    if (sheet === 'tracking' && key === 'category') return SalesLongData.normalizeCategory(value);
     return sheet === 'market-share' && key === 'period' ? String(value).replace('-W', 'W') : value;
   }));
   return CsvUtils.stringifyCSV([headings ? headings.split(',') : keys, ...rows], {

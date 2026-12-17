@@ -60,6 +60,7 @@ function validateRows(rows, sheet, columns, key) {
       fail('字段数量或格式无效。');
     }
     if (sheet !== 'market-share' && !SalesLongData.hasModelIdentity(row[0], row[1])) fail('缺少机型标识或名称。');
+    if (sheet === 'tracking') row[2] = SalesLongData.normalizeCategory(row[2]);
     const id = key(row);
     if (!SalesLongData.addUniqueRecord(indexed, id, row)) fail('同一记录重复出现。');
     if (sheet === 'tracking') {

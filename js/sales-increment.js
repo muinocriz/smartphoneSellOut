@@ -1,7 +1,10 @@
 'use strict';
 // === 7. Draft Persistence & Data Loading ===
 function longCSV({bom=false,source=records}={}){
- const rows=source.map(([name,week,kind,v,op])=>[...metadata[name],week,kind,v,op].map(String));
+ const rows=source.map(([name,week,kind,v,op])=>{
+   const [brand,model,category,date]=metadata[name];
+   return [brand,model,SalesLongData.normalizeCategory(category),date,week,kind,v,op].map(String);
+ });
  return CsvUtils.stringifyCSV([FIELDS,...rows],{bom});
 }
 function hasDraft(){return periods.length!==initialPeriods.length||JSON.stringify(records)!==JSON.stringify(initial)}
@@ -84,7 +87,8 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   const nextMetadata=new Map(),nextRecords=new Map();
   let first=Infinity,last=-Infinity;
   for(const [i,row] of rows.entries()){
-    const [brand,name,category,date,week,kind,raw,op]=columns.map(c=>(row[c]??'').trim());
+    const [brand,name,rawCategory,date,week,kind,raw,op]=columns.map(c=>(row[c]??'').trim());
+    const category=SalesLongData.normalizeCategory(rawCategory);
     const id=SalesLongData.modelKey(brand,name),slot=SalesLongData.recordKey(brand,name,week,kind),time=monday(week);
     let value;try{value=numberText(raw)}catch{value=null}
     if(row.length!==header.length||!SalesLongData.hasModelIdentity(brand,name)||time==null||

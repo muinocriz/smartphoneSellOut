@@ -56,7 +56,7 @@
   if(!suffix.length&&/^[-_/:：]/.test(tail))throw Error('标题分类后缺少有效品牌');
   const b=brand(suffix[0]);
   if(suffix.length&&!b)throw Error('标题品牌无法识别：'+suffix[0]);
-  return {period:p,metric,brand:b,category:b==='荣耀'?[base,'荣耀',...suffix.slice(1)].join('-'):base};
+  return {period:p,metric,brand:b,category:b==='荣耀'?SalesLongData.normalizeCategory([base,'荣耀',...suffix.slice(1)].join('-')):base};
  }
  const operators={'约':'approx','大约':'approx','约为':'approx','大概':'approx','近':'near','接近':'near','左右':'near','上下':'near','~':'approx','≈':'approx','≃':'approx','≒':'approx',
   '=':'=','为':'=','超':'>=','超过':'>=','突破':'>=','破':'>=','大于':'>=','>':'>=','≥':'>=','>=':'>=','至少':'>=','不低于':'>=','达到':'>=',
@@ -122,9 +122,9 @@
   }
   if(matches.length>1)throw Error('匹配多个已有机型，请人工统一名称');
   if(matches.length===1){
-   const t=matches[0],warnings=[];
-   if(t.category!==ctx.category)warnings.push('分类不同，保留已有分类：'+(t.category||'空'));
-   return {brand:t.brand,model:t.model,category:t.category,date:t.date,warnings};
+   const t=matches[0],warnings=[],category=SalesLongData.normalizeCategory(t.category);
+   if(category!==ctx.category)warnings.push('分类不同，保留已有分类：'+(category||'空'));
+   return {brand:t.brand,model:t.model,category,date:t.date,warnings};
   }
   const brands=new Set(masters.map(x=>brandKey(x.brand)));
   if(!b&&brands.size===1)b=brand(masters[0].brand)||masters[0].brand;

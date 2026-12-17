@@ -251,6 +251,7 @@ function parseFile(text){
  if(!isLong&&head.includes('period'))throw Error('仅支持 V3 扩展销量表（metric / value_wan）或累计宽表。');
 
  function getRow(meta){
+  meta[2]=SalesLongData.normalizeCategory(meta[2]);
   const [brand,model,category,date]=meta;
   if(!SalesLongData.hasModelIdentity(brand,model))throw Error('品牌和机型不能为空。');
   const key=rowKey(brand,model),existing=lookup.get(key);
@@ -536,7 +537,7 @@ function renderWindow(start){
  }
  spacer(firstRow);
  for(const row of orderedRows.slice(firstRow,firstRow+size)){const r=node('tr');r.dataset.rowId=row.id;for(const [i,k] of META.entries()){const td=node('td',undefined,['brand','model','cat','date'][i]);const el=node('input',undefined,'cell');el.type='text';el.value=row[k];el.dataset.id=row.id;el.dataset.field=k;el.setAttribute('aria-label',k);td.append(el);r.append(td);}weekSpace(r,'td',firstWeek);for(const p of gridWeeks){const td=node('td',undefined,'week'),v=records(row).get(p);td.dataset.id=row.id;td.dataset.period=p;if(activeCell?.id===row.id&&activeCell?.period===p)td.classList.add('is-selected');if(v&&v.op!=='='){const b=node('button',signs[v.op]+v.value,'special '+classes[v.op]);b.type='button';b.title='点击编辑特殊数据';b.onclick=()=>{try{flush();openSpecial(row.id,p);}catch(e){status(e.message,true);}};td.append(b);}else{const el=node('input',undefined,'cell');el.type='text';el.inputMode='decimal';el.value=v?.value||'';el.dataset.id=row.id;el.dataset.period=p;el.dataset.metric=metric;el.setAttribute('aria-label',`${row.brand} ${row.model} ${p} ${metricLabel(metric)}`);td.append(el);}r.append(td);}weekSpace(r,'td',remaining);const td=node('td',undefined,'ops'),del=node('button','删除','remove');del.onclick=()=>{if(!confirm(`删除 ${row.brand} ${row.model} 的全部记录？`))return;try{flush();}catch(e){status(e.message,true);return;}state.rows=state.rows.filter(x=>x.id!==row.id);mark();renderGrid();};td.append(del);r.append(td);body.append(r);}spacer(orderedRows.length-firstRow-size);g.tBodies[0].replaceChildren(body);refreshDerived();}
-function longRows(s=state){const out=[];for(const r of s.rows)for(const p of s.weeks)for(const m of METRICS){const v=records(r,m).get(p);if(v)out.push([r.brand,r.model,r.category,r.date,p,m,v.value,v.op]);}return out;}
+function longRows(s=state){const out=[];for(const r of s.rows)for(const p of s.weeks)for(const m of METRICS){const v=records(r,m).get(p);if(v)out.push([r.brand,r.model,SalesLongData.normalizeCategory(r.category),r.date,p,m,v.value,v.op]);}return out;}
 // Compare actual exportable records, not row IDs, empty weeks, UI settings or derived values.
 function canonicalValue(v){const [i,f='']=String(v).split('.');const a=i.replace(/^0+(?=\d)/,'')||'0',b=f.replace(/0+$/,'');return b?a+'.'+b:a;}
 function salesContent(s=state){return JSON.stringify(longRows(s).map(r=>JSON.stringify([...r.slice(0,6),canonicalValue(r[6]),r[7]])).sort());}

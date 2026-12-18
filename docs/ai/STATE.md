@@ -1,6 +1,5 @@
-# 开发状态 · 2026-12-15
+# 开发状态 · 2026-12-18
 核对基线 `8e2065f`。完整历史见 [CHANGELOG](../../CHANGELOG.md)。
-
 | 范围 | 状态 / 已知问题 | 提交 / 核对点 |
 | --- | --- | --- |
 | 销量增量追踪模块 · 同期机型 | 按已选开售周范围向两侧各扩 3 周，追加勾选并恢复完整列表，待验收。 | 随本次改动，`launchPeers` |
@@ -12,5 +11,5 @@
 | 销量数据处理模块 · 市场份额微博导入 | 支持多周解析、字段级覆盖与合并预览，及可选 DeepSeek 标准化（仍经原解析器校验），待验收。 | `562f139`、`bab7ae4`，`previewMarketImport` / `WeiboMarketParser.parse` / `normalizeMarketWeibo` |
 | 热销机型与榜单研究模块 · 历史重估、专题调度与微博草稿 | 支持历史榜单回填重标定整期替换；切页签/专题/参数失效旧发送并校验微博草稿匹配，待验收。 | `7650566`，`openHistoryEstimateDraft` / `publishRanking` / `research/context.js` / `studio/studio-weibo.js` |
 | 热销机型与榜单研究模块 · 生命周期与跨市场扩展样本 | 新增 W1–W4–W8 生命周期健康度、`coverage`/`dual` 扩展样本口径及 `price` 全市场份额指标，待验收。 | `f97ccfd`、`0885572`，`evaluateLifecycle` / `fusionForScope` / `marketModelRecords` / `marketCentersByPeriod` |
-| 热销机型与榜单研究模块 · 出图台布局与剪贴板导出 | 出图台面板折叠与拖动排序支持本地恢复；出图台与销量增量追踪模块均支持 PNG 写入系统剪贴板，待验收。 | `913022c`、`0ba5c83`，`studio-panel-layout.js` / `PosterExport.copyImageBlob` / `copyChart` |
+| 热销机型与榜单研究模块 · 出图台布局与剪贴板导出 | 随本次改动新增文字元素隐藏占位与重置，待验收。出图台面板折叠与拖动排序支持本地恢复；出图台与销量增量追踪模块均支持 PNG 写入系统剪贴板，待验收。 | `913022c`、`0ba5c83`，`studio-panel-layout.js` / `PosterExport.copyImageBlob` / `copyChart` |
 | 跨模块 · 开源出图字体与双站点 D1 实时读取 | 中文 WOFF2 本地恢复（`08bddde`、`5fc0c76`），生产从 R2（`fe51da5`）迁到独立静态站（`5034a5e`），双站出图待验收；GitHub Pages 跨域读 D1 与 GitHub CSV 自动同步及邮件回执，待验收。 | `875d1aa`、`5b4988e`、`9618ed3`，`ImageFonts.prepare` / `readProject` / `applyGitHubCSV` |

@@ -42,6 +42,7 @@ const PosterTypography=(()=>{
     }
     if(!Object.prototype.hasOwnProperty.call(roles(k),role)||!v||typeof v!=='object')continue;
     const a={};
+    if(v.visible===false)a.visible=false;
     if(typeof v.size==='number'&&Number.isFinite(v.size))a.size=Math.max(4,Math.min(60,v.size));
     if(typeof v.weight==='number'&&Number.isFinite(v.weight))a.weight=Math.max(100,Math.min(900,Math.round(v.weight)));
     if(Object.prototype.hasOwnProperty.call(families,v.family)&&v.family!=='default')a.family=v.family;
@@ -73,10 +74,12 @@ const PosterTypography=(()=>{
   const defaultWeight=profile&&activeType.startsWith('research:')&&['axis','legend'].includes(role)?lineStyle('weight'):weight;
   return (a.style==='italic'?'italic ':'')+(a.weight??defaultWeight)+' '+size+'px '+family;
  }
- function has(role){return Object.keys(current(role)).length>0;}
+ function visible(role=activeRole){return current(role).visible!==false;}
+ // 单独切换显示状态不能触发自定义字体的布局分支。
+ function has(role){return Object.keys(current(role)).some(key=>key!=='visible');}
  function hasAny(){return !!(profile&&(Object.keys(profile.common||{}).length||Object.keys(profile[activeType]||{}).length));}
  function auditText(ctx,x,y,width,ascent,descent,align,role=activeRole){
-  if(!role||!hasAny()||![x,y,width,ascent,descent].every(Number.isFinite)||width<=0)return;
+  if(!role||!visible(role)||!hasAny()||![x,y,width,ascent,descent].every(Number.isFinite)||width<=0)return;
   const a=audits.get(ctx);if(!a)return;
   const left=x-(align==='right'?width:align==='center'?width/2:0),b={l:left,r:left+width,t:y-ascent,b:y+descent,custom:has(role)};
   if(b.custom&&(b.l<-2||b.r>(a.safeRight??Infinity)+2||b.t<-2||b.b>(a.safeBottom??Infinity)+2))a.warnings.add('自定义排版文字可能超出安全区域，请检查预览');
@@ -85,7 +88,7 @@ const PosterTypography=(()=>{
   if(boxes.length<600)boxes.push(b);
  }
  function exportConfig(config){
-  const defaults=Object.fromEntries(Object.entries({common,...groups}).map(([scope,items])=>[scope,Object.fromEntries(Object.entries(items).map(([role,[label,size,weight]])=>[role,{label,size,weight,family:'default',style:'normal',bold:weight>=700}]))]));
+  const defaults=Object.fromEntries(Object.entries({common,...groups}).map(([scope,items])=>[scope,Object.fromEntries(Object.entries(items).map(([role,[label,size,weight]])=>[role,{label,size,weight,visible:true,family:'default',style:'normal',bold:weight>=700}]))]));
   const overrides=clean(config);
   for(const values of Object.values(overrides))for(const v of Object.values(values))if(v.weight!=null)v.bold=v.weight>=700;
   return {schema_version:1,reference_width:360,unit:'logical_px',defaults,line_style_defaults:lineDefaults,spacing_defaults:Object.fromEntries(Object.entries(spacingFields).map(([k,v])=>[k,v.default])),font_families:families,defaults_note:'Reference defaults; null or geometry-dependent values inherit the original adaptive renderer. Weight determines bold.',override_policy:'missing_property_inherits_original_renderer; common_shared; each_template_or_research_topic_independent',overrides};
@@ -107,6 +110,7 @@ const PosterTypography=(()=>{
    const lineStyle=getConfig()?.common?.lineStyle;
    const defaultSize=selected==='watermark'?(wm.diagonalEnabled?wm.diagonalSize:wm.centerSize)/3:sharedLineText?(lineStyle?.[selected]??lineDefaults[selected]):d[1];
    const defaultWeight=sharedLineText?(lineStyle?.weight??lineDefaults.weight):d[2],value=v.size??defaultSize;
+   el('typoVisible').checked=v.visible!==false;
    el('typoScope').textContent=(isCommon(selected)?'所有图卡共享':'仅当前图卡 / 研究专题')+'；参考默认字号：'+(defaultSize==null?'随布局自动':Number(defaultSize.toFixed(2))+' px')+'，参考默认字重：'+defaultWeight;
    el('typoSize').value=value==null?'':Number(value.toFixed(2));el('typoSize').placeholder='自动';el('typoSizeRange').value=value??12;
    el('typoFamily').value=v.family||'default';el('typoStyle').value=v.style||'normal';
@@ -123,6 +127,7 @@ const PosterTypography=(()=>{
    setConfig(clean(config));sync();redraw();
   }
   el('typoElements').onchange=e=>{selected=e.target.value;sync();};
+  el('typoVisible').onchange=e=>patch({visible:e.target.checked});
   el('typoSizeRange').oninput=e=>patch({size:Number(e.target.value)});
   el('typoSize').oninput=e=>{const n=Number(e.target.value);if(e.target.value!==''&&n>=4&&n<=60)patch({size:n});};
   el('typoSize').onchange=e=>patch({size:e.target.value===''?null:Number(e.target.value)});
@@ -161,5 +166,5 @@ const PosterTypography=(()=>{
   el('typoExport').onclick=()=>download(new Blob([JSON.stringify(exportConfig(getConfig()),null,2)],{type:'application/json;charset=utf-8'}),'module3-typography.json');
   sync();return sync;
  }
- return Object.freeze({clean,withProfile,withRole,size,spacing,lineStyle,readabilityMin,font,has,hasAny,audits,auditText,exportConfig,mount});
+ return Object.freeze({clean,withProfile,withRole,size,spacing,lineStyle,readabilityMin,font,visible,has,hasAny,audits,auditText,exportConfig,mount});
 })();

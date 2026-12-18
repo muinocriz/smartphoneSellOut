@@ -17,7 +17,7 @@
 
   function drawImageWatermark(ctx,W,H,right,bottom,wm=watermarkState,state=socialState,p=socialPalettes[state.theme]){
    const params=PosterWatermark.parameters(wm);
-   if(!params)return;
+   if(!params||!PosterTypography.visible('watermark'))return;
    const {diagonal,text,opacity,size,gap}=params;
    const safeRight=state.safeEnabled?W*(1-right):W-22;
    const safeBottom=state.safeEnabled?H*(1-bottom):H-22;

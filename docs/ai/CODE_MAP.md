@@ -63,6 +63,7 @@ PNG 预生成与耗时定位见 [架构说明](ARCHITECTURE.md#png-预生成与�
 | 机型销量/排名/首发价轴与刻度 | research/controller.js、js/research-charts.js、js/sales-poster.js | `addTrackerHeading`、`renderTrackerRank`、`positionAxis`（`attributeSettings` / `ResearchCharts.lineAxis`）、`lineAxis` / `rankAxis`、`SalesChartLayout.logAxis` / `integerAxis` |
 | 研究结果、上下文、注册表与快照 | research/controller.js、research/controller/publication.js、research/context.js、research/registry.js、research/ui-common.js、research/filters.js、research/preferences.js、research/snapshot.js | 专题元数据、状态失效控制、TOP K 校验、版本 2 快照组装 |
 | 机型趋势与榜单生态专题 | research/topics/model-trend.js、long-tail.js、board-flow.js、brand-concentration.js | 机型销量/排名/矩阵、长尾韧性、榜单流动、品牌集中度 |
+| 出图台文字元素显示与占位 | sales-estimator.html、js/poster-typography.js、charts/poster-layout.js、charts/poster-chart-layout.js、charts/poster-frame.js | `typoVisible` → `PosterTypography.visible`，仅跳过绘制 |
 | 出图台面板布局 | sales-estimator.html、js/studio-panel-layout.js、studio-ui.css | `data-panel` 折叠与拖动顺序恢复 |
 | 图卡模板、导出、剪贴板与 ZIP | js/sales-studio.js、studio/studio-publication.js、studio/studio-export.js、studio/zip-archive.js、js/sales-poster.js、research/snapshot.js | `snapshot.create`、`posterCopyDefaults`、`freezePublication`、`copyCardToClipboard`、`saveCardVersions`、`saveBundle`、`js/poster-export.js`（`PosterExport.copyImageBlob`）、`js/poster-watermark.js`、`js/poster-themes.js` |
 | 出图台微博文案 | studio/studio-weibo.js、worker/cloudflare-worker.mjs、worker/weibo-draft.mjs | `weiboCardData` → `initWeiboDraft` → `adminRoute` / `verifyAdmin` → `generateWeiboDraft`、`weiboStyleOptions` |

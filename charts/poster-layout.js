@@ -68,6 +68,7 @@
    return {runs:measured,width};
   }
   function canvasText(ctx,text,x,y,size,color,weight='600',align='left',maxWidth=null){
+   if(!PosterTypography.visible())return;
    const original=String(text??'');weight=posterBodyWeight(ctx,weight);ctx.save();ctx.fillStyle=color;ctx.textBaseline='alphabetic';
    const measured=measureMixedCanvas(ctx,original,size,weight);
    const scale=maxWidth!==null&&measured.width>maxWidth?maxWidth/measured.width:1;

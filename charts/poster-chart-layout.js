@@ -50,7 +50,7 @@
    const str=String(value??''),w=posterAxisMeasure(ctx,str,size),fit=w>maxWidth?size*maxWidth/w:size;
    if(!Number.isFinite(fit)||fit<=0){auditIssue(ctx,'坐标轴文字区域无有效宽度',true);return;}
    if(fit<MOBILE_POSTER_TYPE.axis)auditIssue(ctx,'局部坐标轴空间不足，刻度文字字号已缩小');
-   ctx.save();ctx.font=posterFont(ctx,fit,POSTER_DESIGN.weight.axis,posterAxisFont(str),'axis');if(PosterTypography.hasAny()){const m=ctx.measureText(str);PosterTypography.auditText(ctx,x,y,m.width,m.actualBoundingBoxAscent??fit*.8,m.actualBoundingBoxDescent??fit*.2,align,'axis');}ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(str,x,y);ctx.restore();
+   ctx.save();ctx.font=posterFont(ctx,fit,POSTER_DESIGN.weight.axis,posterAxisFont(str),'axis');if(PosterTypography.hasAny()){const m=ctx.measureText(str);PosterTypography.auditText(ctx,x,y,m.width,m.actualBoundingBoxAscent??fit*.8,m.actualBoundingBoxDescent??fit*.2,align,'axis');}ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';if(PosterTypography.visible('axis'))ctx.fillText(str,x,y);ctx.restore();
   }
   function posterAxisGutter(ctx,ticks,format=posterAxisLabel){
    return Math.max(0,...ticks.map(v=>{const m=posterAxisMetrics(ctx,format(v));return Math.max(m.width,m.left+m.right); }))+posterAxisGap('yAxisGap');
@@ -109,7 +109,7 @@
   function posterLegendText(ctx,value,x,y,p){
    const audit=posterAudits.get(ctx),old=audit?.minTextSize;
    if(audit)audit.minTextSize=MOBILE_POSTER_TYPE.legend;
-   try{ctx.save();ctx.font=posterFont(ctx,MOBILE_POSTER_TYPE.legend,POSTER_DESIGN.weight.legend,CJK_FONT,'legend');if(PosterTypography.hasAny()){const m=ctx.measureText(String(value??''));PosterTypography.auditText(ctx,x,y,m.width,m.actualBoundingBoxAscent??MOBILE_POSTER_TYPE.legend*.8,m.actualBoundingBoxDescent??MOBILE_POSTER_TYPE.legend*.2,'left','legend');}ctx.fillStyle=p.ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';ctx.fillText(String(value??''),x,y);ctx.restore();}
+   try{ctx.save();ctx.font=posterFont(ctx,MOBILE_POSTER_TYPE.legend,POSTER_DESIGN.weight.legend,CJK_FONT,'legend');if(PosterTypography.hasAny()){const m=ctx.measureText(String(value??''));PosterTypography.auditText(ctx,x,y,m.width,m.actualBoundingBoxAscent??MOBILE_POSTER_TYPE.legend*.8,m.actualBoundingBoxDescent??MOBILE_POSTER_TYPE.legend*.2,'left','legend');}ctx.fillStyle=p.ink;ctx.textAlign='left';ctx.textBaseline='alphabetic';if(PosterTypography.visible('legend'))ctx.fillText(String(value??''),x,y);ctx.restore();}
    finally{if(audit){if(old===undefined)delete audit.minTextSize;else audit.minTextSize=old;}}
   }
   function posterCompactLegendText(ctx,value,x,y,color,previewSize,previewWeight='600',align='left',width=Infinity){
@@ -117,7 +117,7 @@
    const str=String(value??''),size=MOBILE_POSTER_TYPE.legend,w=posterLegendMeasure(ctx,str,size),fit=w>width?size*width/w:size;
    if(!Number.isFinite(fit)||fit<=0){auditIssue(ctx,'图例文字区域无有效宽度',true);return;}
    if(fit<size)auditIssue(ctx,'局部图例空间不足，图例文字字号已缩小');
-   ctx.save();ctx.font=posterFont(ctx,fit,POSTER_DESIGN.weight.legend,CJK_FONT,'legend');if(PosterTypography.hasAny()){const m=ctx.measureText(str);PosterTypography.auditText(ctx,x,y,m.width,m.actualBoundingBoxAscent??fit*.8,m.actualBoundingBoxDescent??fit*.2,align,'legend');}ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';ctx.fillText(str,x,y);ctx.restore();
+   ctx.save();ctx.font=posterFont(ctx,fit,POSTER_DESIGN.weight.legend,CJK_FONT,'legend');if(PosterTypography.hasAny()){const m=ctx.measureText(str);PosterTypography.auditText(ctx,x,y,m.width,m.actualBoundingBoxAscent??fit*.8,m.actualBoundingBoxDescent??fit*.2,align,'legend');}ctx.fillStyle=color;ctx.textAlign=align;ctx.textBaseline='alphabetic';if(PosterTypography.visible('legend'))ctx.fillText(str,x,y);ctx.restore();
   }
   function posterLegendLayout(ctx,items,left,width){
    const size=MOBILE_POSTER_TYPE.legend,step=Math.max(posterDp(POSTER_DESIGN.chart.legendLine),size*1.4),symbol=posterDp(8),prefix=symbol+posterDp(4),itemGap=posterDp(8);
@@ -141,6 +141,7 @@
    let yy=top;
    for(const group of rows){
     for(const l of group){
+     if(!PosterTypography.visible('legend'))continue;
      const x=l.x,base=yy+size,mid=base-size*.33;
      if(swatches){ctx.fillStyle=l.color;ctx.fillRect(x,mid-posterDp(3),symbol,posterDp(6));}
      else if(l.legendBand){ctx.save();ctx.fillStyle=l.color;ctx.globalAlpha=.45;ctx.fillRect(x,mid-posterDp(2),symbol,posterDp(4));ctx.restore();}
@@ -167,7 +168,7 @@
   function posterStackValueText(ctx,value,x,y,color,size=MOBILE_POSTER_TYPE.stackValue){
    const m=posterStackValueMetrics(ctx,value,size);
    PosterTypography.auditText(ctx,x,y+(m.ascent-m.descent)/2,m.width,m.ascent,m.descent,'center','stackValue');
-   ctx.save();ctx.font=posterFont(ctx,size,POSTER_DESIGN.weight.stackValue,NUM_FONT,'stackValue');ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color;ctx.fillText(String(value??''),x,y+(m.ascent-m.descent)/2);ctx.restore();
+   ctx.save();ctx.font=posterFont(ctx,size,POSTER_DESIGN.weight.stackValue,NUM_FONT,'stackValue');ctx.textAlign='center';ctx.textBaseline='alphabetic';ctx.fillStyle=color;if(PosterTypography.visible('stackValue'))ctx.fillText(String(value??''),x,y+(m.ascent-m.descent)/2);ctx.restore();
   }
   function posterStackValueFits(ctx,value,width,height){
    const m=posterStackValueMetrics(ctx,value),pad=posterDp(2);

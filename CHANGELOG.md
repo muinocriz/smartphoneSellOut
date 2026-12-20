@@ -4,6 +4,26 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-12-19
+
+- [91b201b](https://github.com/muinocriz/smartphoneSellOut/commit/91b201bc2508cf59662c4aa3c63f7a289d63d01b)：开发规范将操作反馈、异常恢复、退出路径及提交前静态审查列为必查项，避免将已成功的操作留在只能「取消」退出的状态。
+
+## 2026-12-18
+
+- [e43edc6](https://github.com/muinocriz/smartphoneSellOut/commit/e43edc6fc967566ed0b40ab2927c376b71d5c036)：热销机型与榜单研究模块的出图台可按文字元素切换显示，默认开启；关闭后保留排版占位，可单项或全部重置。
+
+## 2026-12-17
+
+- [2b506b3](https://github.com/muinocriz/smartphoneSellOut/commit/2b506b33c2099535c3739fe4b87c2ec8c9ea892c) / [0a7fd86](https://github.com/muinocriz/smartphoneSellOut/commit/0a7fd8666ee9cfca281ad7f33affe1aba5ae29dc)：销量增量追踪模块新增「同期机型」：按当前所选机型的开售周范围向两侧各扩 3 周，一次性追加勾选符合条件的机型，再恢复完整列表。
+
+- [f4493b5](https://github.com/muinocriz/smartphoneSellOut/commit/f4493b569f8ad8f64b062b13cb15dda94afa499e)：销量数据处理模块统一荣耀中端分类：微博导入、长表读写和 D1 入库均将「中端SO-荣耀-数字」归为「中端SO」，其余分类规则不变。
+
+## 2026-12-15
+
+- [eec33d7](https://github.com/muinocriz/smartphoneSellOut/commit/eec33d7054da11cff1eb1b2e271ae41440da8d1c)：销量增量追踪模块用「导出所选列表」与「导出更新」替代完整长表导出：前者包含所选机型的原始记录及临时修改，后者只导出全页临时新增与修改。
+
+- [eec33d7](https://github.com/muinocriz/smartphoneSellOut/commit/eec33d7054da11cff1eb1b2e271ae41440da8d1c)：销量数据处理模块管理员可直接把同一浏览器、同一站点的销量增量追踪临时更新导入现有增量预览，核对冲突后合并草稿，不自动写入数据库。
+
 ## 2026-12-12
 
 - [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：销量数据处理模块按可见范围渲染扩展销量表并增量更新编辑单元格；大型草稿改用 IndexedDB，保留撤销与恢复，减少滚动和连续编辑时的整表重绘。
@@ -13,6 +33,14 @@
 - [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：热销机型与榜单研究模块将榜单估算、研究专题和海报绘制分包，后两者按需加载；榜单截图以原始分辨率分条扫描，有条件时用后台线程处理，减少大图和导出时的内存占用。
 
 - [a12e843](https://github.com/muinocriz/smartphoneSellOut/commit/a12e843)：正式数据读取支持按响应内容校验缓存，无变化返回 304；补充计算与运行时测试。性能改造仍待 Safari 和后台写入验收。
+
+- [d4b1e39](https://github.com/muinocriz/smartphoneSellOut/commit/d4b1e397994c6c1a9383b472e79752467801acfe) / [1b5d750](https://github.com/muinocriz/smartphoneSellOut/commit/1b5d750708e230b6a324765ff5d09d708a238b06)：销量增量追踪模块和热销机型与榜单研究模块预热出图字体，在图表或发布内容不变时复用已生成的 PNG，并记录复制、下载各阶段耗时；增加字体与图片准备状态及失败重试。实际设备效果待验收。
+
+- [911e3cc](https://github.com/muinocriz/smartphoneSellOut/commit/911e3ccbdd082ab1c8be477578ea834717e14ef2) / [0d8e149](https://github.com/muinocriz/smartphoneSellOut/commit/0d8e1494adeab3778f0ad37c91a188917658be8f)：重新归整前端脚本路径；按图表、导出、编辑、列表和序列等职责拆分销量增量追踪逻辑，并将热销机型与榜单研究模块的融合、分组、面板和发布逻辑拆出。同步调整页面加载顺序、构建资源和代码索引。
+
+- [1412008](https://github.com/muinocriz/smartphoneSellOut/commit/141200884ac962697e77a4251eaaa94d625504fe)：整理 Cloudflare Worker 服务端模块和静态发布清单，同步更新 Wrangler 入口及路径依赖。
+
+- [2cdfb33](https://github.com/muinocriz/smartphoneSellOut/commit/2cdfb333f1802711511d216f91af8e5f9ee05340) / [08bddde](https://github.com/muinocriz/smartphoneSellOut/commit/08bdddef79ea0693659b88f563eb5289a3f3640c) / [5fc0c76](https://github.com/muinocriz/smartphoneSellOut/commit/5fc0c7622cd1e03440d7d3d3ee85a5e0b4f4ed51) / [fe51da5](https://github.com/muinocriz/smartphoneSellOut/commit/fe51da5a268df3bd55a4cafc07917da14a25a02b) / [5034a5e](https://github.com/muinocriz/smartphoneSellOut/commit/5034a5e205fc37c063cb516e062b42d0594b3e2d)：两份中文出图字体不再纳入源码快照；本地完整构建按需恢复并校验 WOFF2，生产双站点最终直接从独立静态字体站加载，并兼容旧字体地址。双站出图待验收。
 
 ## 2026-12-08
 

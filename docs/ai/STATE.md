@@ -1,4 +1,4 @@
-# 开发状态 · 2026-12-18
+# 开发状态 · 2026-12-20
 核对基线 `8e2065f`。完整历史见 [CHANGELOG](../../CHANGELOG.md)。
 | 范围 | 状态 / 已知问题 | 提交 / 核对点 |
 | --- | --- | --- |
@@ -6,7 +6,7 @@
 | 性能改造 | PNG 预生成、字体与图片状态及重试待真机验收。 | `a12e843`、`d4b1e39`、随本次改动 |
 | 主站部署保护与独立 AI MCP | 主站禁用手动部署并加 CI 保护；独立 MCP 已新增但尚未部署与接入客户端，待验收。 | `dd6ea4e`、`30b1835`，`scripts/guard-worker-deploy.mjs`、`services/data-mcp/` |
 | 销量增量追踪模块 · 短缺口插补与周增量递推 | 线性/拟合模式支持 1–3 周内部缺口夹逼插补（双锚点归一化）、`≈` 累计递推、断点反算与可选误差带；周增量递推可触发跨期里程碑，待验收。 | `9d3c33b`、`f5bf8a8`，`fillWeeklyGaps` / `seriesRows` / `errorBandSpans` / `milestoneLists` |
-| 销量增量追踪模块 · 品牌筛选与多选列表、长表导出 | 所选列表与全页临时更新分开导出，销量数据处理模块管理员可直接导入临时更新（随本次改动），待验收。 已移除「近12周新机」，全部品牌默认按各品牌近期精确周增量最高选 1 款；自动与自建列表改为多选并集并重置图表周期，待验收。 | `3d17a8c`，`brandTopKeys` / `activeLists` / `renderLists` / `syncBrand` |
+| 销量增量追踪模块 · 品牌筛选与多选列表、长表导出 | 所选列表与全页临时更新分开导出，销量数据处理模块管理员可直接导入临时更新。随本次改动增加分会话快照、草稿失败提示与四表离开保护，待验收。 已移除「近12周新机」，全部品牌默认按各品牌近期精确周增量最高选 1 款；自动与自建列表改为多选并集并重置图表周期，待验收。 | `3d17a8c`，`brandTopKeys` / `activeLists` / `renderLists` / `syncBrand` |
 | 销量数据处理模块 · 三表排序与管理员删机型 | 扩展销量、机型与市场份额表支持升降序切换；删机型前核查三类引用并经本地草稿撤销/保存，待验收。 | `52329cf`、`2886835`，`sortableHeader` / `sortedTableRows` / `findMasterModelReferences` / `deleteMasterModel` |
 | 销量数据处理模块 · 市场份额微博导入 | 支持多周解析、字段级覆盖与合并预览，及可选 DeepSeek 标准化（仍经原解析器校验），待验收。 | `562f139`、`bab7ae4`，`previewMarketImport` / `WeiboMarketParser.parse` / `normalizeMarketWeibo` |
 | 热销机型与榜单研究模块 · 历史重估、专题调度与微博草稿 | 支持历史榜单回填重标定整期替换；切页签/专题/参数失效旧发送并校验微博草稿匹配，待验收。 | `7650566`，`openHistoryEstimateDraft` / `publishRanking` / `research/context.js` / `studio/studio-weibo.js` |

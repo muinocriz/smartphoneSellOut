@@ -41,35 +41,55 @@ byId('downloadUpdates').onclick=()=>{
 
 
 let sourceText='',sourceKey='',loadSequence=0,currentSourcePeriods=[];
-// Only the last editing tab publishes a snapshot. An unrelated tab must not clear it.
 const trackingUpdateKey='phoneSales.trackingUpdates.v1';
-let trackingSourceLabel='';
+let trackingSourceLabel='',trackingSession='',draftUnsafe=false;
 function publishTrackingUpdates(restoring=false){
   try{
+    if(!trackingSession){
+      const reload=performance.getEntriesByType('navigation')[0]?.type==='reload';
+      trackingSession=(reload&&sessionStorage.getItem(trackingUpdateKey+'.session'))||crypto.randomUUID();
+      sessionStorage.setItem(trackingUpdateKey+'.session',trackingSession);
+    }
+    const key=trackingUpdateKey+'.'+trackingSession;
     const {updates,deleted}=draftChanges();
-    const previous=localStorage.getItem(trackingUpdateKey);
-    const owned=previous&&JSON.parse(previous).id===sessionStorage.getItem(trackingUpdateKey);
     if(!updates.length&&!deleted){
-      if(owned)localStorage.removeItem(trackingUpdateKey);
+      if(!restoring)localStorage.removeItem(key);
       return;
     }
-    if(restoring&&previous)return;
-    const id=crypto.randomUUID();
-    const snapshot={id,source:trackingSourceLabel,time:Date.now(),deleted,csv:updates.length?longCSV({source:updates}):''};
-    if(owned)localStorage.removeItem(trackingUpdateKey);
-    localStorage.setItem(trackingUpdateKey,JSON.stringify(snapshot));
-    sessionStorage.setItem(trackingUpdateKey,id);
+    if(restoring&&localStorage.getItem(key))return;
+    const snapshot={id:trackingSession,source:trackingSourceLabel,time:Date.now(),count:updates.length,deleted,csv:updates.length?longCSV({source:updates}):''};
+    localStorage.setItem(key,JSON.stringify(snapshot));
   }catch{
-    if(!restoring)alert('无法同步临时数据到销量数据处理页面，请使用「导出更新」保存 CSV。');
+    alert('临时更新同步失败，其他页面可能仍显示旧记录。请使用「导出更新」保存 CSV。');
   }
 }
+function showDraftState(){
+  let warning=byId('incrementDraftWarning');
+  if(!warning){
+    warning=document.createElement('div');
+    warning.id='incrementDraftWarning';
+    warning.setAttribute('role','alert');
+    document.body.prepend(warning);
+    warning.append('草稿未保存，离开页面可能丢失修改。CSV 不包含删除操作。');
+    const button=document.createElement('button');
+    button.type='button';
+    button.textContent='导出更新';
+    button.onclick=()=>byId('downloadUpdates').click();
+    warning.append(button);
+  }
+  warning.hidden=!draftUnsafe;
+}
+window.addEventListener('beforeunload',event=>{
+  if(draftUnsafe){event.preventDefault();event.returnValue='';}
+});
 function persistDraft(){
   publishTrackingUpdates();
   try{
-    const changed=periods.length!==initialPeriods.length||JSON.stringify(records)!==JSON.stringify(initial);
-    if(changed)sessionStorage.setItem(sourceKey,JSON.stringify({sourceText,records,periods,sourcePeriods:currentSourcePeriods}));
+    if(hasDraft())sessionStorage.setItem(sourceKey,JSON.stringify({sourceText,records,periods,sourcePeriods:currentSourcePeriods}));
     else sessionStorage.removeItem(sourceKey);
-  }catch{}
+    draftUnsafe=false;
+  }catch{draftUnsafe=true}
+  showDraftState();
 }
 const incrementViewKey='phoneSales.incrementView';
 const localSourceKey='phoneSales.incrementLocalSource';
@@ -165,6 +185,8 @@ function applySource(source,options){
   loadSource(text,key,sourcePeriods,options);
   const label=kind==='local'?'本地 · '+name:SalesSite.projectUsesDatabase?'数据库 · 销量长表':'项目 · sales-long.csv';
   trackingSourceLabel=label;
+  draftUnsafe=false;
+  if(byId('incrementDraftWarning'))showDraftState();
   publishTrackingUpdates(options?.restoring);
   byId('currentSource').textContent='当前来源：'+label;
   byId('currentSource').hidden=false;

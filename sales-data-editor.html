@@ -599,7 +599,7 @@ for(const b of document.querySelectorAll('[data-close]'))b.onclick=()=>$(b.datas
 function download(name,rows){const url=URL.createObjectURL(new Blob([csvText(rows)],{type:'text/csv;charset=utf-8'})),a=node('a');a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);}
 $('longExport').onclick=()=>{try{flush();const rows=longRows();if(!rows.length)throw Error('没有可导出的销量记录。');download('sales-long.csv',[LONG,...rows]);dirty=false;persistDraft();status(`已生成扩展销量表：${rows.length} 条记录（全部机型，空白不输出）。${salesContent()!==sourceSales?' 当前内容仍与导入源不同；正式更新请提交文件。':''}`);}catch(e){status(e.message,true);}};
 
-window.addEventListener('beforeunload',e=>{if((dirty||masterDirty||marketContent()!==sourceMarket)&&!persistDraft()){e.preventDefault();e.returnValue='';}});
+window.addEventListener('beforeunload',e=>{if(hasUnsavedSheets()&&!persistDraft()){e.preventDefault();e.returnValue='';}});
 
 // Independent source catalog; preserve the project's exact header and any imported optional columns.
 const MASTER_HEADER='model_id,model_name,brand,brand_group,aliases,series,generation,variant,form_factor,sale_start_date,predecessor_id,launch_price,chip_vendor,chip_model,base_ram,base_rom,source_url,notes,verification,tracking_group'.split(',');
@@ -787,7 +787,10 @@ function rememberCells(changes){
  draftTimer=setTimeout(()=>{updateSummary();persistDraft()},100);
  scheduleCheck(false);
 }
-window.addEventListener('pagehide',()=>{if(dirty||masterDirty)persistDraft()});
+function hasUnsavedSheets(){
+ return dirty||masterDirty||marketContent()!==sourceMarket||Object.keys(rankingDraftEdits).length>0||!!writingDraft;
+}
+window.addEventListener('pagehide',()=>{if(hasUnsavedSheets())persistDraft()});
 // === 5. Undo/Redo, Drafts & Admin Master ===
 function snapshot(){return JSON.stringify({state:{...state,rows:state.rows.map(r=>({...r,values:[...r.values],weekly:[...r.weekly]}))},master,serial,sourceSales,sourceMaster,...(adminEditor?{marketRows,sourceMarket,rankingDraftEdits}:{})});}
 function updateHistory(){ $('undoBtn').disabled=!undoStack.length; $('redoBtn').disabled=!redoStack.length; }
@@ -2119,7 +2122,19 @@ if(adminEditor){
  $('syncTracking').onclick=()=>{
    if(databaseRevision.tracking===null)return status('请先从数据库读取扩展销量表，再导入销量追踪临时数据。',true);
    let snapshot;
-   try{snapshot=JSON.parse(localStorage.getItem('phoneSales.trackingUpdates.v1'));}
+   try{
+     const prefix='phoneSales.trackingUpdates.v1';
+     const entries=Object.keys(localStorage).filter(key=>key===prefix||key.startsWith(prefix+'.'))
+       .map(key=>JSON.parse(localStorage.getItem(key))).filter(Boolean).sort((a,b)=>b.time-a.time);
+     snapshot=entries[0];
+     if(entries.length>1){
+       const labels=entries.map((item,i)=>(i+1)+' · '+item.source+' · '+new Date(item.time).toLocaleString('zh-CN')+' · '+(item.count??'旧版')+' 条更新，删除 '+item.deleted+' 条');
+       const choice=prompt('请选择临时更新编号（最新在前）\n'+labels.join('\n'),'1');
+       if(choice===null)return;
+       if(!/^[1-9]\d*$/.test(choice)||!entries[Number(choice)-1])return status('编号无效，请重新选择临时更新。',true);
+       snapshot=entries[Number(choice)-1];
+     }
+   }
    catch{return status('无法读取销量追踪临时数据，请从本地导入更新 CSV。',true);}
    const skipped=snapshot?.deleted?'已跳过 '+snapshot.deleted+' 条临时删除记录。':'';
    if(!snapshot?.csv)return status(skipped+'暂无可导入的销量追踪临时数据。');

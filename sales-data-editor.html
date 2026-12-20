@@ -152,7 +152,7 @@ th > .sort-column:hover,th[aria-sort] > .sort-column{color:var(--accent)}
  <p id="weiboError" class="error-text" role="alert"></p>
  <div class="dialog-actions"><button type="button" id="weiboClear">清空</button><button type="button" data-close="weiboSalesDialog">取消</button><button type="button" id="weiboParse" class="primary">解析并预览</button></div>
 </dialog>
-<dialog id="syncDialog" style="width:min(1050px,calc(100% - 24px));max-height:88vh;overflow:auto"><div class="dialog-head"><h2 id="syncTitle">数据表增量同步</h2><button type="button" data-close="syncDialog" aria-label="关闭">×</button></div><p id="syncSource" class="muted"></p><p id="syncSummary" role="status"></p><p id="syncHint" class="muted" style="margin:8px 0"></p><div class="check-wrap"><table><thead><tr><th>处理方式</th><th>品牌 / 机型</th><th>周次</th><th>当前扩展销量表</th><th id="syncSourceColumn">来源数据表</th><th>说明 / 确认</th></tr></thead><tbody id="syncRows"></tbody></table></div><details id="weiboDiagnostics" hidden style="margin-top:12px"><summary id="weiboDiagnosticSummary">原始行核对</summary><p class="muted">显示所有非空原文行及处理结果。未识别行、重复与冲突不会静默丢弃。</p><div class="toolbar"><button type="button" id="weiboCopyIssues">复制未自动添加的原文（含标题上下文）</button><button type="button" id="weiboCopyReport">复制核对报告</button></div><textarea id="weiboCopyFallback" hidden readonly rows="5" style="width:100%;box-sizing:border-box"></textarea><div class="check-wrap"><table><thead><tr><th>行号</th><th>原文</th><th>处理结果 / 原因</th></tr></thead><tbody id="weiboDiagnosticRows"></tbody></table></div></details><div class="dialog-actions"><button type="button" id="weiboBack" hidden>返回修改原文</button><button type="button" data-close="syncDialog">取消</button><button id="syncApply" class="primary" type="button">应用同步</button></div></dialog>
+<dialog id="syncDialog" style="width:min(1050px,calc(100% - 24px));max-height:88vh;overflow:auto"><div class="dialog-head"><h2 id="syncTitle">数据表增量同步</h2><button type="button" data-close="syncDialog" aria-label="关闭">×</button></div><p id="syncSource" class="muted"></p><p id="syncSummary" role="status"></p><p id="syncHint" class="muted" style="margin:8px 0"></p><div class="check-wrap"><table><thead><tr><th>处理方式</th><th>品牌 / 机型</th><th>周次</th><th>当前扩展销量表</th><th id="syncSourceColumn">来源数据表</th><th>说明 / 确认</th></tr></thead><tbody id="syncRows"></tbody></table></div><details id="weiboDiagnostics" hidden style="margin-top:12px"><summary id="weiboDiagnosticSummary">原始行核对</summary><p class="muted">显示所有非空原文行及处理结果。未识别行、重复与冲突不会静默丢弃。</p><div class="toolbar"><button type="button" id="weiboCopyIssues">复制未自动添加的原文（含标题上下文）</button><button type="button" id="weiboCopyReport">复制核对报告</button></div><textarea id="weiboCopyFallback" hidden readonly rows="5" style="width:100%;box-sizing:border-box"></textarea><div class="check-wrap"><table><thead><tr><th>行号</th><th>原文</th><th>处理结果 / 原因</th></tr></thead><tbody id="weiboDiagnosticRows"></tbody></table></div></details><div class="dialog-actions"><button type="button" id="weiboBack" hidden>返回修改原文</button><button type="button" data-close="syncDialog">取消</button><span id="syncFailure" role="alert" class="error-text"></span><button type="button" id="syncReview" hidden>重新核对</button><button id="syncApply" class="primary" type="button">应用同步</button></div></dialog>
 <dialog id="databaseDialog" aria-labelledby="databaseTitle">
  <form id="databaseForm">
   <div class="dialog-head"><h2 id="databaseTitle">保存整张表的改动</h2></div>
@@ -1589,8 +1589,13 @@ const databaseDialog=$('databaseDialog');
 function setDatabasePhase(pending,phase,message=''){
  pending.phase=phase;
  const button=$('confirmDatabaseSave');
- button.disabled=phase!=='ready'&&phase!=='verify_needed';
- button.textContent=phase==='verify_needed'?'核实保存结果':phase==='saving'?'正在保存…'
+ const retry=['expired','review_failed','conflict'].includes(phase);
+ const exit=$('cancelDatabaseSave');
+ exit.textContent=phase==='synced'?'完成':phase==='ready'?(pending.check?.issues.length?'返回检查':'取消'):'关闭';
+ exit.hidden=['saving','saved_reloading'].includes(phase);
+ button.hidden=['synced','auth_required','reviewing'].includes(phase);
+ button.disabled=!retry&&phase!=='ready'&&phase!=='verify_needed';
+ button.textContent=retry?'重新核对':phase==='saved_reloading'?'已保存，正在刷新…':phase==='verify_needed'?'核实保存结果':phase==='saving'?'正在保存…'
   :phase==='ready'&&pending.check?.issues.length?'仍要保存':'确认保存';
  $('databaseError').textContent=message;
 }
@@ -1727,6 +1732,10 @@ databaseDialog.addEventListener('close',()=>{if(!databaseDialog.open)databaseSav
 $('databaseForm').onsubmit=async event=>{
  event.preventDefault();
  const pending=databaseSave;
+ if(pending&&!savingDatabase&&['expired','review_failed','conflict'].includes(pending.phase)){
+  databaseDialog.close();
+  return reviewDatabase(pending.sheet);
+ }
  if(!pending||savingDatabase||!['ready','verify_needed'].includes(pending.phase))return;
  const {sheet,name,content}=pending,isTracking=sheet==='tracking',isMarket=sheet==='market-share',isRankings=sheet==='rankings';
  const verifying=pending.phase==='verify_needed';
@@ -1866,7 +1875,7 @@ function buildSyncPlan(incomingTable){
  for(const r of state.rows){const k=nkey(r);if(!normalized.has(k))normalized.set(k,[]);normalized.get(k).push(r);}
  const sourceNames=new Map();
  for(const r of incomingTable.rows){const k=nkey(r);sourceNames.set(k,(sourceNames.get(k)||0)+1);}
- const plan={items:[],same:0,add:0,conflict:0,blocked:0,base:salesSnapshot(),revision:draftReads.tracking.draftRevision,isLong};
+ const plan={incomingTable,items:[],same:0,add:0,conflict:0,blocked:0,base:salesSnapshot(),revision:draftReads.tracking.draftRevision,isLong};
  function item(kind,source,period,old,incoming,reason,recordMetric){
   plan.items.push({kind,source,period,old,incoming,reason,metric:recordMetric,chosen:false});
   plan[kind]++;
@@ -1896,6 +1905,8 @@ function buildSyncPlan(incomingTable){
  return plan;
 }
 function renderSyncPlan(plan){
+ $('syncFailure').textContent='';
+ $('syncReview').hidden=true;
  const weibo=!!plan.weibo;
  const local=plan.source==='local';
  const project=plan.source==='project';
@@ -1919,7 +1930,7 @@ function renderSyncPlan(plan){
   if(weibo)renderWeiboDiagnostics(plan);
  };
  const labels={add:'追加',conflict:difference,blocked:'人工核查'};
- if(weibo)for(const item of plan.items)if(item.kind==='add')item.chosen=true;
+ if(weibo&&!plan.rechecked)for(const item of plan.items)if(item.kind==='add')item.chosen=true;
  for(const item of plan.items){
   const period=plan.isLong&&item.metric?item.period+' · '+metricLabel(item.metric):item.period;
   const tr=node('tr');tr.append(node('td',labels[item.kind],item.kind==='add'?'issue-ok':'issue-warn'),node('td',item.source.brand+' '+item.source.model),node('td',period),node('td',syncRecord(item.old)),node('td',syncRecord(item.incoming)));
@@ -1929,7 +1940,7 @@ function renderSyncPlan(plan){
   const tr=node('tr'),td=node('td',weibo?'没有可追加或覆盖的记录，请查看原始行核对。':plan.isLong?'无需同步：来源中的记录均已存在且一致。':'无需同步：已有记录一致，数据表空白不触发删除。');
   td.colSpan=6;tr.append(td);rows.append(tr);
  }
- counts();$('syncDialog').showModal();
+ counts();if(!$('syncDialog').open)$('syncDialog').showModal();
 }
 // Weibo import shares the long-table merge plan; raw text never leaves the browser.
 function requireWeiboBaseline(){
@@ -2076,16 +2087,31 @@ $('githubSalesSync').onclick=()=>previewSync(readGitHubSales,'GitHub master / sa
 $('syncProject').onclick=()=>previewSync(()=>readProject('sales-long.csv'),'项目扩展销量表 (sales-long.csv)','project');
 $('syncLocal').onclick=()=>{try{requireLongBaseline();$('syncFile').click();}catch(err){status('增量同步失败：'+err.message,true);}};
 $('syncFile').onchange=async e=>{const file=e.target.files[0];e.target.value='';if(file)await previewSync(()=>readLocal(file),'本地 '+file.name,'local');};
+$('syncReview').onclick=()=>{
+ const prior=pendingSync;if(!prior)return;
+ try{
+  requireLongBaseline();
+  const key=x=>JSON.stringify([x.kind,x.source.brand,x.source.model,x.metric,x.period,x.old,x.incoming]);
+  const chosen=new Set(prior.items.filter(x=>x.chosen).map(key));
+  const next={...prior,...buildSyncPlan(prior.incomingTable),rechecked:true};
+  for(const item of next.items)item.chosen=chosen.has(key(item));
+  pendingSync=next;
+  renderSyncPlan(next);
+  $('syncFailure').textContent='已重新核对，仅保留内容未变的勾选项，请检查后应用。';
+ }catch(error){$('syncFailure').textContent=error.message;}
+};
 $('syncApply').onclick=()=>{
  const plan=pendingSync;if(!plan)return;
  try{
-  flush();if(plan.revision!==draftReads.tracking.draftRevision||plan.base!==salesSnapshot())throw Error('当前销量数据已变化，请取消后重新同步。');
+  flush();if(plan.revision!==draftReads.tracking.draftRevision||plan.base!==salesSnapshot())throw Error('当前销量数据已变化，请重新核对。');
   const edits=plan.items.filter(x=>x.kind==='add'&&(!plan.weibo||x.chosen)||x.kind==='conflict'&&x.chosen);if(!edits.length)return;
   captureChange();const rows=new Map(state.rows.map(r=>[rowKey(r.brand,r.model),r]));
   for(const item of edits){const m=item.source,k=rowKey(m.brand,m.model);let row=rows.get(k);if(!row){row=newRow(META.map(field=>m[field]));rows.set(k,row);state.rows.push(row);}records(row,item.metric).set(item.period,{...item.incoming});addWeek(item.period);}
   if(plan.weibo)saveWeiboReport(plan);
-   $('syncDialog').close();mark();renderGrid();runChecks();status((plan.weibo?'微博导入完成（可查看上次导入报告）：追加 ':'增量同步完成：追加 ')+edits.filter(x=>x.kind==='add').length+' 条，人工确认替换 '+edits.filter(x=>x.kind==='conflict').length+' 条；保留其余原始记录。'+(adminEditor?'核对后可保存到数据库。':'请导出 sales-long.csv 后提交。'));
- }catch(err){status('应用同步失败：'+err.message,true);$('syncDialog').close();}
+   mark();renderGrid();runChecks();$('syncDialog').close();status((plan.weibo?'微博导入完成（可查看上次导入报告）：追加 ':'增量同步完成：追加 ')+edits.filter(x=>x.kind==='add').length+' 条，人工确认替换 '+edits.filter(x=>x.kind==='conflict').length+' 条；保留其余原始记录。'+(adminEditor?'核对后可保存到数据库。':'请导出 sales-long.csv 后提交。'));
+ }catch(err){$('syncFailure').textContent='应用同步失败：'+err.message;
+  $('syncReview').hidden=false;
+  if(plan.revision!==draftReads.tracking.draftRevision||plan.base!==salesSnapshot())$('syncApply').disabled=true;}
 };
 $('syncDialog').addEventListener('close',()=>{pendingSync=null;});
 $('projectSales').onclick=()=>loadProjectSales();

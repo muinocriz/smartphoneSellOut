@@ -9,7 +9,7 @@
    onIdle:()=>namespace.studioContext.updateSocial()
   });
 
-  function beginPublication(message){return publicationJob.begin(message)}
+  function beginPublication(message,canStop=false){return publicationJob.begin(message,canStop)}
 
   function endPublication(){publicationJob.end()}
 
@@ -17,18 +17,22 @@
 
   async function saveResearchBundle(){
    if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
-   const o=safeExport(),s=namespace.studioContext.socialResearchSnapshot;if(!o||!s?.ready)return;
+   let o;
+   try{o=safeExport()}catch(error){publicationResult('专题准备失败：'+error.message,'error');return}
+   if(!o||!namespace.studioContext.socialResearchSnapshot?.ready)return;
    const t=PngRuntime.trace('studio.researchZip');
-   const pub=t.measure('snapshot',()=>capturePublication([namespace.studioContext.socialState.template],o)),card=pub.cards[0],r=pub.research,folder=pub.folder;
-   if(!beginPublication('正在生成研究专题 PNG…'))return;
+   if(!beginPublication('正在生成研究专题 PNG…',true))return;
    try{
+    const pub=t.measure('snapshot',()=>capturePublication([namespace.studioContext.socialState.template],o)),card=pub.cards[0],r=pub.research,folder=pub.folder;
     const png=await posterBlob(pub,card,t),enc=new TextEncoder();
-     publicationJob.report('正在打包专题图文与 CSV…');
+    publicationJob.checkpoint();
+    publicationJob.report('正在打包专题图文与 CSV…');
     const files=[{name:folder+'.png',bytes:png},{name:folder+'_完整统计.csv',bytes:enc.encode(toCSV(r.csv))},{name:folder+'_图表数据.csv',bytes:enc.encode(toCSV(researchChartRows(r)))},{name:'统计口径.txt',bytes:enc.encode([r.context,r.description,r.detail,r.note,r.chartNote,'有效自然周：'+r.effectivePeriods.join(' / '),'主数据版本：'+(r.config?.masterRevision||'不可用')].filter(Boolean).join('\n'))},{name:'发布清单.json',bytes:enc.encode(JSON.stringify(researchManifest(r,pub),null,2))}];
     const archive=await t.measure('zip',()=>zipArchive(files));
+    publicationJob.checkpoint();
     t.measure('download',()=>downloadBlob(archive,folder+'_图卡发布包.zip'));
     t.finish();publicationResult('当前研究专题已打包');
-   }catch(err){t.finish(false);publicationResult('打包失败：'+err.message,'error')}finally{endPublication()}
+   }catch(err){t.finish(false);publicationResult(publicationJob.stopped?'已停止，未下载 ZIP':'打包失败：'+err.message,'error')}finally{endPublication()}
   }
 
   function toCSV(rows){return CsvUtils.stringifyCSV(rows,{bom:true})}
@@ -117,15 +121,15 @@
    if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
    if(!namespace.studioContext.socialState.safeEnabled)return;
    const o=safeExport();if(!o)return;
-   if(!beginPublication('正在准备两种海报版本…'))return;
+   if(!beginPublication('正在准备两种海报版本…',true))return;
    const t=PngRuntime.trace('studio.versions');
    try{
     const pub=t.measure('snapshot',()=>capturePublication([namespace.studioContext.socialState.template],o)),card=pub.cards[0];
     const name=slugName(pub.label)+'_'+card.name+'_'+pub.state.ratio.replace(':','x')+'.png';
-    await PosterExport.exportSafeVersions(publicationJob,name,
+    const completed=await PosterExport.exportSafeVersions(publicationJob,name,
      enabled=>freezePublication({...pub,state:{...pub.state,safeEnabled:enabled}}),
      publication=>posterBlob(publication,card,t),t);
-    t.finish();
+    if(completed)t.finish();else t.finish(false);
    }catch(err){t.finish(false);publicationResult('多版本导出失败：'+err.message,'error')}finally{endPublication()}
   }
 
@@ -137,18 +141,21 @@
   async function saveBundle(){
    if(publicationJob.busy){notify('已有图卡导出正在进行');return;}
    if(namespace.studioContext.researchStudioActive()){await saveResearchBundle();return;}
-   const o=safeExport('bundle');if(!o)return;
-   let archiveRows;try{archiveRows=window.SalesEstimateArchive.buildRows(o)}catch(err){notify(err.message);return}
+   let o;
+   try{o=safeExport('bundle')}catch(error){publicationResult('打包准备失败：'+error.message,'error');return}
+   if(!o)return;
    const t=PngRuntime.trace('studio.zip');
-   const pub=t.measure('snapshot',()=>capturePublication(['top','versus','brands','leader'],o));
-   const standardCSV=toCSV([window.SalesEstimateArchive.header,...archiveRows]);
-   const folder=pub.folder,enc=new TextEncoder(),ratio=pub.state.ratio;
-   if(!beginPublication('正在生成图卡 1 / '+pub.cards.length+'…'))return;
+   if(!beginPublication('正在准备图卡与数据…',true))return;
    try{
+    const archiveRows=window.SalesEstimateArchive.buildRows(o);
+    const pub=t.measure('snapshot',()=>capturePublication(['top','versus','brands','leader'],o));
+    const standardCSV=toCSV([window.SalesEstimateArchive.header,...archiveRows]);
+    const folder=pub.folder,enc=new TextEncoder(),ratio=pub.state.ratio;
     const files=[];
     for(const [index,card] of pub.cards.entries()){
      publicationJob.report('正在生成图卡 '+(index+1)+' / '+pub.cards.length+'…');
      const png=await posterBlob(pub,card,t);
+     publicationJob.checkpoint();
      files.push({name:folder+'/图卡/'+card.name+'_'+ratio.replace(':','x')+'.png',bytes:png});
     }
     files.push({name:folder+'/数据/本期标准销量.csv',bytes:enc.encode(standardCSV)});
@@ -159,9 +166,10 @@
     files.push({name:folder+'/排版配置.json',bytes:enc.encode(JSON.stringify(PosterTypography.exportConfig(pub.typography),null,2))});
     publicationJob.report('正在打包 ZIP 文件…');
     const archive=await t.measure('zip',()=>zipArchive(files));
+    publicationJob.checkpoint();
     t.measure('download',()=>downloadBlob(archive,folder+'_图卡发布包.zip'));
     t.finish();publicationResult('四张图卡及 CSV 已打包');
-   }catch(err){t.finish(false);publicationResult('打包失败：'+err.message,'error')}finally{endPublication()}
+   }catch(err){t.finish(false);publicationResult(publicationJob.stopped?'已停止，未下载 ZIP':'打包失败：'+err.message,'error')}finally{endPublication()}
   }
 
   namespace.studioExport = Object.freeze({

@@ -683,7 +683,14 @@ function createMasterId(brand,name){
  for(const prefix of [slug(brand),b,b==='apple'?'苹果':'',b==='小米'?'xiaomi':'',b==='一加'?'oneplus':'',...(b==='osta'?['星芒','osta-星芒','星芒-osta','osta星芒','星芒osta']:[])].filter(Boolean).sort((a,b)=>b.length-a.length)){if(n.startsWith(prefix+'-')){n=n.slice(prefix.length+1);break;}}
  if(!n)return '';const base=b+'-'+n,used=new Set(master.rows.map(m=>m.model_id));let id=base,i=2;while(used.has(id))id=base+'-'+i++;return id;
 }
-let masterAutofillSeq=0,masterAutofillBusy=false;
+let masterAutofillSeq=0,masterAutofillBusy=false,masterRequest=null;
+$('masterDialog').addEventListener('close',()=>{
+ if($('masterDialog').open)return;
+ masterAutofillSeq++;
+ masterRequest?.abort();
+ masterRequest=null;
+ masterAutofillBusy=false;
+});
 function openMaster(i,r=null){if(!master)return;draftReads.models.draftRevision++;masterEdit=i;masterAutofillSeq++;masterAutofillBusy=false;const m=i>=0?master.rows[i]:{},series=/系列$/.test(r?.model||'');const draft=i>=0?m:r?{brand:brandNorm(r.brand)==='OSTA'?'OSTA':({'苹果':'Apple'}[r.brand]||r.brand),...(brandNorm(r.brand)==='OSTA'?{brand_group:'华为'}:{}),model_name:series?'':r.brand+' '+r.model,series:series?r.model.replace(/系列$/,''):'',tracking_group:series?r.model:'',sale_start_date:r.date}:{};const fields=$('masterFields');fields.replaceChildren(...master.head.map(k=>{const box=node('div',undefined,'field'),lab=node('label',MASTER_LABELS[k]||k),input=node('input');input.name=k;input.id='master-field-'+k;lab.htmlFor=input.id;input.placeholder=MASTER_HINTS[k]||'';input.value=draft[k]||'';if(k==='model_id')input.readOnly=true;input.addEventListener('input',()=>input.classList.remove('is-autofilled'));const choices=k==='predecessor_id'?master.rows.filter((_,j)=>j!==i).map(x=>[x.model_id,x.model_name]):['brand','brand_group','series','tracking_group','variant','form_factor','chip_vendor','chip_model'].includes(k)?[...new Set([...master.rows.map(x=>x[k]).filter(Boolean),...(k==='brand'?['OSTA']:k==='brand_group'?['华为']:[])])].sort().map(x=>[x,k==='brand'&&brandNorm(x)==='OSTA'?'OSTA 星芒':k==='brand_group'&&x==='华为'?'华为系':x]):[];if(choices.length){const list=node('datalist');list.id='master-options-'+k;for(const [v,t] of choices){const opt=node('option');opt.value=v;opt.label=t;list.append(opt);}input.setAttribute('list',list.id);box.append(lab,input,list);}else box.append(lab,input);return box;}));const field=k=>fields.querySelector('[name="'+k+'"]');if(i<0){const sync=()=>{field('model_id').value=createMasterId(field('brand').value,field('model_name').value);};field('brand').addEventListener('input',sync);field('model_name').addEventListener('input',sync);sync();}$('masterAutofill').hidden=!adminEditor;$('masterAutofill').disabled=false;$('masterAutofill').textContent='DeepSeek 一键填入';$('masterAutofillStatus').textContent='';$('masterError').textContent='';$('masterDialog').showModal();}
 $('masterAutofill').onclick=async()=>{
  if(!adminEditor||masterAutofillBusy)return;
@@ -706,7 +713,8 @@ $('masterAutofill').onclick=async()=>{
    ...(master?.rows||[]).map(m=>String(m.tracking_group||'').trim()),
    ...(state?.rows||[]).map(r=>String(r.model||'').trim()).filter(m=>/系列$/.test(m))
   ].filter(Boolean))];
-  const result=await databaseRequest('model-autofill',{model_name:modelName,tracking_groups:trackingGroups});
+  masterRequest=new AbortController();
+  const result=await databaseRequest('model-autofill',{model_name:modelName,tracking_groups:trackingGroups},masterRequest.signal);
   if(seq!==masterAutofillSeq||!$('masterDialog').open)return;
   const returned=result?.fields&&typeof result.fields==='object'?result.fields:{};
   const rejected=Array.isArray(result?.rejected)?result.rejected:[];
@@ -742,6 +750,7 @@ $('masterAutofill').onclick=async()=>{
   $('masterError').textContent='DeepSeek 一键填入失败：'+err.message;
  }finally{
   if(seq===masterAutofillSeq){
+   masterRequest=null;
    masterAutofillBusy=false;
    btn.disabled=false;
    btn.textContent='DeepSeek 一键填入';
@@ -1034,8 +1043,8 @@ function renderDatabaseMaster(body,list){
 }
 
 // === 6. Admin Fetch, Market Share & Weibo Import ===
-async function databaseRequest(sheet,input){
- const options={cache:'no-store',credentials:'same-origin',redirect:'manual'};
+async function databaseRequest(sheet,input,signal){
+ const options={cache:'no-store',credentials:'same-origin',redirect:'manual',signal};
  if(input){
   options.method='POST';
   options.headers={'Content-Type':'application/json'};
@@ -1176,13 +1185,15 @@ $('marketExport').onclick=()=>download('market-share.csv',[
 ]);
 
 
-let marketImportPlan=null,marketImportSeq=0;
+let marketImportPlan=null,marketImportSeq=0,marketImportRequest=null;
 function requireMarketImport(){
  if(!adminEditor||!marketRows||databaseRevision['market-share']===null||$('projectMarket').disabled)throw Error('请先读取正式市场份额表。');
  if(!globalThis.WeiboMarketParser||!globalThis.MarketShareData||!globalThis.IsoSalesWeek)throw Error('解析器未加载，请刷新页面。');
 }
 function resetMarketImport(){
  marketImportSeq++;
+ marketImportRequest?.abort();
+ marketImportRequest=null;
  $('weiboMarketAI').disabled=false;
  $('weiboMarketParse').disabled=false;
  marketImportPlan=null;
@@ -1242,7 +1253,8 @@ async function previewMarketImport(useAI){
   if(useAI){
    $('weiboMarketAI').disabled=true;$('weiboMarketParse').disabled=true;
    $('weiboMarketSummary').textContent='DeepSeek 正在解析…';
-   const response=await databaseRequest('weibo-market-parse',{raw});
+   marketImportRequest=new AbortController();
+   const response=await databaseRequest('weibo-market-parse',{raw},marketImportRequest.signal);
    if(seq!==marketImportSeq||!$('weiboMarketDialog').open||$('weiboMarketRaw').value!==raw)return;
    requireMarketImport();
    if(typeof response?.normalized!=='string'||!response.normalized.trim())throw Error('DeepSeek 未返回标准化文本。');
@@ -1322,7 +1334,7 @@ async function previewMarketImport(useAI){
   $('weiboMarketDiagnostics').open=useAI||result.reports.some(x=>!x.reason.startsWith('解析成功'));
   counts();
  }catch(e){if(seq===marketImportSeq&&$('weiboMarketDialog').open){$('weiboMarketSummary').textContent='';$('weiboMarketError').textContent=e.message;}}
- finally{if(seq===marketImportSeq){$('weiboMarketAI').disabled=false;$('weiboMarketParse').disabled=false;}}
+ finally{if(seq===marketImportSeq){marketImportRequest=null;$('weiboMarketAI').disabled=false;$('weiboMarketParse').disabled=false;}}
 }
 $('weiboMarketParse').onclick=()=>previewMarketImport(false);
 $('weiboMarketAI').onclick=()=>previewMarketImport(true);

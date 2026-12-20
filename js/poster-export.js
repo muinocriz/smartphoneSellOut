@@ -28,14 +28,27 @@
     return dimensions(selected,ratio);
   }
   function createJob({buttons,status,onIdle=()=>{}}){
-    let busy=false;
+    let busy=false,stoppable=false,stopped=false;
+    function checkpoint(){
+      if(stopped)throw new DOMException('已停止','AbortError');
+    }
     function report(message,kind='working'){
       const el=status();
-      if(el){el.textContent=message;el.dataset.state=kind;el.hidden=!message}
+      if(!el)return;
+      el.textContent=message;el.dataset.state=kind;el.hidden=!message;
+      if(busy&&stoppable&&kind==='working'){
+        const stop=document.createElement('button');
+        stop.type='button';stop.textContent='停止';
+        stop.onclick=()=>{
+          stopped=true;
+          el.textContent='正在停止，等待当前步骤结束…';
+        };
+        el.append(stop);
+      }
     }
-    function begin(message='正在生成高清 PNG…'){
+    function begin(message='正在生成高清 PNG…',canStop=false){
       if(busy)return false;
-      busy=true;
+      busy=true;stoppable=canStop;stopped=false;
       for(const button of buttons()){
         button.disabled=true;
         button.setAttribute('aria-busy','true');
@@ -45,12 +58,12 @@
     }
     function end(){
       if(!busy)return;
-      busy=false;
+      busy=false;stoppable=false;stopped=false;
       for(const button of buttons())button.removeAttribute('aria-busy');
       onIdle();
     }
-    function offerDownloads(files,message){
-      report(message,'success');
+    function offerDownloads(files,message,retry=null){
+      report(message,retry?'error':'success');
       const el=status();
       if(!el)return;
       const actions=document.createElement('span');
@@ -63,9 +76,15 @@
         button.addEventListener('click',()=>downloadBlob(file.blob,file.name));
         actions.appendChild(button);
       }
+      if(retry){
+        const button=document.createElement('button');
+        button.type='button';button.textContent='重试未完成版本';
+        button.onclick=retry;
+        actions.append(button);
+      }
       el.appendChild(actions);
     }
-    return Object.freeze({get busy(){return busy},begin,report,end,offerDownloads});
+    return Object.freeze({get busy(){return busy},begin,report,end,offerDownloads,checkpoint,get stopped(){return stopped}});
   }
   async function waitForFonts(options){await ImageFonts.prepare(options)}
   async function canvasPNG(draw,timing){
@@ -114,16 +133,37 @@
       {enabled:false,label:'完整版'}
     ].map(v=>({...v,name:stem+'_'+v.label+'.png',publication:capture(v.enabled)}));
     const files=[];
-    for(const [index,version] of versions.entries()){
-      job.report('正在生成'+version.label+'（'+(index+1)+' / '+versions.length+'）…');
-      files.push({label:version.label,name:version.name,blob:await render(version.publication)});
+    async function generate(retry=false){
+      if(retry&&!job.begin('正在重试未完成版本…',true))return false;
+      try{
+        for(const [index,version] of versions.entries()){
+          if(files.some(file=>file.name===version.name))continue;
+          job.checkpoint();
+          job.report('正在生成'+version.label+'（'+(index+1)+' / '+versions.length+'）…');
+          const blob=await render(version.publication);
+          files.push({label:version.label,name:version.name,blob});
+          job.checkpoint();
+        }
+        if(retry)job.offerDownloads(files,'两张 PNG 已生成，请分别下载');
+        return true;
+      }catch(error){
+        const done=files.map(file=>file.label);
+        const missing=versions.filter(v=>!done.includes(v.label)).map(v=>v.label);
+        const message=(job.stopped?'已停止':'生成失败：'+error.message)
+          +(done.length?'。已生成：'+done.join('、'):'')
+          +(missing.length?'。未完成：'+missing.join('、'):'');
+        job.offerDownloads(files,message,missing.length?()=>generate(true):null);
+        return false;
+      }finally{if(retry)job.end()}
     }
+    if(!await generate())return false;
     let initiated=0;
     for(const file of files){
       try{const deliver=()=>downloadBlob(file.blob,file.name);if(timing)timing.measure('download',deliver);else deliver();initiated++}
       catch(err){console.warn('自动下载未能启动：',err)}
     }
     job.offerDownloads(files,initiated===files.length?'两张 PNG 已生成':'两张 PNG 已生成，请分别下载');
+    return true;
   }
   root.PosterExport=Object.freeze({presets,defaultWidth,widthOf,dimensions,updateOptions,createJob,waitForFonts,canvasPNG,downloadBlob,copyImageBlob,exportSafeVersions});
 })(window);

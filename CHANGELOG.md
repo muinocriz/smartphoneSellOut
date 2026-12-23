@@ -4,6 +4,16 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-12-20
+
+- [db9c4ee](https://github.com/muinocriz/smartphoneSellOut/commit/db9c4ee8e793fae5474fbe88cd5d62b023f09a3b)：销量增量追踪模块按编辑会话分别保存跨页临时更新；销量数据处理模块管理员可按来源和时间选择快照，不再只能读取最后一个编辑页的增量。草稿保存失败时提示使用「导出更新」恢复（CSV 不包含删除操作），离开页面前的草稿保护覆盖四张表。
+
+- [3b47f0f](https://github.com/muinocriz/smartphoneSellOut/commit/3b47f0ff55d3db977eb8bd1f3040ace5c22ed744)：销量数据处理模块的数据库保存核对窗口按状态提供「完成」「关闭」或「重新核对」操作；增量同步失败时保留预览及错误原因，重新核对仅保留内容未变的勾选项，避免应用过期结果。
+
+- [c562f5a](https://github.com/muinocriz/smartphoneSellOut/commit/c562f5a868b965ef35cc907c459d49b687c78d0d)：热销机型与榜单研究模块的多版本 PNG 导出及 ZIP 打包支持停止，等待当前步骤结束后退出；多版本导出可单独下载已生成图卡并重试未完成版本。研究专题和发布包准备失败时显示错误原因。
+
+- [c562f5a](https://github.com/muinocriz/smartphoneSellOut/commit/c562f5a868b965ef35cc907c459d49b687c78d0d)：销量数据处理模块关闭机型资料编辑窗口或重置市场份额微博导入时，中止浏览器端过期的 DeepSeek 请求，防止旧结果覆盖当前操作。上述交互及服务端请求是否同步停止仍待实际验收。
+
 ## 2026-12-19
 
 - [91b201b](https://github.com/muinocriz/smartphoneSellOut/commit/91b201bc2508cf59662c4aa3c63f7a289d63d01b)：开发规范将操作反馈、异常恢复、退出路径及提交前静态审查列为必查项，避免将已成功的操作留在只能「取消」退出的状态。

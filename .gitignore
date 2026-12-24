@@ -15,3 +15,6 @@ node_modules/
 # Restored by npm run fonts or npm run build
 /image-fonts/NotoSansSC.fb0637ba.woff2
 /image-fonts/NotoSerifSC.eab063fa.woff2
+
+# 本地宣传视频实验
+/video/

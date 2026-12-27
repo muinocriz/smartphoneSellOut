@@ -4,6 +4,14 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-12-27
+
+- [86f85af](https://github.com/muinocriz/smartphoneSellOut/commit/86f85af68196de53a39fa8c93554497dc880dd12) / [150844c](https://github.com/muinocriz/smartphoneSellOut/commit/150844c4350984e19a5dec122a74a756a03a557d) / [68ba878](https://github.com/muinocriz/smartphoneSellOut/commit/68ba878aae4f9c5aab9d7a5aad2faf8bd34f0928)：销量增量追踪模块新增手机 MP4、WebP 与 GIF 动画导出，将完整销售周横轴平滑过渡至自然周；冻结当前所选机型、指标、周次及出图设置，沿用手机 PNG 排版，生成 2 秒、30 FPS 动画。WebP 与 GIF 单次播放，动画在浏览器本地生成，支持进度、停止和重试。
+
+- [68ba878](https://github.com/muinocriz/smartphoneSellOut/commit/68ba878aae4f9c5aab9d7a5aad2faf8bd34f0928) / [bff4eca](https://github.com/muinocriz/smartphoneSellOut/commit/bff4ecab0086e678562f13ec6245e194e50f3e92) / [149662c](https://github.com/muinocriz/smartphoneSellOut/commit/149662c0b95d26323064ebab47ef253d6e1269ad)：销量增量追踪模块新增手机 Live Photo，以末帧为封面，将配对 JPEG、MOV 及元数据打包为 `.pvt.zip`，解压后可导入 iPhone；另提供「iPhone 快捷导入」，通过系统分享菜单将本地视频交给已设置的 Actions 快捷指令保存到相册，保留独立 PVT 导出及视频下载。PVT 导入已有用户实测，快捷指令保存与封面效果待验收。
+
+- [96c7ac4](https://github.com/muinocriz/smartphoneSellOut/commit/96c7ac4b15ad523944a0ebd2dc9dba9d6723d5bb)：销量增量追踪模块新增「手机 Motion Photo」，将末帧 JPEG、XMP 元数据与 2 秒 MP4 封装为单个 `-MP.jpg`，需兼容相册或应用识别播放。GitHub 增量测试及 Pages 部署已通过；Motion Photo 识别、上传后播放、GIF 平台表现和动画停止重试仍待实际验证。
+
 ## 2026-12-20
 
 - [db9c4ee](https://github.com/muinocriz/smartphoneSellOut/commit/db9c4ee8e793fae5474fbe88cd5d62b023f09a3b)：销量增量追踪模块按编辑会话分别保存跨页临时更新；销量数据处理模块管理员可按来源和时间选择快照，不再只能读取最后一个编辑页的增量。草稿保存失败时提示使用「导出更新」恢复（CSV 不包含删除操作），离开页面前的草稿保护覆盖四张表。

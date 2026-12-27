@@ -336,7 +336,7 @@ const chartExportButtons=[
 ];
 function disableChartExports(disabled){
   for(const [id] of chartExportButtons)byId(id).disabled=disabled;
-  for(const id of ['mobileWebP','mobileLivePhoto','mobileMP4','mobileGIF'])byId(id).disabled=disabled;
+  for(const id of ['mobileWebP','mobileLivePhoto','mobileMotionPhoto','mobileMP4','mobileGIF'])byId(id).disabled=disabled;
   if(typeof updateMobileShortcutControls==='function')updateMobileShortcutControls(disabled);
 }
 let chartExportJob=null,exportTaskId=0,exportStatusTimer=0;

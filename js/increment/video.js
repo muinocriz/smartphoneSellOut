@@ -569,8 +569,8 @@ async function shareMobileShortcut(pending=currentMobileShortcut()){
 async function runMobileAnimationExport(format='mp4'){
   if(chartExportJob)return;
   const status=byId('exportStatus'),stop=byId('stopMobileAnimation');
-  const shortcut=format==='shortcut',video=format==='mp4'||format==='live'||shortcut;
-  const name={mp4:'MP4',webp:'WebP',live:'Live Photo',gif:'GIF',shortcut:'iPhone 快捷导入'}[format];
+  const shortcut=format==='shortcut',video=format==='mp4'||format==='live'||format==='motion'||shortcut;
+  const name={mp4:'MP4',webp:'WebP',live:'Live Photo',motion:'Motion Photo',gif:'GIF',shortcut:'iPhone 快捷导入'}[format];
   clearTimeout(exportStatusTimer);
   let snapshot;
   try{
@@ -590,7 +590,7 @@ async function runMobileAnimationExport(format='mp4'){
     const encoder=video?loadMobileVideoLibrary():format==='gif'?loadMobileGIFLibrary():null;
     const [echarts,library]=await waitMobileVideo(Promise.all([loadExportChartLibrary(),encoder,ImageFonts.prepare()]),signal);
     signal.throwIfAborted();
-    scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot,shortcut?'mp4':format));
+    scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot,(shortcut||format==='motion')?'mp4':format));
     const {width,height}=scene.canvas;
     job.phase='encoding';
     status.textContent=`正在编码 ${name} · ${width} × ${height} · 0%`;
@@ -603,6 +603,9 @@ async function runMobileAnimationExport(format='mp4'){
       const packageName=basename+'-LivePhoto';
       blob=await encodeMobileLivePhoto(library,scene,signal,progress,packageName);
       filename=packageName+'.pvt.zip';
+    }else if(format==='motion'){
+      blob=await encodeMobileMotionPhoto(library,scene,signal,progress);
+      filename=basename+'-MP.jpg';
     }else if(format==='mp4'||shortcut)blob=await encodeMobileVideo(library,scene,signal,progress);
     else if(format==='gif')blob=await encodeMobileGIF(library,scene,signal,progress);
     else blob=await encodeMobileWebP(scene,signal,progress);
@@ -613,7 +616,7 @@ async function runMobileAnimationExport(format='mp4'){
       status.textContent=`已准备导入视频 · ${sizeDetail}`;
     }else{
       downloadChart({blob,filename});
-      const detail=format==='live'?' · 解压得到 .pvt 文件包':video?'':' · 单次播放';
+      const detail=format==='live'?' · 解压得到 .pvt 文件包':format==='motion'?' · JPG 需兼容应用播放':video?'':' · 单次播放';
       status.textContent=`已导出 ${name} · ${sizeDetail}${detail}`;
     }
   }catch(error){
@@ -633,6 +636,7 @@ async function runMobileAnimationExport(format='mp4'){
 byId('mobileMP4').onclick=()=>runMobileAnimationExport('mp4');
 byId('mobileWebP').onclick=()=>runMobileAnimationExport('webp');
 byId('mobileLivePhoto').onclick=()=>runMobileAnimationExport('live');
+byId('mobileMotionPhoto').onclick=()=>runMobileAnimationExport('motion');
 byId('mobileGIF').onclick=()=>runMobileAnimationExport('gif');
 byId('iphoneShortcutImport').onclick=()=>{
   const pending=currentMobileShortcut();

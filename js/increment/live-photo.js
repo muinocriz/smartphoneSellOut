@@ -157,12 +157,17 @@ function livePhotoMOV(buffer,identifier,fps,seconds){
   return new Blob([...prefix,livePhotoBox('mdat',sample),updatedMoov],{type:'video/quicktime'});
 }
 
-async function encodeMobileLivePhoto(library,scene,signal,onProgress,basename){
-  const movie=await encodeMobileVideo(library,scene,signal,onProgress,'mov');
+async function mobileFinalFrameJPEG(scene,signal){
   signal.throwIfAborted();
   // encodeMobileVideo leaves the final animation frame on the native-size canvas.
   const cover=await waitMobileVideo(new Promise(resolve=>scene.canvas.toBlob(resolve,'image/jpeg',1)),signal);
-  if(cover?.type!=='image/jpeg')throw Error('浏览器不支持 Live Photo 封面 JPEG 编码');
+  if(cover?.type!=='image/jpeg')throw Error('浏览器不支持封面 JPEG 编码');
+  return cover;
+}
+
+async function encodeMobileLivePhoto(library,scene,signal,onProgress,basename){
+  const movie=await encodeMobileVideo(library,scene,signal,onProgress,'mov');
+  const cover=await mobileFinalFrameJPEG(scene,signal);
   const identifier=crypto.randomUUID().toUpperCase();
   const photo=livePhotoJPEG(await cover.arrayBuffer(),identifier,scene.canvas.width,scene.canvas.height);
   const pairedMovie=livePhotoMOV(await movie.arrayBuffer(),identifier,mobileVideoFPS,mobileVideoSeconds);
@@ -185,4 +190,33 @@ async function encodeMobileLivePhoto(library,scene,signal,onProgress,basename){
     {name:folder+basename+'.jpg',bytes:photo},
     {name:folder+basename+'.mov',bytes:pairedMovie}
   ]),signal);
+}
+
+// === 5a. Google Motion Photo (JPEG + XMP + MP4) ===
+// https://developer.android.com/media/platform/motion-photo-format
+async function encodeMobileMotionPhoto(library,scene,signal,onProgress){
+  const movie=await encodeMobileVideo(library,scene,signal,onProgress);
+  const cover=await mobileFinalFrameJPEG(scene,signal);
+  const header=new DataView(await waitMobileVideo(cover.slice(0,6).arrayBuffer(),signal));
+  if(header.byteLength<6||header.getUint16(0)!==0xffd8)throw Error('JPEG 封面无效');
+  // Keep the JFIF APP0 marker first when present. APP1 lengths include the length field.
+  const offset=header.getUint16(2)===0xffe0?4+header.getUint16(4):2;
+  const timestampUs=Math.round((mobileVideoSeconds-1/mobileVideoFPS)*1e6);
+  const xmp=livePhotoText(`http://ns.adobe.com/xap/1.0/\0<x:xmpmeta xmlns:x="adobe:ns:meta/">
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:Description rdf:about="" xmlns:Camera="http://ns.google.com/photos/1.0/camera/"
+      xmlns:Container="http://ns.google.com/photos/1.0/container/"
+      xmlns:Item="http://ns.google.com/photos/1.0/container/item/"
+      Camera:MotionPhoto="1" Camera:MotionPhotoVersion="1"
+      Camera:MotionPhotoPresentationTimestampUs="${timestampUs}">
+      <Container:Directory><rdf:Seq>
+        <rdf:li rdf:parseType="Resource"><Container:Item Item:Mime="image/jpeg" Item:Semantic="Primary"/></rdf:li>
+        <rdf:li rdf:parseType="Resource"><Container:Item Item:Mime="video/mp4" Item:Semantic="MotionPhoto" Item:Length="${movie.size}"/></rdf:li>
+      </rdf:Seq></Container:Directory>
+    </rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>`);
+  return new Blob([
+    cover.slice(0,offset),livePhotoU16(0xffe1,xmp.byteLength+2),xmp,cover.slice(offset),movie
+  ],{type:'image/jpeg'});
 }

@@ -1,9 +1,10 @@
 'use strict';
-// === 5a. Mobile chart animation & MP4 export ===
+// === 5a. Mobile chart animation & MP4 / WebP export ===
 const mobileVideoFPS=30,mobileVideoSeconds=2;
 const videoMix=(a,b,t)=>a+(b-a)*t;
 const videoClamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v));
 function videoSmooth(t){t=videoClamp(t);return t*t*(3-2*t)}
+function videoSmoother(t){t=videoClamp(t);return t*t*t*(t*(t*6-15)+10)}
 
 function captureMobileVideo(){
   const snapshot=captureChartExport(true);
@@ -82,7 +83,17 @@ function mobileVideoCanvas(width,height){
   return canvas;
 }
 
-function prepareMobileVideo(echarts,snapshot){
+// Remove the unchanged pixels from each endpoint's title/axis layer. This lets
+// the two sets of text cross-fade and slide without moving the common layout.
+function mobileVideoTextLayer(canvas,basePixels){
+  const ctx=canvas.getContext('2d');
+  const image=ctx.getImageData(0,0,canvas.width,canvas.height);
+  const pixels=new Uint32Array(image.data.buffer,image.data.byteOffset,image.data.length/4);
+  for(let i=0;i<pixels.length;i++)if(pixels[i]===basePixels[i])pixels[i]=0;
+  ctx.putImageData(image,0,0);
+}
+
+function prepareMobileVideo(echarts,snapshot,format='mp4'){
   const prepared=prepareMobileChart(snapshot);
   const {size,theme,sel,layout,footer,cats,o,datas,style,bandLow,opt}=prepared;
   const lifeCats=snapshot.life.ticks.map(snapshot.life.rangeLabel);
@@ -90,7 +101,7 @@ function prepareMobileVideo(echarts,snapshot){
   const lifeDatas=lifeSets.map(set=>set.points.map(point=>point?.value??null));
   const header=mobileVideoHeader(prepared,lifeCats,snapshot.metric,snapshot.log);
   const {W,H,dpr}=size,height=(H+footer.height)*dpr;
-  const width=W*dpr,videoHeight=height+height%2;
+  const width=W*dpr,videoHeight=format==='mp4'?height+height%2:height;
   const div=document.createElement('div');
   div.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${H+footer.height}px`;
   document.body.appendChild(div);
@@ -134,8 +145,18 @@ function prepareMobileVideo(echarts,snapshot){
     const end=capture(cats,datas,sel,header.ranges[1]);
     const y=value=>inst.convertToPixel({yAxisIndex:0},value);
     const models=sel.map((set,i)=>mobileVideoModel(set,lifeSets[i],i,start,end,rect,y,bandLow,sel.length<=12));
+    const maxTravel=Math.max(1,...models.map(model=>model.travel));
+    for(const model of models){
+      // Give larger displacements the full transition and let shorter ones settle slightly earlier.
+      const stagger=1-model.travel/maxTravel;
+      model.motionStart=.065*stagger;model.motionEnd=1-.055*stagger;
+    }
+    const base=common.canvas.getContext('2d').getImageData(0,0,width,height).data;
+    const basePixels=new Uint32Array(base.buffer,base.byteOffset,base.length/4);
+    mobileVideoTextLayer(start.canvas,basePixels);mobileVideoTextLayer(end.canvas,basePixels);
     const canvas=mobileVideoCanvas(width,videoHeight);
     canvases.push(canvas);
+    if(format==='webp')canvas.getContext('2d',{willReadFrequently:true});
     return {canvas,canvases,common:common.canvas,start:start.canvas,end:end.canvas,models,rect,style,theme,dpr,height};
   }catch(error){
     for(const canvas of canvases){canvas.width=0;canvas.height=0}
@@ -184,22 +205,27 @@ function mobileVideoModel(set,lifeSet,i,start,end,rect,y,bandLow,showSymbols){
     }
     return spans;
   });
-  return {color:set.color,points,runs,bands,label0:start.labels.get(i),label1:end.labels.get(i),tail:points.findLast(Boolean)};
+  const travel=points.reduce((max,point)=>point?Math.max(max,Math.abs(point.x1-point.x0)):max,0);
+  return {color:set.color,points,runs,bands,travel,label0:start.labels.get(i),label1:end.labels.get(i),tail:points.findLast(Boolean)};
 }
 
 function drawMobileVideoFrame(scene,progress){
   const {canvas,common,start,end,models,rect,style,theme,dpr}=scene;
-  const ctx=canvas.getContext('2d'),p=(1-Math.cos(Math.PI*progress))/2;
-  const x=point=>videoMix(point.x0,point.x1,p),appearing=videoSmooth((p-.12)/.72);
+  const ctx=canvas.getContext('2d');
+  const motions=models.map(model=>{
+    const p=videoSmoother((progress-model.motionStart)/(model.motionEnd-model.motionStart));
+    return {model,p,x:point=>videoMix(point.x0,point.x1,p),appearing:videoSmooth((p-.12)/.72)};
+  });
   ctx.setTransform(1,0,0,1,0,0);ctx.globalAlpha=1;
   ctx.fillStyle=theme.pn;ctx.fillRect(0,0,canvas.width,canvas.height);
   ctx.drawImage(common,0,0);
-  const axisFade=p<.5?1-videoSmooth((p-.12)/.38):videoSmooth((p-.5)/.38);
-  ctx.globalAlpha=axisFade;ctx.drawImage(p<.5?start:end,0,0);ctx.globalAlpha=1;
+  const oldFade=1-videoSmooth((progress-.16)/.43),newFade=videoSmooth((progress-.39)/.43);
+  ctx.globalAlpha=oldFade;ctx.drawImage(start,0,-2*dpr*(1-oldFade));
+  ctx.globalAlpha=newFade;ctx.drawImage(end,0,8*dpr/3*(1-newFade));ctx.globalAlpha=1;
   ctx.scale(dpr,dpr);
   ctx.save();
   ctx.beginPath();ctx.rect(rect.left-style.sym,rect.top-style.sym,rect.right-rect.left+2*style.sym,rect.bottom-rect.top+2*style.sym);ctx.clip();
-  for(const model of models){
+  for(const {model,x,appearing} of motions){
     ctx.fillStyle=model.color;
     for(const band of model.bands){
       ctx.globalAlpha=.14*(band.entering?appearing:1);
@@ -208,7 +234,7 @@ function drawMobileVideoFrame(scene,progress){
     }
     ctx.globalAlpha=1;
   }
-  for(const model of models){
+  for(const {model,x,appearing} of motions){
     ctx.strokeStyle=model.color;ctx.lineWidth=style.lw;ctx.lineJoin='round';ctx.lineCap='butt';
     for(const run of model.runs){
       ctx.globalAlpha=run.entering?appearing:1;ctx.setLineDash(run.dashed?[5,3.3]:[]);
@@ -219,10 +245,10 @@ function drawMobileVideoFrame(scene,progress){
     }
     ctx.setLineDash([]);ctx.globalAlpha=1;
   }
-  for(const model of models){
+  for(const {model,p,x,appearing} of motions){
     for(const point of model.points){
       if(!point)continue;
-      const alpha=point.inLife?videoMix(Number(point.marker0),Number(point.marker1),p):Number(point.marker1)*appearing;
+      const alpha=point.inLife?videoMix(Number(point.marker0),Number(point.marker1),videoSmooth(p)):Number(point.marker1)*appearing;
       if(alpha<=0)continue;
       ctx.globalAlpha=alpha;
       if(point.point.op==='>='||point.point.op==='<'){
@@ -238,7 +264,7 @@ function drawMobileVideoFrame(scene,progress){
     ctx.globalAlpha=1;
   }
   ctx.restore();
-  for(const model of models){
+  for(const {model,p,x,appearing} of motions){
     const from=model.label0,to=model.label1,label=to||from;
     if(!label)continue;
     const tail=model.tail;
@@ -314,6 +340,129 @@ async function encodeMobileVideo(library,scene,signal,onProgress){
   }
 }
 
+// WebP's RIFF animation format uses 24-bit little-endian frame geometry and time.
+function webPFourCC(bytes,offset,name){
+  for(let i=0;i<4;i++)bytes[offset+i]=name.charCodeAt(i);
+}
+function webPWrite24(bytes,offset,value){
+  bytes[offset]=value&255;bytes[offset+1]=(value>>>8)&255;bytes[offset+2]=(value>>>16)&255;
+}
+function webPChunk(name,parts){
+  const length=parts.reduce((total,part)=>total+part.byteLength,0);
+  const header=new Uint8Array(8);
+  webPFourCC(header,0,name);new DataView(header.buffer).setUint32(4,length,true);
+  return length%2?[header,...parts,new Uint8Array(1)]:[header,...parts];
+}
+
+// Canvas creates single-frame WebP files. Keep only their image chunks, which
+// become the payload of each animation frame; reject a browser's PNG fallback.
+function readWebPFrame(buffer,width,height){
+  const bytes=new Uint8Array(buffer),view=new DataView(buffer);
+  const tag=offset=>String.fromCharCode(...bytes.subarray(offset,offset+4));
+  if(bytes.length<12||tag(0)!=='RIFF'||tag(8)!=='WEBP'||view.getUint32(4,true)+8!==bytes.length)throw Error('浏览器返回了无效的 WebP 帧');
+  const parts=[];
+  let alpha=false,imageCount=0;
+  for(let offset=12;offset+8<=bytes.length;){
+    const name=tag(offset),length=view.getUint32(offset+4,true),data=offset+8,end=data+length+length%2;
+    if(end>bytes.length)throw Error('WebP 帧数据不完整');
+    if(name==='ALPH'){
+      alpha=true;parts.push(bytes.subarray(offset,end));
+    }else if(name==='VP8 '||name==='VP8L'){
+      if(++imageCount!==1)throw Error('WebP 帧包含多个图像数据块');
+      let w,h;
+      if(name==='VP8L'){
+        if(length<5||bytes[data]!==0x2f)throw Error('WebP 无损帧头无效');
+        const dimensions=view.getUint32(data+1,true);
+        w=(dimensions&0x3fff)+1;h=((dimensions>>>14)&0x3fff)+1;alpha||=Boolean((dimensions>>>28)&1);
+      }else{
+        if(length<10||bytes[data+3]!==0x9d||bytes[data+4]!==0x01||bytes[data+5]!==0x2a)throw Error('WebP 有损帧头无效');
+        w=view.getUint16(data+6,true)&0x3fff;h=view.getUint16(data+8,true)&0x3fff;
+      }
+      if(w!==width||h!==height)throw Error('WebP 帧分辨率与画布不一致');
+      parts.push(bytes.subarray(offset,end));
+    }
+    offset=end;
+  }
+  if(imageCount!==1)throw Error('WebP 帧缺少图像数据');
+  return {parts,alpha};
+}
+
+// Encode only the changed rectangle between frames. Align offsets to WebP's
+// two-pixel granularity and pad edges for the lossy encoder's neighboring pixels.
+function mobileWebPBounds(previous,current,width,height){
+  let left=width,top=height,right=-1,bottom=-1;
+  for(let y=0;y<height;y++){
+    const row=y*width;
+    for(let x=0;x<width;x++){
+      if(previous[row+x]===current[row+x])continue;
+      left=Math.min(left,x);top=Math.min(top,y);right=Math.max(right,x);bottom=Math.max(bottom,y);
+    }
+  }
+  if(right<0)return null;
+  const x=Math.max(0,(left-8)&~1),y=Math.max(0,(top-8)&~1);
+  return {x,y,width:Math.min(width,right+9)-x,height:Math.min(height,bottom+9)-y};
+}
+
+function muxMobileWebP(width,height,frames){
+  const extended=new Uint8Array(10);
+  extended[0]=0x02|(frames.some(frame=>frame.alpha)?0x10:0);
+  webPWrite24(extended,4,width-1);webPWrite24(extended,7,height-1);
+  // Opaque background, little-endian loop count 1: play once and hold the final frame.
+  const animation=Uint8Array.of(0,0,0,255,1,0);
+  const parts=[...webPChunk('VP8X',[extended]),...webPChunk('ANIM',[animation])];
+  for(const frame of frames){
+    const header=new Uint8Array(16);
+    webPWrite24(header,0,frame.x/2);webPWrite24(header,3,frame.y/2);
+    webPWrite24(header,6,frame.width-1);webPWrite24(header,9,frame.height-1);
+    webPWrite24(header,12,frame.duration);header[15]=0x02; // replace, keep the current canvas after display
+    parts.push(...webPChunk('ANMF',[header,...frame.parts]));
+  }
+  const length=4+parts.reduce((total,part)=>total+part.byteLength,0);
+  if(length>0xffffffff)throw Error('WebP 文件超过格式上限');
+  const riff=new Uint8Array(12);
+  webPFourCC(riff,0,'RIFF');new DataView(riff.buffer).setUint32(4,length,true);webPFourCC(riff,8,'WEBP');
+  return new Blob([riff,...parts],{type:'image/webp'});
+}
+
+async function encodeMobileWebP(scene,signal,onProgress){
+  const {canvas}=scene,{width,height}=canvas,frames=mobileVideoFPS*mobileVideoSeconds;
+  if(width>16383||height>16383)throw Error('原图尺寸超过 WebP 编码上限，请缩短导出附注后重试');
+  const patch=mobileVideoCanvas(1,1),ctx=canvas.getContext('2d'),encoded=[];
+  let previous;
+  try{
+    for(let frame=0;frame<frames;frame++){
+      signal.throwIfAborted();
+      ImageFonts.guard(()=>drawMobileVideoFrame(scene,frame/(frames-1)));
+      const data=ctx.getImageData(0,0,width,height).data;
+      const current=new Uint32Array(data.buffer,data.byteOffset,data.length/4);
+      const duration=Math.round((frame+1)*1000/mobileVideoFPS)-Math.round(frame*1000/mobileVideoFPS);
+      const bounds=frame===0||frame===frames-1?{x:0,y:0,width,height}:mobileWebPBounds(previous,current,width,height);
+      previous=current;
+      if(!bounds){
+        // Identical pixels need only a longer display time, not another encoded frame.
+        encoded.at(-1).duration+=duration;
+      }else{
+        let source=canvas;
+        if(bounds.x!==0||bounds.y!==0||bounds.width!==width||bounds.height!==height){
+          patch.width=bounds.width;patch.height=bounds.height;
+          patch.getContext('2d').drawImage(canvas,bounds.x,bounds.y,bounds.width,bounds.height,0,0,bounds.width,bounds.height);
+          source=patch;
+        }
+        const blob=await waitMobileVideo(new Promise(resolve=>source.toBlob(resolve,'image/webp',.84)),signal);
+        if(blob?.type!=='image/webp')throw Error('当前浏览器不支持 WebP 图片编码，请使用最新版 Chrome、Edge 或 Safari');
+        const payload=readWebPFrame(await blob.arrayBuffer(),bounds.width,bounds.height);
+        encoded.push({...bounds,duration,...payload});
+      }
+      if((frame+1)%3===0||frame===frames-1){
+        onProgress(Math.round((frame+1)*100/frames));
+        await new Promise(resolve=>setTimeout(resolve,0));
+      }
+    }
+    signal.throwIfAborted();
+    return muxMobileWebP(width,height,encoded);
+  }finally{patch.width=0;patch.height=0}
+}
+
 // Stop initialization promptly even when a shared font/CDN request is still in flight.
 function waitMobileVideo(promise,signal){
   return new Promise((resolve,reject)=>{
@@ -324,37 +473,39 @@ function waitMobileVideo(promise,signal){
   });
 }
 
-async function runMobileVideoExport(){
+async function runMobileAnimationExport(format='mp4'){
   if(chartExportJob)return;
-  const status=byId('exportStatus'),stop=byId('stopMobileMP4');
+  const status=byId('exportStatus'),stop=byId('stopMobileAnimation');
+  const mp4=format==='mp4',name=mp4?'MP4':'WebP';
   clearTimeout(exportStatusTimer);
   let snapshot;
   try{
-    if(!window.VideoEncoder||!window.VideoFrame)throw Error('当前浏览器不支持 WebCodecs 视频编码，请使用最新版 Chrome、Edge 或 Safari');
+    if(mp4&&(!window.VideoEncoder||!window.VideoFrame))throw Error('当前浏览器不支持 WebCodecs 视频编码，请使用最新版 Chrome、Edge 或 Safari');
     snapshot=captureMobileVideo();
-  }catch(error){status.textContent='视频导出失败：'+error.message;return}
+  }catch(error){status.textContent=name+' 导出失败：'+error.message;return}
   const controller=new AbortController(),signal=controller.signal;
   const job={id:++exportTaskId,phase:'preparing',controller};
   chartExportJob=job;disableChartExports(true);stop.hidden=false;stop.disabled=false;
-  status.textContent='正在准备 MP4 · 完整销售周 → 自然周…';
+  status.textContent=`正在准备 ${name} · 完整销售周 → 自然周…`;
   const pagehide=()=>controller.abort();
   window.addEventListener('pagehide',pagehide,{once:true});
   let scene;
   try{
-    const [echarts,library]=await waitMobileVideo(Promise.all([loadExportChartLibrary(),loadMobileVideoLibrary(),ImageFonts.prepare()]),signal);
+    const [echarts,library]=await waitMobileVideo(Promise.all([loadExportChartLibrary(),mp4?loadMobileVideoLibrary():null,ImageFonts.prepare()]),signal);
     signal.throwIfAborted();
-    scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot));
+    scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot,format));
     const {width,height}=scene.canvas;
     job.phase='encoding';
-    status.textContent=`正在编码 MP4 · ${width} × ${height} · 0%`;
-    const blob=await encodeMobileVideo(library,scene,signal,percent=>{
-      if(!signal.aborted)status.textContent=percent===100?'正在封装 MP4…':`正在编码 MP4 · ${width} × ${height} · ${percent}%`;
-    });
+    status.textContent=`正在编码 ${name} · ${width} × ${height} · 0%`;
+    const progress=percent=>{
+      if(!signal.aborted)status.textContent=percent===100?`正在封装 ${name}…`:`正在编码 ${name} · ${width} × ${height} · ${percent}%`;
+    };
+    const blob=mp4?await encodeMobileVideo(library,scene,signal,progress):await encodeMobileWebP(scene,signal,progress);
     signal.throwIfAborted();
-    downloadChart({blob,filename:snapshot.filename});
-    status.textContent=`已导出 MP4 · ${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':''}`;
+    downloadChart({blob,filename:snapshot.filename.replace(/\.mp4$/,'.'+format)});
+    status.textContent=`已导出 ${name} · ${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':mp4?'':' · 单次播放'}`;
   }catch(error){
-    status.textContent=signal.aborted?'已停止视频导出，可再次操作':'视频导出失败：'+error.message+'，可再次重试';
+    status.textContent=signal.aborted?'已停止动画导出，可再次操作':name+' 导出失败：'+error.message+'，可再次重试';
   }finally{
     for(const canvas of scene?.canvases??[]){canvas.width=0;canvas.height=0}
     window.removeEventListener('pagehide',pagehide);
@@ -363,9 +514,10 @@ async function runMobileVideoExport(){
   }
 }
 
-byId('mobileMP4').onclick=runMobileVideoExport;
-byId('stopMobileMP4').onclick=()=>{
+byId('mobileMP4').onclick=()=>runMobileAnimationExport('mp4');
+byId('mobileWebP').onclick=()=>runMobileAnimationExport('webp');
+byId('stopMobileAnimation').onclick=()=>{
   if(!chartExportJob?.controller)return;
-  byId('stopMobileMP4').disabled=true;byId('exportStatus').textContent='正在停止视频导出…';
+  byId('stopMobileAnimation').disabled=true;byId('exportStatus').textContent='正在停止动画导出…';
   chartExportJob.controller.abort();
 };

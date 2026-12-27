@@ -101,7 +101,7 @@ function prepareMobileVideo(echarts,snapshot,format='mp4'){
   const lifeDatas=lifeSets.map(set=>set.points.map(point=>point?.value??null));
   const header=mobileVideoHeader(prepared,lifeCats,snapshot.metric,snapshot.log);
   const {W,H,dpr}=size,height=(H+footer.height)*dpr;
-  const width=W*dpr,videoHeight=format==='mp4'||format==='live'?height+height%2:height;
+  const width=W*dpr,videoHeight=format==='mp4'||format==='live'||format==='shortcut'?height+height%2:height;
   const div=document.createElement('div');
   div.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${H+footer.height}px`;
   document.body.appendChild(div);
@@ -512,29 +512,85 @@ function waitMobileVideo(promise,signal){
   });
 }
 
+// A webpage can hand a generated video to the native share sheet. The user's
+// Actions shortcut is responsible for importing the Live Photo with PhotoKit.
+const iphoneShortcutDevice=/iPhone|iPad|iPod/.test(window.navigator?.userAgent??'')||
+  (window.navigator?.platform==='MacIntel'&&window.navigator?.maxTouchPoints>1);
+const iphoneShortcutSupported=iphoneShortcutDevice&&typeof window.navigator?.share==='function'&&
+  typeof window.navigator?.canShare==='function'&&Boolean(window.File&&window.VideoEncoder&&window.VideoFrame);
+let mobileShortcutPending=null,mobileShortcutSharing=false;
+
+function mobileShortcutKey(snapshot){
+  const {chart,life,log,colors,footer,metric,showBand,bandNote}=snapshot;
+  return JSON.stringify({chart,life,log,colors,footer,metric,showBand,bandNote});
+}
+function updateMobileShortcutControls(disabled=false){
+  if(!iphoneShortcutDevice)return;
+  const area=byId('iphoneShortcutArea'),button=byId('iphoneShortcutImport'),download=byId('iphoneShortcutDownload');
+  area.hidden=false;
+  button.textContent=mobileShortcutPending?.canShare?'分享给快捷指令':'iPhone 快捷导入';
+  button.disabled=disabled||mobileShortcutSharing||!iphoneShortcutSupported;
+  download.hidden=!mobileShortcutPending;
+  download.disabled=disabled||mobileShortcutSharing||!mobileShortcutPending;
+  if(!iphoneShortcutSupported)byId('iphoneShortcutStatus').textContent='当前浏览器缺少视频编码或文件分享能力，请使用页面中可用的导出格式。';
+}
+function currentMobileShortcut(){
+  if(!mobileShortcutPending)return null;
+  try{
+    if(mobileShortcutPending.key===mobileShortcutKey(captureMobileVideo()))return mobileShortcutPending;
+  }catch{}
+  mobileShortcutPending=null;
+  updateMobileShortcutControls();
+  byId('iphoneShortcutStatus').textContent='图表设置已变化，请重新生成导入视频。';
+  return null;
+}
+function prepareMobileShortcutFile(blob,filename,key){
+  const file=new window.File([blob],filename,{type:'video/mp4'});
+  let canShare=false;
+  try{canShare=window.navigator.canShare({files:[file]})}catch{}
+  mobileShortcutPending={file,key,canShare};
+  byId('iphoneShortcutStatus').textContent=canShare?'视频已生成，点击分享并选择「保存销量实况」。':'此浏览器无法分享该视频；可下载视频后在文件应用中分享给快捷指令。';
+  return canShare;
+}
+async function shareMobileShortcut(pending=currentMobileShortcut()){
+  if(chartExportJob||mobileShortcutSharing)return;
+  if(!pending?.canShare)return;
+  const status=byId('iphoneShortcutStatus');
+  mobileShortcutSharing=true;disableChartExports(true);
+  try{
+    // A fresh tap is required when the encoding operation outlasts transient activation.
+    await window.navigator.share({files:[pending.file]});
+    status.textContent='已交给系统分享，请在照片应用确认快捷指令生成的 LIVE 照片。';
+  }catch(error){
+    status.textContent=error?.name==='AbortError'?'已取消分享，可再次分享。':'系统分享失败，可重试或下载待导入视频。';
+  }finally{mobileShortcutSharing=false;disableChartExports(false)}
+}
+
 async function runMobileAnimationExport(format='mp4'){
   if(chartExportJob)return;
   const status=byId('exportStatus'),stop=byId('stopMobileAnimation');
-  const video=format==='mp4'||format==='live';
-  const name={mp4:'MP4',webp:'WebP',live:'Live Photo',gif:'GIF'}[format];
+  const shortcut=format==='shortcut',video=format==='mp4'||format==='live'||shortcut;
+  const name={mp4:'MP4',webp:'WebP',live:'Live Photo',gif:'GIF',shortcut:'iPhone 快捷导入'}[format];
   clearTimeout(exportStatusTimer);
   let snapshot;
   try{
+    if(shortcut&&!iphoneShortcutSupported)throw Error('当前浏览器不支持 iPhone 文件分享，请使用现有导出功能');
     if(video&&(!window.VideoEncoder||!window.VideoFrame))throw Error('当前浏览器不支持 WebCodecs 视频编码，请使用最新版 Chrome、Edge 或 Safari');
     snapshot=captureMobileVideo();
   }catch(error){status.textContent=name+' 导出失败：'+error.message;return}
+  if(shortcut){mobileShortcutPending=null;byId('iphoneShortcutStatus').textContent='正在生成导入视频…'}
   const controller=new AbortController(),signal=controller.signal;
   const job={id:++exportTaskId,phase:'preparing',controller};
   chartExportJob=job;disableChartExports(true);stop.hidden=false;stop.disabled=false;
   status.textContent=`正在准备 ${name} · 完整销售周 → 自然周…`;
   const pagehide=()=>controller.abort();
   window.addEventListener('pagehide',pagehide,{once:true});
-  let scene;
+  let scene,shareReady=false;
   try{
     const encoder=video?loadMobileVideoLibrary():format==='gif'?loadMobileGIFLibrary():null;
     const [echarts,library]=await waitMobileVideo(Promise.all([loadExportChartLibrary(),encoder,ImageFonts.prepare()]),signal);
     signal.throwIfAborted();
-    scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot,format));
+    scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot,shortcut?'mp4':format));
     const {width,height}=scene.canvas;
     job.phase='encoding';
     status.textContent=`正在编码 ${name} · ${width} × ${height} · 0%`;
@@ -547,27 +603,49 @@ async function runMobileAnimationExport(format='mp4'){
       const packageName=basename+'-LivePhoto';
       blob=await encodeMobileLivePhoto(library,scene,signal,progress,packageName);
       filename=packageName+'.pvt.zip';
-    }else if(format==='mp4')blob=await encodeMobileVideo(library,scene,signal,progress);
+    }else if(format==='mp4'||shortcut)blob=await encodeMobileVideo(library,scene,signal,progress);
     else if(format==='gif')blob=await encodeMobileGIF(library,scene,signal,progress);
     else blob=await encodeMobileWebP(scene,signal,progress);
     signal.throwIfAborted();
-    downloadChart({blob,filename});
-    const detail=format==='live'?' · 解压得到 .pvt 文件包':video?'':' · 单次播放';
-    status.textContent=`已导出 ${name} · ${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':''}${detail}`;
+    const sizeDetail=`${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':''}`;
+    if(shortcut){
+      shareReady=prepareMobileShortcutFile(blob,basename+'.mp4',mobileShortcutKey(snapshot));
+      status.textContent=`已准备导入视频 · ${sizeDetail}`;
+    }else{
+      downloadChart({blob,filename});
+      const detail=format==='live'?' · 解压得到 .pvt 文件包':video?'':' · 单次播放';
+      status.textContent=`已导出 ${name} · ${sizeDetail}${detail}`;
+    }
   }catch(error){
     status.textContent=signal.aborted?'已停止动画导出，可再次操作':name+' 导出失败：'+error.message+'，可再次重试';
+    if(shortcut)byId('iphoneShortcutStatus').textContent=status.textContent;
   }finally{
     for(const canvas of scene?.canvases??[]){canvas.width=0;canvas.height=0}
     window.removeEventListener('pagehide',pagehide);
     chartExportJob=null;stop.hidden=true;stop.disabled=false;disableChartExports(false);
     if(job.resumePreview)chartWarm?.schedule();
   }
+  // On browsers where the original tap is still active, open the share sheet
+  // immediately. Otherwise keep the visible, explicit share button ready.
+  if(shareReady&&window.navigator.userActivation?.isActive)await shareMobileShortcut();
 }
 
 byId('mobileMP4').onclick=()=>runMobileAnimationExport('mp4');
 byId('mobileWebP').onclick=()=>runMobileAnimationExport('webp');
 byId('mobileLivePhoto').onclick=()=>runMobileAnimationExport('live');
 byId('mobileGIF').onclick=()=>runMobileAnimationExport('gif');
+byId('iphoneShortcutImport').onclick=()=>{
+  const pending=currentMobileShortcut();
+  if(pending?.canShare)return shareMobileShortcut(pending);
+  return runMobileAnimationExport('shortcut');
+};
+byId('iphoneShortcutDownload').onclick=()=>{
+  const pending=currentMobileShortcut();
+  if(!pending)return;
+  downloadChart({blob:pending.file,filename:pending.file.name});
+  byId('iphoneShortcutStatus').textContent='已导出视频，可在文件应用中分享给「保存销量实况」。';
+};
+updateMobileShortcutControls();
 byId('stopMobileAnimation').onclick=()=>{
   if(!chartExportJob?.controller)return;
   byId('stopMobileAnimation').disabled=true;byId('exportStatus').textContent='正在停止动画导出…';

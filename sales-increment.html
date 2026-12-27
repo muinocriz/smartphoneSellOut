@@ -161,6 +161,7 @@ main label.inline-field:not([hidden]) {
   .choice-brand-toggle{flex:0 0 auto;width:100%}
 }
 main .comparison-details{margin:0}
+#iphoneShortcutArea a{color:var(--control-accent)}
 .comparison-details summary{font-weight:700}
 .comparison-details[open] summary{margin-bottom:10px}
 </style>
@@ -266,6 +267,22 @@ main .comparison-details{margin:0}
   <button id="stopMobileAnimation" type="button" hidden>停止动画导出</button>
   <small id="exportStatus" role="status"></small>
 </p>
+<div id="iphoneShortcutArea" hidden>
+  <p class="export-actions">
+    <button id="iphoneShortcutImport" type="button">iPhone 快捷导入</button>
+    <button id="iphoneShortcutDownload" type="button" hidden>下载导入视频</button>
+    <small id="iphoneShortcutStatus" role="status"></small>
+  </p>
+  <details>
+    <summary>首次设置 iPhone 快捷指令（只需一次）</summary>
+    <ol>
+      <li><a href="https://apps.apple.com/app/actions/id1586435171" target="_blank" rel="noopener noreferrer">安装 Actions</a>（当前版本需要 iOS 26 或更新）并打开一次。</li>
+      <li><a href="shortcuts://create-shortcut">新建快捷指令</a>，命名为「保存销量实况」，在详情中开启「在共享表单中显示」，允许接收媒体和文件。</li>
+      <li>添加 Actions 的「Make Live Photo from Video」动作，视频选「快捷指令输入」，将封面时间设为 1.97 秒。该动作会将实况照片存入相册，首次运行时允许访问照片。</li>
+      <li>返回本页，点击「iPhone 快捷导入」，生成后在系统分享菜单选择「保存销量实况」。</li>
+    </ol>
+  </details>
+</div>
 <div class="footer-actions">
   <label>导出免责附注<textarea id="footer" rows="2" disabled></textarea></label>
   <button id="defaultFooter" disabled>恢复默认文案</button>

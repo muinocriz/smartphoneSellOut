@@ -1,5 +1,5 @@
 'use strict';
-// === 5a. Mobile chart animation & MP4 / WebP export ===
+// === 5b. Mobile chart animation & format export ===
 const mobileVideoFPS=30,mobileVideoSeconds=2;
 const videoMix=(a,b,t)=>a+(b-a)*t;
 const videoClamp=(v,lo=0,hi=1)=>Math.min(hi,Math.max(lo,v));
@@ -22,7 +22,7 @@ function captureMobileVideo(){
     valid(row[metric])&&(full||ticks.has(axisKey(row)))));
   const naturalWeeks=new Set(selectedRows.flatMap(rows=>rows.map(row=>row.period)));
   const salesWeeks=selectedRows.flatMap(rows=>rows.map(row=>row.life)).filter(Number.isInteger);
-  if(!salesWeeks.length)throw Error('当前机型和周期没有完整销售周数据，无法制作横轴过渡视频');
+  if(!salesWeeks.length)throw Error('当前机型和周期没有完整销售周数据，无法制作横轴过渡动画');
   const first=periods.findIndex(period=>naturalWeeks.has(period));
   const last=periods.findLastIndex(period=>naturalWeeks.has(period));
   const naturalTicks=lifeMode?periods.slice(first,last+1):snapshot.chart.ticks.slice();
@@ -101,7 +101,7 @@ function prepareMobileVideo(echarts,snapshot,format='mp4'){
   const lifeDatas=lifeSets.map(set=>set.points.map(point=>point?.value??null));
   const header=mobileVideoHeader(prepared,lifeCats,snapshot.metric,snapshot.log);
   const {W,H,dpr}=size,height=(H+footer.height)*dpr;
-  const width=W*dpr,videoHeight=format==='mp4'?height+height%2:height;
+  const width=W*dpr,videoHeight=format==='mp4'||format==='live'?height+height%2:height;
   const div=document.createElement('div');
   div.style.cssText=`position:fixed;left:-10000px;top:0;width:${W}px;height:${H+footer.height}px`;
   document.body.appendChild(div);
@@ -156,7 +156,7 @@ function prepareMobileVideo(echarts,snapshot,format='mp4'){
     mobileVideoTextLayer(start.canvas,basePixels);mobileVideoTextLayer(end.canvas,basePixels);
     const canvas=mobileVideoCanvas(width,videoHeight);
     canvases.push(canvas);
-    if(format==='webp')canvas.getContext('2d',{willReadFrequently:true});
+    if(format==='webp'||format==='gif')canvas.getContext('2d',{willReadFrequently:true});
     return {canvas,canvases,common:common.canvas,start:start.canvas,end:end.canvas,models,rect,style,theme,dpr,height};
   }catch(error){
     for(const canvas of canvases){canvas.width=0;canvas.height=0}
@@ -287,31 +287,36 @@ function drawMobileVideoFrame(scene,progress){
   ctx.globalAlpha=1;ctx.setTransform(1,0,0,1,0,0);
 }
 
-let mobileVideoLibrary,mobileVideoLibraryAttempt=0;
-function loadMobileVideoLibrary(){
-  if(!mobileVideoLibrary){
-    const url='https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.mjs';
-    const attempt=mobileVideoLibraryAttempt++;
+function mobileAnimationLibrary(url,name,valid){
+  let loading,attempt=0;
+  return ()=>{
+    if(loading)return loading;
+    const retry=attempt++;
     let timeout;
     const deadline=new Promise((_,reject)=>{timeout=setTimeout(()=>reject(Error('请求超时')),30000)});
-    mobileVideoLibrary=Promise.race([import(attempt?url+'?retry='+attempt:url),deadline]).then(library=>{
-      if(!library.CanvasSource||!library.canEncodeVideo)throw Error('编码库缺少所需接口');
+    loading=Promise.race([import(retry?url+'?retry='+retry:url),deadline]).then(library=>{
+      if(!valid(library))throw Error('编码库缺少所需接口');
       return library;
     }).catch(error=>{
-      mobileVideoLibrary=null;
-      throw Error('MP4 编码库加载失败，请检查网络后重试',{cause:error});
+      loading=null;
+      throw Error(name+' 编码库加载失败，请检查网络后重试',{cause:error});
     }).finally(()=>clearTimeout(timeout));
-  }
-  return mobileVideoLibrary;
+    return loading;
+  };
 }
+const loadMobileVideoLibrary=mobileAnimationLibrary('https://cdn.jsdelivr.net/npm/mediabunny@1.66.8/dist/bundles/mediabunny.mjs',
+  'H.264',library=>library.CanvasSource&&library.canEncodeVideo&&library.MovOutputFormat);
+const loadMobileGIFLibrary=mobileAnimationLibrary('https://cdn.jsdelivr.net/npm/gifenc@1.0.3/dist/gifenc.esm.js',
+  'GIF',library=>library.GIFEncoder&&library.quantize&&library.applyPalette);
 
-async function encodeMobileVideo(library,scene,signal,onProgress){
+async function encodeMobileVideo(library,scene,signal,onProgress,container='mp4'){
   const {canvas}=scene,frames=mobileVideoFPS*mobileVideoSeconds;
   const quality=new library.Quality({bitrate:Math.round(canvas.width*canvas.height*mobileVideoFPS*.16)});
   const supported=await waitMobileVideo(library.canEncodeVideo('avc',{width:canvas.width,height:canvas.height,frameRate:mobileVideoFPS,quality}),signal);
   signal.throwIfAborted();
   if(!supported)throw Error(`此浏览器不支持 ${canvas.width} × ${canvas.height} 的 H.264 编码，请尝试最新版 Chrome、Edge 或 Safari`);
-  const output=new library.Output({format:new library.Mp4OutputFormat(),target:new library.BufferTarget()});
+  const mov=container==='mov';
+  const output=new library.Output({format:mov?new library.MovOutputFormat({fastStart:false}):new library.Mp4OutputFormat(),target:new library.BufferTarget()});
   const source=new library.CanvasSource(canvas,{codec:'avc',quality,latencyMode:'quality',contentHint:'detail'});
   output.addVideoTrack(source,{frameRate:mobileVideoFPS});
   let complete=false,cancellation;
@@ -332,8 +337,8 @@ async function encodeMobileVideo(library,scene,signal,onProgress){
     signal.throwIfAborted();
     await output.finalize();
     signal.throwIfAborted();complete=true;
-    if(!output.target.buffer?.byteLength)throw Error('MP4 编码未生成有效文件');
-    return new Blob([output.target.buffer],{type:'video/mp4'});
+    if(!output.target.buffer?.byteLength)throw Error(container.toUpperCase()+' 编码未生成有效文件');
+    return new Blob([output.target.buffer],{type:mov?'video/quicktime':'video/mp4'});
   }finally{
     signal.removeEventListener('abort',cancel);
     if(!complete)await cancel();
@@ -463,6 +468,40 @@ async function encodeMobileWebP(scene,signal,onProgress){
   }finally{patch.width=0;patch.height=0}
 }
 
+async function encodeMobileGIF(library,scene,signal,onProgress){
+  const {canvas}=scene,{width,height}=canvas,frames=mobileVideoFPS*mobileVideoSeconds;
+  if(width>65535||height>65535)throw Error('原图尺寸超过 GIF 编码上限，请缩短导出附注');
+  const ctx=canvas.getContext('2d');
+  // Sample the two endpoints and middle of the transition for one global palette.
+  // Reusing it for every frame prevents static chart colors from flickering.
+  const step=5,samples=new Uint8Array(Math.ceil(width*height/step)*4*3);
+  let used=0;
+  for(const progress of [0,.5,1]){
+    signal.throwIfAborted();
+    ImageFonts.guard(()=>drawMobileVideoFrame(scene,progress));
+    const pixels=ctx.getImageData(0,0,width,height).data;
+    for(let i=0;i<pixels.length;i+=step*4){
+      samples[used++]=pixels[i];samples[used++]=pixels[i+1];samples[used++]=pixels[i+2];samples[used++]=255;
+    }
+  }
+  const palette=library.quantize(samples.subarray(0,used),256,{format:'rgb565'});
+  const gif=library.GIFEncoder();
+  for(let frame=0;frame<frames;frame++){
+    signal.throwIfAborted();
+    ImageFonts.guard(()=>drawMobileVideoFrame(scene,frame/(frames-1)));
+    const pixels=ctx.getImageData(0,0,width,height).data;
+    const index=library.applyPalette(pixels,palette,'rgb565');
+    // GIF stores centiseconds. Distribute 30/40 ms delays without changing the total time.
+    const delay=(Math.round((frame+1)*100/mobileVideoFPS)-Math.round(frame*100/mobileVideoFPS))*10;
+    gif.writeFrame(index,width,height,{palette:frame===0?palette:undefined,delay,repeat:-1,dispose:1});
+    if((frame+1)%3===0||frame===frames-1){
+      onProgress(Math.round((frame+1)*100/frames));await new Promise(resolve=>setTimeout(resolve,0));
+    }
+  }
+  signal.throwIfAborted();gif.finish();
+  return new Blob([gif.bytesView()],{type:'image/gif'});
+}
+
 // Stop initialization promptly even when a shared font/CDN request is still in flight.
 function waitMobileVideo(promise,signal){
   return new Promise((resolve,reject)=>{
@@ -476,11 +515,12 @@ function waitMobileVideo(promise,signal){
 async function runMobileAnimationExport(format='mp4'){
   if(chartExportJob)return;
   const status=byId('exportStatus'),stop=byId('stopMobileAnimation');
-  const mp4=format==='mp4',name=mp4?'MP4':'WebP';
+  const video=format==='mp4'||format==='live';
+  const name={mp4:'MP4',webp:'WebP',live:'Live Photo',gif:'GIF'}[format];
   clearTimeout(exportStatusTimer);
   let snapshot;
   try{
-    if(mp4&&(!window.VideoEncoder||!window.VideoFrame))throw Error('当前浏览器不支持 WebCodecs 视频编码，请使用最新版 Chrome、Edge 或 Safari');
+    if(video&&(!window.VideoEncoder||!window.VideoFrame))throw Error('当前浏览器不支持 WebCodecs 视频编码，请使用最新版 Chrome、Edge 或 Safari');
     snapshot=captureMobileVideo();
   }catch(error){status.textContent=name+' 导出失败：'+error.message;return}
   const controller=new AbortController(),signal=controller.signal;
@@ -491,7 +531,8 @@ async function runMobileAnimationExport(format='mp4'){
   window.addEventListener('pagehide',pagehide,{once:true});
   let scene;
   try{
-    const [echarts,library]=await waitMobileVideo(Promise.all([loadExportChartLibrary(),mp4?loadMobileVideoLibrary():null,ImageFonts.prepare()]),signal);
+    const encoder=video?loadMobileVideoLibrary():format==='gif'?loadMobileGIFLibrary():null;
+    const [echarts,library]=await waitMobileVideo(Promise.all([loadExportChartLibrary(),encoder,ImageFonts.prepare()]),signal);
     signal.throwIfAborted();
     scene=ImageFonts.guard(()=>prepareMobileVideo(echarts,snapshot,format));
     const {width,height}=scene.canvas;
@@ -500,10 +541,18 @@ async function runMobileAnimationExport(format='mp4'){
     const progress=percent=>{
       if(!signal.aborted)status.textContent=percent===100?`正在封装 ${name}…`:`正在编码 ${name} · ${width} × ${height} · ${percent}%`;
     };
-    const blob=mp4?await encodeMobileVideo(library,scene,signal,progress):await encodeMobileWebP(scene,signal,progress);
+    const basename=snapshot.filename.replace(/\.mp4$/,'');
+    let blob,filename=basename+'.'+format;
+    if(format==='live'){
+      blob=await encodeMobileLivePhoto(library,scene,signal,progress,basename);
+      filename=basename+'-LivePhoto.zip';
+    }else if(format==='mp4')blob=await encodeMobileVideo(library,scene,signal,progress);
+    else if(format==='gif')blob=await encodeMobileGIF(library,scene,signal,progress);
+    else blob=await encodeMobileWebP(scene,signal,progress);
     signal.throwIfAborted();
-    downloadChart({blob,filename:snapshot.filename.replace(/\.mp4$/,'.'+format)});
-    status.textContent=`已导出 ${name} · ${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':mp4?'':' · 单次播放'}`;
+    downloadChart({blob,filename});
+    const detail=format==='live'?' · JPEG + MOV，解压后配对导入':video?'':' · 单次播放';
+    status.textContent=`已导出 ${name} · ${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':''}${detail}`;
   }catch(error){
     status.textContent=signal.aborted?'已停止动画导出，可再次操作':name+' 导出失败：'+error.message+'，可再次重试';
   }finally{
@@ -516,6 +565,8 @@ async function runMobileAnimationExport(format='mp4'){
 
 byId('mobileMP4').onclick=()=>runMobileAnimationExport('mp4');
 byId('mobileWebP').onclick=()=>runMobileAnimationExport('webp');
+byId('mobileLivePhoto').onclick=()=>runMobileAnimationExport('live');
+byId('mobileGIF').onclick=()=>runMobileAnimationExport('gif');
 byId('stopMobileAnimation').onclick=()=>{
   if(!chartExportJob?.controller)return;
   byId('stopMobileAnimation').disabled=true;byId('exportStatus').textContent='正在停止动画导出…';

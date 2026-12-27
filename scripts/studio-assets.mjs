@@ -5,6 +5,7 @@ export const incrementScripts = Object.freeze([
   'js/increment/lists.js',
   'js/increment/chart.js',
   'js/increment/export.js',
+  'js/increment/live-photo.js',
   'js/increment/video.js',
   'js/increment/editor.js',
   'js/sales-increment.js'
@@ -12,7 +13,7 @@ export const incrementScripts = Object.freeze([
 export const publicFiles=Object.freeze([
  'index.html','favicon-adaptive.svg','site-shell.css','studio-ui.css','js/csv-utils.js','js/iso-sales-week.js','js/sales-chart-layout.js','js/studio-copy.js','studio-copy.json','js/image-fonts.js',
  // The Sales Data Editor is public; publish the shared model master and tracked sales at root as explicitly requested.
- 'js/png-runtime.js','sales-increment.html','js/sales-increment.js','sales-data-editor.html','js/weibo-sales-parser.js','js/weibo-market-parser.js','model-master.csv','sales-long.csv','js/sales-long-data.js',
+ 'js/png-runtime.js','sales-increment.html','js/sales-increment.js','sales-data-editor.html','js/weibo-sales-parser.js','js/weibo-market-parser.js','model-master.csv','sales-long.csv','js/sales-long-data.js','studio/zip-archive.js',
  // Keep public market data and shared assets; Popular Models and Ranking Research also needs its local /studio/ copies.
  'market-share.csv','js/market-share-data.js',
  'js/poster-themes.js','js/poster-watermark.js','js/poster-export.js','js/brand-utils.js','js/sales-series.js',

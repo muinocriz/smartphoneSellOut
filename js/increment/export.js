@@ -336,8 +336,7 @@ const chartExportButtons=[
 ];
 function disableChartExports(disabled){
   for(const [id] of chartExportButtons)byId(id).disabled=disabled;
-  byId('mobileMP4').disabled=disabled;
-  byId('mobileWebP').disabled=disabled;
+  for(const id of ['mobileWebP','mobileLivePhoto','mobileMP4','mobileGIF'])byId(id).disabled=disabled;
 }
 let chartExportJob=null,exportTaskId=0,exportStatusTimer=0;
 async function runChartExport(mobile,copy){

@@ -16,7 +16,7 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 | --- | --- | --- |
 | 热销机型与榜单研究模块 | 截图标定发布 D1 或导出 `sales-estimates.csv`；`model-master.csv`；`sales-long.csv`、`market-share.csv` | 即时计算榜单研究、扩展融合与专题预览；出图台冻结快照导出 PNG / CSV / ZIP |
 | 销量数据处理模块 | `sales-long.csv`、`model-master.csv`；项目/本地增量预览 | 网格编辑、核查与草稿；`/admin/` 支持 GitHub/本地长表与微博导入并保存 D1；Pages 仅草稿/导出 |
-| 销量增量追踪模块 | `sales-long.csv`（区分累计/周增量及运算符） | 自然周/完整周对比、缺周插补递推、选中机型编辑；导出 PNG / 剪贴板 / 长表 |
+| 销量增量追踪模块 | `sales-long.csv`（区分累计/周增量及运算符） | 自然周/完整周对比、缺周插补递推、选中机型编辑；导出 PNG / 手机 MP4 / 剪贴板 / 长表 |
 
 - **D1 快照与 GitHub CSV 同步**：`readPublicSnapshot` 在单批次读取四表与版本，供 GitHub Pages 构建快照与派生 `weekly-sales-panel`。Pages 同步前可将四份正式 CSV 变更增量导入 D1（以持久化的 GitHub 提交为基线，保留库内冲突与仅存于 D1 的记录），结果经 iCloud SMTP 发邮件并记入 `github_csv_sync_runs`。
 - **静态构建与部署保护**：主站仅由 Cloudflare Workers Builds 的 `master` 自动部署；`npm run build:worker` 经 `scripts/guard-worker-deploy.mjs` 检查 CI 与分支，`npm run deploy` 拒绝手动执行。`npm run build` 调用 `scripts/build-cloudflare.mjs` 按 `scripts/studio-assets.mjs` 生成 `dist/`（含 `dist/studio/` 与 `dist/docs/` 架构看板），部署细节见 [部署指南](../CLOUDFLARE_DEPLOYMENT.md)。
@@ -31,6 +31,7 @@ Cloudflare Worker 将 D1 标为线上正式数据源；`site-shell.js` 的 `read
 ## 销量增量追踪模块
 
 - 每次切换数据源、增删周或重置都会清空机型序列缓存。单机编辑按机型失效，估算模式、趋势窗口和误差参数参与缓存判断。拖动范围按帧更新，聚焦与调整宽度只重绘图表和图例。
+- 手机 MP4 在点击时冻结当前可见机型、指标、周次范围和出图设置；完整销售周到自然周按机型周记录对应，完整范围包含自然周内的首发非整周记录，限制范围则保留当前轴上的观测。共用手机 PNG 排版，固定纵轴、图例、标题及附注；以 30 FPS 逐帧在原像素画布绘制 2 秒动画，浏览器 WebCodecs 与按需加载的 Mediabunny 封装 H.264 MP4，不上传销量数据。奇数像素高度仅补 1 px 背景以符合编码要求；支持进度、停止和重试。
 
 - 「导出所选列表」保存编辑表所选机型全部周次、两种指标的当前记录。「导出更新」保存当前来源所有机型相对初始长表新增或值、运算符有变化的记录，删除操作单独提示，空周和推算值不写入 CSV。
 - 临时编辑、新增周及筛选状态存入当前标签页 `sessionStorage`；另将各编辑会话的增量长表、来源、时间和更新及删除条数存入同源 `localStorage` 的 `phoneSales.trackingUpdates.v1.<会话ID>`（兼容读取旧单键，多份时按时间选择），供管理员跨标签页预览合并。导入保留缓存，原编辑页重置时清除自己的快照，已导入的历史来源可作为本地快照恢复。

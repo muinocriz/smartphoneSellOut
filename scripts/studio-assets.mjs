@@ -5,6 +5,7 @@ export const incrementScripts = Object.freeze([
   'js/increment/lists.js',
   'js/increment/chart.js',
   'js/increment/export.js',
+  'js/increment/video.js',
   'js/increment/editor.js',
   'js/sales-increment.js'
 ]);

@@ -35,9 +35,10 @@ function loadExportChartLibrary(){
   return exportChartLibrary;
 }
 
+const isMobileObservedPoint=point=>point?.op==='='&&!point.estimated;
 function mobileExportSeries(set,name,theme,style,showSymbol,bandLow=null){
   const {points,color}=set;
-  const isExact=point=>point?.op==='='&&!point.estimated;
+  const isExact=isMobileObservedPoint;
   const observed=SalesChartLayout.observedLine({
     name,data:points.map(point=>isExact(point)?point.value:null),color,panel:theme.pn,style,showSymbol
   });
@@ -114,7 +115,7 @@ function chartColors(){
   return {paper:themeColor('--paper'),ink:themeColor('--ink'),grid:themeColor('--grid'),sub:themeColor('--sub')};
 }
 
-function exportMobileChart(echarts,{chart,log,footer:footerText,colors,metric,showBand,bandNote},timing){
+function prepareMobileChart({chart,log,footer:footerText,colors,metric,showBand,bandNote}){
   const size=SalesChartLayout.exportSize();
   const {W,H}=size;
   const theme={
@@ -166,6 +167,11 @@ function exportMobileChart(echarts,{chart,log,footer:footerText,colors,metric,sh
     Object.assign(opt.yAxis,{min:axis.low,max:axis.high,interval:axis.step});
   }
   layout.setExportTitle(opt,cats,sel,o,log,metric,notes);
+  return {size,theme,sel,layout,footer,cats,o,datas,style,bandLow,notes,opt};
+}
+
+function exportMobileChart(echarts,snapshot,timing){
+  const {size,theme,sel,layout,footer,o,datas,opt}=prepareMobileChart(snapshot);
   return SalesChartLayout.renderPNG(echarts,size,footer.height,theme.pn,inst=>{
     inst.setOption(opt);
     layout.placeLabels(inst,{sel,datas,o,base:[...layout.mobileList(o),...footer.graphic]},o.lo,o.hi);
@@ -328,6 +334,10 @@ const chartExportButtons=[
   ['desktopPNG',false,false],['mobilePNG',true,false],
   ['desktopCopy',false,true],['mobileCopy',true,true]
 ];
+function disableChartExports(disabled){
+  for(const [id] of chartExportButtons)byId(id).disabled=disabled;
+  byId('mobileMP4').disabled=disabled;
+}
 let chartExportJob=null,exportTaskId=0,exportStatusTimer=0;
 async function runChartExport(mobile,copy){
   if(chartExportJob)return;
@@ -339,7 +349,7 @@ async function runChartExport(mobile,copy){
   const status=byId('exportStatus');
   clearTimeout(exportStatusTimer);
   status.textContent=copy?'正在复制…':'正在生成 PNG…';
-  for(const [id] of chartExportButtons)byId(id).disabled=true;
+  disableChartExports(true);
   let rendering;
   try{
     rendering=chartBlob(snapshot,t);
@@ -361,7 +371,7 @@ async function runChartExport(mobile,copy){
   }finally{
     chartExportJob=null;
     if(job.resumePreview)chartWarm?.schedule();
-    for(const [id] of chartExportButtons)byId(id).disabled=false;
+    disableChartExports(false);
   }
 }
 for(const id of ['window','from','to','log','labels','errorBand','errorRate'])byId(id).onchange=()=>{

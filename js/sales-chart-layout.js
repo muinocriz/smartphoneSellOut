@@ -314,11 +314,11 @@
         }
       }
       ctx.labels=L;
-      inst.setOption({graphic:[...base,...g]},{replaceMerge:["graphic"]});
+      inst.setOption({graphic:ctx.renderLabels===false?base:[...base,...g]},{replaceMerge:["graphic"]});
     }
     const h2=l=>l.h*0.75+2;
 
-    return {textW,fitText,spec,lastIdx,mobileRank,listName,mobileList,exportFooter,chartOption,setExportTitle,placeLabels};
+    return {textW,fitText,wrapExportSub,spec,lastIdx,mobileRank,listName,mobileList,exportFooter,chartOption,setExportTitle,placeLabels};
   }
 
   const formatSales=new Intl.NumberFormat("zh-CN",{maximumFractionDigits:2}).format;

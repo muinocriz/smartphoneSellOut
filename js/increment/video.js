@@ -544,14 +544,15 @@ async function runMobileAnimationExport(format='mp4'){
     const basename=snapshot.filename.replace(/\.mp4$/,'');
     let blob,filename=basename+'.'+format;
     if(format==='live'){
-      blob=await encodeMobileLivePhoto(library,scene,signal,progress,basename);
-      filename=basename+'-LivePhoto.zip';
+      const packageName=basename+'-LivePhoto';
+      blob=await encodeMobileLivePhoto(library,scene,signal,progress,packageName);
+      filename=packageName+'.pvt.zip';
     }else if(format==='mp4')blob=await encodeMobileVideo(library,scene,signal,progress);
     else if(format==='gif')blob=await encodeMobileGIF(library,scene,signal,progress);
     else blob=await encodeMobileWebP(scene,signal,progress);
     signal.throwIfAborted();
     downloadChart({blob,filename});
-    const detail=format==='live'?' · JPEG + MOV，解压后配对导入':video?'':' · 单次播放';
+    const detail=format==='live'?' · 解压得到 .pvt 文件包':video?'':' · 单次播放';
     status.textContent=`已导出 ${name} · ${width} × ${height} · ${mobileVideoSeconds} 秒${height!==scene.height?'（底部补 1 px）':''}${detail}`;
   }catch(error){
     status.textContent=signal.aborted?'已停止动画导出，可再次操作':name+' 导出失败：'+error.message+'，可再次重试';

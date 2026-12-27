@@ -168,5 +168,21 @@ async function encodeMobileLivePhoto(library,scene,signal,onProgress,basename){
   const pairedMovie=livePhotoMOV(await movie.arrayBuffer(),identifier,mobileVideoFPS,mobileVideoSeconds);
   signal.throwIfAborted();
   const {zipArchive}=await waitMobileVideo(import(new URL('studio/zip-archive.js',document.baseURI).href),signal);
-  return waitMobileVideo(zipArchive([{name:basename+'.jpg',bytes:photo},{name:basename+'.mov',bytes:pairedMovie}]),signal);
+  // A PVT is a package directory. ZIP preserves it as one downloadable item;
+  // after extraction, Photos can recognize its paired resources as a bundle.
+  const folder=basename+'.pvt/';
+  const manifest=livePhotoText(`<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+  <key>PFVideoComplementMetadataVersionKey</key>
+  <string>1</string>
+</dict>
+</plist>
+`);
+  return waitMobileVideo(zipArchive([
+    {name:folder+'metadata.plist',bytes:manifest},
+    {name:folder+basename+'.jpg',bytes:photo},
+    {name:folder+basename+'.mov',bytes:pairedMovie}
+  ]),signal);
 }

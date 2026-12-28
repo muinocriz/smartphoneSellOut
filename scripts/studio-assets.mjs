@@ -3,6 +3,7 @@ export const incrementScripts = Object.freeze([
   'js/increment/core.js',
   'js/increment/series.js',
   'js/increment/lists.js',
+  'js/increment/collections.js',
   'js/increment/chart.js',
   'js/increment/export.js',
   'js/increment/live-photo.js',

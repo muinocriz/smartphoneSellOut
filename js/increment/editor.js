@@ -105,7 +105,9 @@ function drawEditCell(slot){
 }
 function drawEditor(){
   editGrid.replaceChildren();
-  byId('editCount').textContent='（已选 '+selected.size+' 款）';
+  const keys=selectedSourceKeys();
+  const expanded=[...selected].some(key=>collections.has(key));
+  byId('editCount').textContent=expanded?'（合集已展开，编辑和导出均使用 '+keys.size+' 款原始机型）':'（已选 '+keys.size+' 款）';
   byId('undoEdit').disabled=!editHistory.length;
   const weeks=[...periods].reverse(),kind=editMetric.value;
   const header=editGrid.createTHead().insertRow();
@@ -120,7 +122,7 @@ function drawEditor(){
     body.insertRow().insertCell().textContent='请选择对比机型';
     return;
   }
-  for(const key of selected){
+  for(const key of keys){
     const row=body.insertRow();
     const name=document.createElement('th');
     name.scope='row';

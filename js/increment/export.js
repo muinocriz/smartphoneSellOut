@@ -126,7 +126,7 @@ function prepareMobileChart({chart,log,footer:footerText,colors,metric,showBand,
     ...set,points:set.points.map(p=>p&&(!log||p.value>0)?p:null)
   })).filter(set=>set.points.some(Boolean));
   const multiBrand=new Set(sel.map(set=>set.brand)).size>1;
-  const label=set=>multiBrand||SalesChartLayout.needsBrand(set.model)?set.brand+' '+set.model:set.model;
+  const label=set=>set.brand==='合集'?set.name:multiBrand||SalesChartLayout.needsBrand(set.model)?set.brand+' '+set.model:set.model;
   const layout=SalesChartLayout.create({
     font:()=>bodyFont,mono:numberFont,theme:()=>theme,colorOf:set=>set.color,label,
     flagPrefix:point=>point?.op==='='||!point?'':point.op==='>='?'≥':point.op
@@ -184,7 +184,7 @@ function captureChartExport(mobile){
   const log=byId('log').checked;
   if(!current?.sets.some(s=>Number.isFinite(lastVisible(s,log))))throw Error('当前范围没有可导出的销量');
   const sets=current.sets.map(set=>{
-    const [brand,model]=metadata[set.key];
+    const [brand,model]=metadata[set.key]??['合集',nameOf(set.key)];
     const points=set.points.map(point=>point?Object.freeze({...point}):point);
     return Object.freeze({key:set.key,name:nameOf(set.key),brand,model,color:set.color,points:Object.freeze(points)});
   });
@@ -422,13 +422,19 @@ byId('importLists').onchange=async event=>{
  const file=event.target.files[0];if(!file)return;
  try{
    const lists=JSON.parse(await file.text());
-   if(!Array.isArray(lists))throw Error();
-   const imported=lists.map(l=>{
-     if(typeof l.name!=='string'||!(Array.isArray(l.keys)||Array.isArray(l.models)))throw Error();
-     const keys=l.keys??l.models.map(s=>{const i=s.indexOf('|');if(i<1)throw Error();return JSON.stringify([s.slice(0,i),s.slice(i+1)])});
-     if(!keys.every(k=>typeof k==='string'))throw Error();
-     return {name:l.name,keys};
-   });
-   savedLists.push(...imported);saveLists();
- }catch{alert('无法导入机型列表')}finally{event.target.value=''}
+   const incoming=normalizeLists(lists);
+   if(!incoming.length)return alert('文件中没有列表或合集');
+   const next=savedLists.slice();
+   let added=0;
+   for(const list of incoming){
+     const duplicate=next.find(l=>l.name===list.name||(list.id&&l.id===list.id));
+     if(duplicate){
+       if(JSON.stringify(duplicate)!==JSON.stringify(list))throw Error('名称或 ID 冲突：'+list.name);
+       continue;
+     }
+     next.push(list);added++;
+   }
+   if(added&&!saveLists(next))return;
+   byId('listFeedback').textContent='已导入 '+added+' 个，跳过重复 '+(incoming.length-added)+' 个。';
+ }catch(error){alert('无法导入机型列表：'+error.message)}finally{event.target.value=''}
 };

@@ -25,7 +25,8 @@ function downloadLongTable(source,filename){
 byId('downloadSelected').onclick=()=>{
  if(activeEdit)return alert('请先保存或取消当前编辑');
  if(!selected.size)return alert('请先选择机型');
- const rows=records.filter(row=>selected.has(row[0]));
+ const keys=selectedSourceKeys();
+ const rows=records.filter(row=>keys.has(row[0]));
  if(!rows.length)return alert('所选机型暂无可导出的销量记录');
  downloadLongTable(rows,'sales-long-selected.csv');
 };
@@ -146,6 +147,7 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   styles.clear();
   const styleRows=[...nextMetadata].map(([id,meta])=>({id,brand:meta[0]}));
   assignColors(styleRows);for(const r of styleRows)styles.set(r.id,r);
+  rebuildCollections();
   focused=null;
   for(const brand of ['',...brands]){
     const button=document.createElement('button');
@@ -160,7 +162,7 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   for(const key of brandTopKeys())selected.add(key);
   const view=liveView??SalesSite.sessionRead(incrementViewKey);
   if(view?.sourceKey===sourceKey&&Array.isArray(view.selected)){
-    const restored=view.selected.filter(id=>Object.hasOwn(metadata,id));
+    const restored=view.selected.filter(id=>Object.hasOwn(metadata,id)||collections.has(id));
     if(restored.length||!view.selected.length){
       selected.clear();
       const restoredLists=Array.isArray(view.activeLists)?view.activeLists:[];

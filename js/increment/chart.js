@@ -30,6 +30,14 @@ function draw({resetRange=false}={}){
     else input.selectedIndex=id==='to'?axis.length-1:0;
   }
   const metric=byId('metric').dataset.value,log=byId('log').checked;
+  const notices=[];
+  for(const set of sets){
+    if(!collections.has(set.key))continue;
+    const negatives=set.rows.filter(row=>row[metric+'Negative']).map(row=>row.period);
+    if(negatives.length)notices.push(nameOf(set.key)+' 负值已留空：'+negatives.join('、'));
+    if(log&&set.rows.some(row=>row[metric]?.value===0))notices.push(nameOf(set.key)+' 对数轴不显示零值');
+  }
+  byId('collectionNotice').textContent=notices.join('。');
   for(const set of sets){
     set.lookup=new Map(set.rows.map(r=>[life?r.life:r.period,r[metric]]));
   }

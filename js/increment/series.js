@@ -66,6 +66,7 @@ function fillWeeklyGaps(rows,fitMode){
   }
 }
 function seriesRows(key,grouped){
+  if(collections.has(key))return collectionRows(collections.get(key),grouped);
   const mode=[byId('gap').dataset.value,byId('window').value,byId('errorBand').value,byId('errorRate').value].join('|');
   const cached=computedSeries.get(key);
   if(grouped&&grouped===indexedRecords&&cached?.mode===mode)return cached.rows;

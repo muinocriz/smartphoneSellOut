@@ -164,6 +164,18 @@ main .comparison-details{margin:0}
 #iphoneShortcutArea a{color:var(--control-accent)}
 .comparison-details summary{font-weight:700}
 .comparison-details[open] summary{margin-bottom:10px}
+#collectionDialog{width:min(460px,92vw);box-sizing:border-box;color:var(--ink);background:var(--paper);border:1px solid var(--grid);border-radius:12px;padding:18px}
+#collectionDialog::backdrop{background:#0006}
+#collectionDialog h2{margin-top:0}
+#collectionName{width:100%;box-sizing:border-box}
+.member-row{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;margin:10px 0}
+.member-row select{min-width:0}
+#collectionDialog :is(button,select,input){font:inherit;color:var(--ink);background:var(--control-bg);border:1px solid var(--control-border);border-radius:6px;padding:8px}
+#collectionDialog button:disabled{opacity:.5}
+#collectionDialog button[type=submit]{background:#1761ae;color:white}
+#lists button{white-space:normal;overflow-wrap:anywhere}
+#listFeedback,#collectionNotice,#lists:empty:before{color:var(--sub);font-size:13px}
+#lists:empty:before{content:"暂无自建列表或合集"}
 </style>
 </head>
 <body>
@@ -212,14 +224,33 @@ main .comparison-details{margin:0}
 <div class="list-actions">
   <input id="listName" aria-label="列表名称" placeholder="列表名称">
   <button id="saveList">保存当前选择</button>
+  <button id="newCollection">新建合集</button>
+  <button id="editCollection" disabled>编辑合集</button>
   <button id="deleteList" disabled>删除自建列表</button>
   <button id="exportLists">导出列表 JSON</button>
   <label>导入列表<input type="file" id="importLists" accept=".json"></label>
 </div>
+<div id="listFeedback" role="status"></div>
+<dialog id="collectionDialog" aria-labelledby="collectionTitle">
+  <form id="collectionForm">
+    <h2 id="collectionTitle">新建合集</h2>
+    <input id="collectionName" aria-label="合集名称" placeholder="合集名称" required>
+    <p>首项固定为加号，点击其余符号切换加减。</p>
+    <button type="button" id="useSelectedMembers">使用已选机型</button>
+    <div id="collectionMembers"></div>
+    <div class="list-actions">
+      <button type="button" id="addMember">＋ 添加机型</button>
+      <button type="button" id="cancelCollection">取消</button>
+      <button type="submit">保存合集</button>
+    </div>
+  </form>
+</dialog>
 <div class="milestone-row">
+  <div class="filter-options brands" id="milestoneFilters" role="group" aria-label="里程碑筛选"></div>
   <label>里程碑间隔（万台）<input id="milestoneStep" type="number" min="1" max="9007199254740991" step="1" value="50"></label>
 </div>
 </details>
+<div id="collectionNotice" role="status"></div>
 <div class="filter-row"><span id="metric-label">显示指标</span><div class="filter-options seg" id="metric" role="group" aria-labelledby="metric-label" data-value="cumulative">
 <button type="button" data-value="cumulative" aria-pressed="true">累计销量</button>
 <button type="button" data-value="weekly" aria-pressed="false">周销量增量</button>
@@ -342,6 +373,7 @@ main .comparison-details{margin:0}
 <script src="js/increment/core.js"></script>
 <script src="js/increment/series.js"></script>
 <script src="js/increment/lists.js"></script>
+<script src="js/increment/collections.js"></script>
 <script src="js/increment/chart.js"></script>
 <script src="js/increment/export.js"></script>
 <script src="js/increment/live-photo.js"></script>

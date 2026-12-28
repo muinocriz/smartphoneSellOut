@@ -1,6 +1,6 @@
 'use strict';
 // === 3. Milestones, Filters & Model Lists ===
-function nameOf(key){return metadata[key].slice(0,2).join(' ')}
+function nameOf(key){return collections.get(key)?.name??metadata[key].slice(0,2).join(' ')}
 let milestoneStep=50;
 function milestoneLists(){
   const latest=new Map(),byModel=new Map();
@@ -41,7 +41,8 @@ function milestoneLists(){
 }
 function presets(){
   const [weekly,cross]=milestoneLists();
-  return [{name:'本周里程碑',keys:weekly},{name:'跨期里程碑',keys:cross},...savedLists];
+  return [{name:'本周里程碑',keys:weekly},{name:'跨期里程碑',keys:cross},...savedLists.map(list=>
+    list.members?{...list,keys:[collectionKey(list)]}:list)];
 }
 const incrementBrandKey=v=>['OSTA','星芒','OSTA星芒','星芒OSTA'].includes(String(v??'').normalize('NFKC').toUpperCase().replace(/\s+/g,''))?'OSTA':v;
 const brandDisplayName=brand=>brand==='OSTA'?'OSTA 星芒':brand;
@@ -113,7 +114,7 @@ function renderSelectedSummary(){
     return;
   }
   for(const key of selected){
-    if(!metadata[key])continue;
+    if(!metadata[key]&&!collections.has(key))continue;
     const chip=document.createElement('button');
     chip.type='button';
     chip.className='selected-chip';
@@ -130,6 +131,10 @@ function renderSelectedSummary(){
     chip.onclick=()=>{
       if(activeEdit)return;
       selected.delete(key);
+      if(collections.has(key)){
+        activeLists.delete(presetCount+savedLists.findIndex(l=>l.members&&collectionKey(l)===key));
+        syncListButtons();
+      }
       choices();draw({resetRange:true});drawEditor();
     };
     chips.append(chip);
@@ -242,7 +247,7 @@ function applyKeys(keys,{resetRange=true}={}){
   if(keys.some(k=>metadata[k]&&byId('brand').dataset.value&&incrementBrandKey(metadata[k][0])!==byId('brand').dataset.value)){
     selectFilter('brand','');
   }
-  selected.clear();keys.filter(key=>metadata[key]).forEach(key=>selected.add(key));
+  selected.clear();keys.filter(key=>metadata[key]||collections.has(key)).forEach(key=>selected.add(key));
   drawEditor();
   choices();draw({resetRange});
 }
@@ -253,9 +258,10 @@ function syncListButtons(entries=presets()){
     if(!Number.isInteger(index)||index<0||index>=entries.length)activeLists.delete(index);
     else if(index<presetCount&&!entries[index].keys.some(key=>metadata[key]))activeLists.delete(index);
   }
-  for(const button of byId('lists').children){
+  for(const button of document.querySelectorAll('#lists button,#milestoneFilters button')){
     button.setAttribute('aria-pressed',String(activeLists.has(Number(button.dataset.index))));
   }
+  byId('editCollection').disabled=activeLists.size!==1||!entries[[...activeLists][0]]?.members;
   byId('deleteList').disabled=![...activeLists].some(index=>index>=presetCount);
 }
 function clearActiveLists(){
@@ -268,21 +274,24 @@ function activeListKeys(entries=presets()){
     const list=entries[index];
     if(!list)continue;
     for(const key of list.keys){
-      if(metadata[key]&&!seen.has(key)){seen.add(key);union.push(key)}
+      if((metadata[key]||collections.has(key))&&!seen.has(key)){seen.add(key);union.push(key)}
     }
   }
   return union;
 }
 function renderLists(){
-  const lists=byId('lists');
   const entries=presets();
-  while(lists.children.length>entries.length)lists.lastElementChild.remove();
+  byId('lists').replaceChildren();
+  byId('milestoneFilters').replaceChildren();
   entries.forEach((list,index)=>{
-    const keys=list.keys.filter(key=>metadata[key]);
-    const button=lists.children[index]??document.createElement('button');
+    const lists=byId(index<presetCount?'milestoneFilters':'lists');
+    const keys=list.keys.filter(key=>metadata[key]||collections.has(key));
+    const button=document.createElement('button');
     button.type='button';
     button.dataset.index=index;
-    button.textContent=list.name+'（'+keys.length+'）';
+    button.textContent=list.members?list.name+(keys.length?' · 合集':' · 缺成员'):list.name+'（'+keys.length+'）';
+    if(list.members)button.title=list.members.map(({key,sign},i)=>
+      (i?(sign===1?' + ':' − '):'')+JSON.parse(key).join(' ')).join('');
     button.disabled=keys.length===0&&index<presetCount;
     button.onclick=()=>{
       if(activeEdit)return;
@@ -292,7 +301,7 @@ function renderLists(){
       syncListButtons(currentEntries);
       applyKeys(activeListKeys(currentEntries),{resetRange:true});
     };
-    if(!button.parentNode)lists.append(button);
+    lists.append(button);
   });
   syncListButtons(entries);
 }
@@ -320,7 +329,7 @@ function syncBrand(){
 }
 
 function launchMonday(key){
-  const parts=String(metadata[key]?.[3]??'').trim().split(/[/.-]/).map(Number);
+  const parts=String(metadata[collections.get(key)?.first??key]?.[3]??'').trim().split(/[/.-]/).map(Number);
   return IsoSalesWeek.isoMonday(parts);
 }
 byId('launchPeers').onclick=()=>{
@@ -361,28 +370,38 @@ byId('milestoneStep').onchange=event=>{
   renderLists();
   if(hadAuto)applyKeys(activeListKeys(),{resetRange:true});
 };
-function saveLists(){try{localStorage.setItem('increments.lists',JSON.stringify(savedLists))}catch{}renderLists()}
+function saveLists(next){
+  try{
+    const valid=normalizeLists(next);
+    localStorage.setItem(listStorage,JSON.stringify(valid));
+    savedLists=valid;
+  }catch(error){alert('保存失败：'+error.message);return false}
+  rebuildCollections();
+  renderLists();
+  byId('listFeedback').textContent='已保存到此浏览器，共 '+savedLists.length+' 个列表和合集。';
+  return true;
+}
 byId('saveList').onclick=()=>{
   const name=byId('listName').value.trim();if(!name||!selected.size)return alert('请填写列表名称并选择机型');
-  const index=savedLists.findIndex(l=>l.name===name);
+  if([...selected].some(k=>collections.has(k)))return alert('普通列表仅保存原始机型，请先移除合集。');
+  const next=savedLists.slice(),index=next.findIndex(l=>l.name===name);
+  if(next[index]?.members)return alert('已存在同名合集，请更换名称。');
   if(index>=0&&!confirm('更新同名列表？'))return;
-  const list={name,keys:[...selected]};
-  if(index>=0)savedLists[index]=list;else savedLists.push(list);
+  const target=index>=0?index:next.length;
+  next[target]={name,keys:[...selected]};
+  if(!saveLists(next))return;
   activeLists.clear();
-  activeLists.add(presetCount+(index>=0?index:savedLists.length-1));
-  saveLists();
-  choices();
+  activeLists.add(presetCount+target);
+  syncListButtons();
+  choices();draw();
 };
 byId('deleteList').onclick=()=>{
-  const customIndices=[...activeLists].filter(index=>index>=presetCount).sort((a,b)=>a-b);
-  if(!customIndices.length)return;
-  const message=customIndices.length===1?'删除这个自建列表？':'删除已选中的 '+customIndices.length+' 个自建列表？';
-  if(!confirm(message))return;
-  for(let i=customIndices.length-1;i>=0;i--){
-    savedLists.splice(customIndices[i]-presetCount,1);
-    activeLists.delete(customIndices[i]);
-  }
-  saveLists();
+  if(activeEdit)return;
+  const remove=[...activeLists].filter(index=>index>=presetCount);
+  if(!remove.length||!confirm('删除选中的 '+remove.length+' 个自建列表或合集？'))return;
+  if(!saveLists(savedLists.filter((_,i)=>!remove.includes(i+presetCount))))return;
+  for(const index of remove)activeLists.delete(index);
+  syncListButtons();
   applyKeys(activeListKeys(),{resetRange:true});
 };
 

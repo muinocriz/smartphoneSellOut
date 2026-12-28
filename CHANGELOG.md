@@ -4,6 +4,14 @@
 
 本项目尚未采用严格的语义化版本号；以下按提交／合并日期（UTC）归纳重要变更，并链接相关 PR 或提交。
 
+## 2026-12-28
+
+- [96b4147](https://github.com/muinocriz/smartphoneSellOut/commit/96b4147a7faaa61b6fa1ebabeb5a5aaea90ab812) / [ad46a3d](https://github.com/muinocriz/smartphoneSellOut/commit/ad46a3d0314dc12661a2af6a9f1bec5a2c3a4174)：销量增量追踪模块新增「销量合集」，可用原始机型的加减组合生成独立销量曲线，首项为正，至少两款且成员不重复。按自然周计算，再以最早正项开售日对齐完整销售周；发售前无记录按零，缺报及仅有上下限的指标留空，传递约值与估算标记。周增量优先取相邻精确累计差，负值留空并提示，对数轴隐藏零值。不修改数据库或原始销量，编辑表和所选长表 CSV 导出按原始成员展开去重。
+
+- [ad46a3d](https://github.com/muinocriz/smartphoneSellOut/commit/ad46a3d0314dc12661a2af6a9f1bec5a2c3a4174)：机型列表与里程碑恢复原多选并集逻辑，销量合集单独选择、编辑和删除；切换品牌或机型列表时保留合集，清空对比时一并取消。两类定义保存在浏览器，分别导出 JSON，统一导入入口自动识别普通列表、合集及混合文件，保留原列表格式并识别旧版机型标识；缺少成员时保留定义，避免覆盖同名或同 ID 的不同配置。
+
+- [e566323](https://github.com/muinocriz/smartphoneSellOut/commit/e5663237939fdea4bdb1bf15a4318395404562e7) / [ad46a3d](https://github.com/muinocriz/smartphoneSellOut/commit/ad46a3d0314dc12661a2af6a9f1bec5a2c3a4174)：修复机型列表初始化依赖全局 DOM 选择器导致 CI 失败的问题；同品牌合集使用品牌色系，长图例优先省略重复品牌前缀，手机图片及动画导出沿用短名排版。GitHub 销量增量测试和 Pages 部署已通过，合集选择、计算、导入导出及手机图例效果仍待实际验收。
+
 ## 2026-12-27
 
 - [86f85af](https://github.com/muinocriz/smartphoneSellOut/commit/86f85af68196de53a39fa8c93554497dc880dd12) / [150844c](https://github.com/muinocriz/smartphoneSellOut/commit/150844c4350984e19a5dec122a74a756a03a557d) / [68ba878](https://github.com/muinocriz/smartphoneSellOut/commit/68ba878aae4f9c5aab9d7a5aad2faf8bd34f0928)：销量增量追踪模块新增手机 MP4、WebP 与 GIF 动画导出，将完整销售周横轴平滑过渡至自然周；冻结当前所选机型、指标、周次及出图设置，沿用手机 PNG 排版，生成 2 秒、30 FPS 动画。WebP 与 GIF 单次播放，动画在浏览器本地生成，支持进度、停止和重试。

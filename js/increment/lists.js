@@ -258,8 +258,10 @@ function syncListButtons(entries=presets()){
     if(!Number.isInteger(index)||index<0||index>=entries.length)activeLists.delete(index);
     else if(index<presetCount&&!entries[index].keys.some(key=>metadata[key]))activeLists.delete(index);
   }
-  for(const button of document.querySelectorAll('#lists button,#milestoneFilters button')){
-    button.setAttribute('aria-pressed',String(activeLists.has(Number(button.dataset.index))));
+  for(const id of ['lists','milestoneFilters']){
+    for(const button of byId(id).children){
+      button.setAttribute('aria-pressed',String(activeLists.has(Number(button.dataset.index))));
+    }
   }
   byId('editCollection').disabled=activeLists.size!==1||!entries[[...activeLists][0]]?.members;
   byId('deleteList').disabled=![...activeLists].some(index=>index>=presetCount);

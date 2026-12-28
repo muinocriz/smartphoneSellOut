@@ -173,9 +173,9 @@ main .comparison-details{margin:0}
 #collectionDialog :is(button,select,input){font:inherit;color:var(--ink);background:var(--control-bg);border:1px solid var(--control-border);border-radius:6px;padding:8px}
 #collectionDialog button:disabled{opacity:.5}
 #collectionDialog button[type=submit]{background:#1761ae;color:white}
-#lists button{white-space:normal;overflow-wrap:anywhere}
+#lists button,#collectionChoices button{white-space:normal;overflow-wrap:anywhere}
 #listFeedback,#collectionNotice,#lists:empty:before{color:var(--sub);font-size:13px}
-#lists:empty:before{content:"暂无自建列表或合集"}
+#collectionChoices:empty:before{content:"暂无合集";color:var(--sub);font-size:13px}
 </style>
 </head>
 <body>
@@ -221,14 +221,22 @@ main .comparison-details{margin:0}
 <span id="lists-label">机型列表</span>
 <div id="lists" class="filter-options brands" role="group" aria-labelledby="lists-label"></div>
 </div>
+<div class="filter-row">
+<span id="collections-label">销量合集</span>
+<div id="collectionChoices" class="filter-options brands" role="group" aria-labelledby="collections-label"></div>
+</div>
 <div class="list-actions">
   <input id="listName" aria-label="列表名称" placeholder="列表名称">
   <button id="saveList">保存当前选择</button>
-  <button id="newCollection">新建合集</button>
-  <button id="editCollection" disabled>编辑合集</button>
   <button id="deleteList" disabled>删除自建列表</button>
   <button id="exportLists">导出列表 JSON</button>
-  <label>导入列表<input type="file" id="importLists" accept=".json"></label>
+</div>
+<div class="list-actions">
+  <button id="newCollection">新建合集</button>
+  <button id="editCollection" disabled>编辑合集</button>
+  <button id="deleteCollections" disabled>删除所选合集</button>
+  <button id="exportCollections">导出合集 JSON</button>
+  <label>导入列表或合集<input type="file" id="importLists" accept=".json"></label>
 </div>
 <div id="listFeedback" role="status"></div>
 <dialog id="collectionDialog" aria-labelledby="collectionTitle">
@@ -246,7 +254,6 @@ main .comparison-details{margin:0}
   </form>
 </dialog>
 <div class="milestone-row">
-  <div class="filter-options brands" id="milestoneFilters" role="group" aria-label="里程碑筛选"></div>
   <label>里程碑间隔（万台）<input id="milestoneStep" type="number" min="1" max="9007199254740991" step="1" value="50"></label>
 </div>
 </details>

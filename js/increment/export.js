@@ -126,7 +126,7 @@ function prepareMobileChart({chart,log,footer:footerText,colors,metric,showBand,
     ...set,points:set.points.map(p=>p&&(!log||p.value>0)?p:null)
   })).filter(set=>set.points.some(Boolean));
   const multiBrand=new Set(sel.map(set=>set.brand)).size>1;
-  const label=set=>set.brand==='合集'?set.name:multiBrand||SalesChartLayout.needsBrand(set.model)?set.brand+' '+set.model:set.model;
+  const label=set=>set.shortName?set.name:multiBrand||SalesChartLayout.needsBrand(set.model)?set.brand+' '+set.model:set.model;
   const layout=SalesChartLayout.create({
     font:()=>bodyFont,mono:numberFont,theme:()=>theme,colorOf:set=>set.color,label,
     flagPrefix:point=>point?.op==='='||!point?'':point.op==='>='?'≥':point.op
@@ -184,15 +184,17 @@ function captureChartExport(mobile){
   const log=byId('log').checked;
   if(!current?.sets.some(s=>Number.isFinite(lastVisible(s,log))))throw Error('当前范围没有可导出的销量');
   const sets=current.sets.map(set=>{
-    const [brand,model]=metadata[set.key]??['合集',nameOf(set.key)];
+    const collection=collections.get(set.key);
+    const [brand,model]=metadata[set.key]??[collection.brand,collection.shortName];
     const points=set.points.map(point=>point?Object.freeze({...point}):point);
-    return Object.freeze({key:set.key,name:nameOf(set.key),brand,model,color:set.color,points:Object.freeze(points)});
+    return Object.freeze({key:set.key,name:nameOf(set.key),brand,model,shortName:collection?.shortName,color:set.color,points:Object.freeze(points)});
   });
   const chart=Object.freeze({
     sets:Object.freeze(sets),ticks:Object.freeze(current.ticks.slice()),rangeLabel:current.rangeLabel
   });
   const entries=presets();
   const listNames=[...activeLists].sort((a,b)=>a-b).map(i=>entries[i]?.name).filter(Boolean);
+  for(const set of sets)if(set.shortName)listNames.push(set.name);
   const weekly=byId('metric').dataset.value==='weekly';
   const filename=SalesChartLayout.exportFilename({
     weekly,subject:listNames.join('+')||byId('brand').dataset.value||'全部',
@@ -414,27 +416,35 @@ StudioCopy.ready.then(config=>{
  console.error('文案配置加载失败',error);
 });
 
-byId('exportLists').onclick=()=>{
- const url=URL.createObjectURL(new Blob([JSON.stringify(savedLists,null,2)],{type:'application/json'}));
- const link=document.createElement('a');link.href=url;link.download='销量增量追踪-机型列表.json';link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
-};
+function exportListFile(entries,kind){
+  if(!entries.length)return alert('没有可导出的'+kind);
+  const url=URL.createObjectURL(new Blob([JSON.stringify(entries,null,2)],{type:'application/json'}));
+  const link=document.createElement('a');
+  link.href=url;
+  link.download='销量增量追踪-'+kind+'.json';
+  link.click();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+byId('exportLists').onclick=()=>exportListFile(savedLists,'机型列表');
+byId('exportCollections').onclick=()=>exportListFile(savedCollections,'销量合集');
 byId('importLists').onchange=async event=>{
- const file=event.target.files[0];if(!file)return;
- try{
-   const lists=JSON.parse(await file.text());
-   const incoming=normalizeLists(lists);
-   if(!incoming.length)return alert('文件中没有列表或合集');
-   const next=savedLists.slice();
-   let added=0;
-   for(const list of incoming){
-     const duplicate=next.find(l=>l.name===list.name||(list.id&&l.id===list.id));
-     if(duplicate){
-       if(JSON.stringify(duplicate)!==JSON.stringify(list))throw Error('名称或 ID 冲突：'+list.name);
-       continue;
-     }
-     next.push(list);added++;
-   }
-   if(added&&!saveLists(next))return;
-   byId('listFeedback').textContent='已导入 '+added+' 个，跳过重复 '+(incoming.length-added)+' 个。';
- }catch(error){alert('无法导入机型列表：'+error.message)}finally{event.target.value=''}
+  const file=event.target.files[0];if(!file)return;
+  try{
+    const data=JSON.parse((await file.text()).replace(/^\uFEFF/,''));
+    const incoming=normalizeLists(Array.isArray(data)?data:[data]);
+    if(!incoming.length)return alert('文件中没有列表或合集');
+    const lists=savedLists.slice(),groups=savedCollections.slice();
+    let skipped=0;
+    for(const entry of incoming){
+      const target=entry.members?groups:lists;
+      const prior=target.find(l=>l.name===entry.name||(entry.id&&l.id===entry.id));
+      if(prior){
+        if(JSON.stringify(prior)!==JSON.stringify(entry))throw Error('名称或 ID 冲突：'+entry.name);
+        skipped++;
+      }else target.push(entry);
+    }
+    const added=lists.length-savedLists.length,addedGroups=groups.length-savedCollections.length;
+    if((added||addedGroups)&&!saveLists(lists,groups))return;
+    byId('listFeedback').textContent='已导入 '+added+' 个列表、'+addedGroups+' 个合集，跳过重复 '+skipped+' 个。';
+  }catch(error){alert('无法导入列表或合集：'+error.message)}finally{event.target.value=''}
 };

@@ -139,7 +139,7 @@
     // 需要品牌才能认出的机型（见 needsBrand）不去品牌，直接截断
     function listName(r,max){const nm=label(r);
       if(textW(nm,13)<=max)return nm;
-      return fitText(needsBrand(r.model)?nm:r.model,max,13,400)}
+      return fitText(r.shortName||(needsBrand(r.model)?nm:r.model),max,13,400)}
     function mobileList(o){
       const t=theme();
       const g=[],W=o.W,H=o.H,colW=(W-ML.pad*2)/o.cols,top=H-30-o.listH+ML.gapTop;

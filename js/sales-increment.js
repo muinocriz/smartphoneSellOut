@@ -97,7 +97,7 @@ const localSourceKey='phoneSales.incrementLocalSource';
 const viewFilters=['metric','axis','brand','gap'];
 window.addEventListener('pagehide',()=>{
   if(!sourceText)return;
-  SalesSite.sessionWrite(incrementViewKey,{sourceKey,selected:[...selected],activeLists:[...activeLists],filters:Object.fromEntries(
+  SalesSite.sessionWrite(incrementViewKey,{sourceKey,selected:[...selected],activeLists:[...activeLists],collectionKeys:[...activeCollections],filters:Object.fromEntries(
     viewFilters.filter(id=>byId(id)).map(id=>[id,byId(id).dataset.value])
   )});
 });
@@ -159,18 +159,30 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
   selectFilter('brand','');
   selected.clear();
   activeLists.clear();
+  activeCollections.clear();
   for(const key of brandTopKeys())selected.add(key);
   const view=liveView??SalesSite.sessionRead(incrementViewKey);
   if(view?.sourceKey===sourceKey&&Array.isArray(view.selected)){
-    const restored=view.selected.filter(id=>Object.hasOwn(metadata,id)||collections.has(id));
-    if(restored.length||!view.selected.length){
+    const restored=view.selected.filter(id=>Object.hasOwn(metadata,id));
+    const knownKeys=new Set(savedCollections.map(collectionKey));
+    const splitView=Array.isArray(view.collectionKeys);
+    for(const key of splitView?view.collectionKeys:view.selected){
+      if(knownKeys.has(key))activeCollections.add(key);
+    }
+    if(restored.length||activeCollections.size||!view.selected.length){
       selected.clear();
       const restoredLists=Array.isArray(view.activeLists)?view.activeLists:[];
       const maxLists=presetCount+savedLists.length;
       for(const index of restoredLists){
-        if(Number.isInteger(index)&&index>=0&&index<maxLists)activeLists.add(index);
+        if(!Number.isInteger(index)||index<0)continue;
+        if(!splitView&&index>=presetCount){
+          const entry=previousListOrder[index-presetCount];
+          const current=entry?.keys?savedLists.findIndex(l=>l.name===entry.name):-1;
+          if(current>=0)activeLists.add(presetCount+current);
+        }else if(index<maxLists)activeLists.add(index);
       }
       for(const id of restored)selected.add(id);
+      for(const key of activeCollections)if(collections.has(key))selected.add(key);
     }
     for(const id of viewFilters){
       const value=id==='brand'?incrementBrandKey(view.filters?.[id]):view.filters?.[id];
@@ -231,7 +243,7 @@ async function start(kind,file){
         byId('loadState').hidden=true;
         return;
       }
-      const liveView=sourceText?{sourceKey:databaseDraftKey,selected:[...selected],activeLists:[...activeLists],filters:Object.fromEntries(viewFilters.map(id=>[id,byId(id).dataset.value]))}:null;
+      const liveView=sourceText?{sourceKey:databaseDraftKey,selected:[...selected],activeLists:[...activeLists],collectionKeys:[...activeCollections],filters:Object.fromEntries(viewFilters.map(id=>[id,byId(id).dataset.value]))}:null;
       applySource(source,{fresh:true,liveView});
       // Only remove the old database draft after the new data has loaded successfully.
       try{sessionStorage.removeItem(databaseDraftKey)}catch{}

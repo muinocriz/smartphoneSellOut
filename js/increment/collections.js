@@ -1,6 +1,11 @@
 'use strict';
 // === Sales collections: local definitions only, never raw sales records ===
-const collections=new Map();
+const collections=new Map(),activeCollections=new Set();
+let savedCollections=[];
+function splitLists(entries){
+  savedLists=entries.filter(entry=>entry.keys);
+  savedCollections=entries.filter(entry=>entry.members);
+}
 const collectionKey=list=>'collection:'+list.id;
 const listStorage='increments.lists';
 function normalizeLists(input){
@@ -15,13 +20,16 @@ function normalizeLists(input){
   }
   return input.map(list=>{
     const name=typeof list?.name==='string'?list.name.trim():'';
-    if(!name||names.has(name))throw Error('名称为空或重复，请检查列表名称');
-    names.add(name);
-    if(list.type==='collection'){
+    const isCollection=Array.isArray(list?.members);
+    const identity=(isCollection?'collection:':'list:')+name;
+    if(!name||names.has(identity))throw Error('名称为空或重复，请检查列表名称');
+    names.add(identity);
+    if(isCollection){
+      if((list.type!=null&&list.type!=='collection')||list.keys!=null||list.models!=null)throw Error('合集格式冲突');
       const {id,members}=list;
       if(typeof id!=='string'||!id.trim()||ids.has(id))throw Error('合集 ID 为空或重复');
       ids.add(id);
-      if(!Array.isArray(members)||members.length<2)throw Error('合集至少需要两款机型');
+      if(members.length<2)throw Error('合集至少需要两款机型');
       const seen=new Set();
       return {id,type:'collection',name,members:members.map(({key,sign},i)=>{
         if(seen.has(key)||!(sign===1||(i>0&&sign===-1)))throw Error('机型重复或加减号无效');
@@ -29,23 +37,48 @@ function normalizeLists(input){
         return {key:checkKey(key),sign};
       })};
     }
-    if(list.type!=null&&list.type!=='list'||!Array.isArray(list.keys)||!list.keys.length)throw Error('普通列表格式无效');
-    return {name,keys:[...new Set(list.keys.map(checkKey))]};
+    // Legacy exports used brand|model strings in models.
+    const keys=list.keys??list.models?.map(value=>{
+      const separator=value.indexOf('|');
+      if(separator<1)throw Error('旧版机型标识无效');
+      return SalesLongData.modelKey(value.slice(0,separator),value.slice(separator+1));
+    });
+    if((list.type!=null&&list.type!=='list')||!Array.isArray(keys)||!keys.length)throw Error('普通列表格式无效');
+    return {name,keys:[...new Set(keys.map(checkKey))]};
   });
 }
-try{savedLists=normalizeLists(JSON.parse(localStorage.getItem(listStorage)||'[]'))}
+let previousListOrder=[];
+try{
+  previousListOrder=normalizeLists(JSON.parse(localStorage.getItem(listStorage)||'[]'));
+  splitLists(previousListOrder);
+}
 catch{byId('listFeedback').textContent='本地列表读取失败，请重新导入列表 JSON。'}
 
 function rebuildCollections(){
   for(const key of collections.keys())styles.delete(key);
   collections.clear();
-  for(const list of savedLists){
-    if(!list.members||list.members.some(m=>!metadata[m.key]))continue;
-    const key=collectionKey(list),color=PAL[collections.size%PAL.length];
+  const used=new Set();
+  for(const list of savedCollections){
+    if(list.members.some(m=>!metadata[m.key]))continue;
+    const key=collectionKey(list);
+    const brands=new Set(list.members.map(m=>incrementBrandKey(metadata[m.key][0])));
+    const brand=brands.size===1?[...brands][0]:'';
+    const prefix=brand&&list.name.toLowerCase().startsWith(brand.toLowerCase());
+    const shortName=(prefix&&list.name.slice(brand.length).trim())||list.name;
     const positive=list.members.filter(m=>m.sign===1).map(m=>m.key);
     const first=positive.sort((a,b)=>modelDateScore(a)-modelDateScore(b))[0];
-    collections.set(key,{...list,first});
-    styles.set(key,{id:key,cl:color,cd:color});
+    collections.set(key,{...list,first,brand,shortName});
+    const fallback=PAL[(collections.size-1)%PAL.length];
+    let color={cl:fallback,cd:fallback};
+    if(brand&&Object.hasOwn(BRAND_HUE,brand.toLowerCase())){
+      const shades=SHADE.map(()=>({brand}));
+      assignColors(shades);
+      const memberColors=new Set(list.members.map(m=>styles.get(m.key)?.cl));
+      color=shades.find(c=>!used.has(c.cl)&&!memberColors.has(c.cl))
+        ??shades.find(c=>!used.has(c.cl))??shades[0];
+    }
+    used.add(color.cl);
+    styles.set(key,{...color,id:key});
   }
 }
 function selectedSourceKeys(){
@@ -98,6 +131,46 @@ function collectionRows(list,grouped){
   return result;
 }
 
+// Collection toggles never apply a model-list selection.
+function syncCollectionButtons(){
+  for(const button of byId('collectionChoices').children){
+    button.setAttribute('aria-pressed',String(activeCollections.has(button.dataset.key)));
+  }
+  byId('editCollection').disabled=activeCollections.size!==1;
+  byId('deleteCollections').disabled=!activeCollections.size;
+}
+function updateCollectionSelection(){
+  for(const key of selected)if(!metadata[key])selected.delete(key);
+  for(const key of activeCollections)if(collections.has(key))selected.add(key);
+  syncCollectionButtons();
+  choices();draw({resetRange:true});drawEditor();
+}
+function renderCollections(){
+  const box=byId('collectionChoices');
+  box.replaceChildren();
+  for(const list of savedCollections){
+    const key=collectionKey(list),button=document.createElement('button');
+    button.type='button';
+    button.dataset.key=key;
+    button.textContent=list.name+(collections.has(key)?'':' · 缺成员');
+    button.title=list.members.map(({key,sign},i)=>
+      (i?(sign===1?' + ':' − '):'')+JSON.parse(key).join(' ')).join('');
+    button.onclick=()=>{
+      if(activeEdit)return;
+      if(!activeCollections.delete(key))activeCollections.add(key);
+      updateCollectionSelection();
+    };
+    box.append(button);
+  }
+  syncCollectionButtons();
+}
+byId('deleteCollections').onclick=()=>{
+  if(activeEdit||!activeCollections.size||!confirm('删除选中的 '+activeCollections.size+' 个合集？'))return;
+  if(!saveLists(savedLists,savedCollections.filter(list=>!activeCollections.has(collectionKey(list)))))return;
+  activeCollections.clear();
+  updateCollectionSelection();
+};
+
 // === Collection editor ===
 const collectionDialog=byId('collectionDialog');
 let editingCollection=null;
@@ -105,7 +178,7 @@ function openCollection(list){
   if(activeEdit)return;
   editingCollection=list;
   byId('collectionTitle').textContent=list?'编辑合集':'新建合集';
-  byId('collectionName').value=list?.name??byId('listName').value.trim();
+  byId('collectionName').value=list?.name??'';
   byId('useSelectedMembers').hidden=!!list||![...selected].some(key=>metadata[key]);
   setCollectionMembers(list?.members??[]);
   collectionDialog.showModal();
@@ -147,7 +220,7 @@ function syncMemberControls(){
   }
 }
 byId('newCollection').onclick=()=>openCollection(null);
-byId('editCollection').onclick=()=>openCollection(savedLists[[...activeLists][0]-presetCount]);
+byId('editCollection').onclick=()=>openCollection(savedCollections.find(list=>activeCollections.has(collectionKey(list))));
 byId('addMember').onclick=()=>addCollectionMember();
 byId('cancelCollection').onclick=()=>collectionDialog.close();
 byId('collectionForm').onsubmit=event=>{
@@ -159,13 +232,11 @@ byId('collectionForm').onsubmit=event=>{
   if(!name)return alert('请填写合集名称');
   if(members.some(m=>!metadata[m.key]))return alert('当前数据源缺少成员，请重新选择机型');
   const list={type:'collection',id:editingCollection?.id??(crypto.randomUUID?.()??Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-')),name,members};
-  const next=savedLists.slice(),index=editingCollection?next.indexOf(editingCollection):next.length;
+  const next=savedCollections.slice(),index=editingCollection?next.findIndex(l=>l.id===editingCollection.id):next.length;
   if(index<0)return alert('列表已改变，请重新打开合集');
   next[index]=list;
-  if(!saveLists(next))return;
+  if(!saveLists(savedLists,next))return;
   collectionDialog.close();
-  activeLists.clear();
-  activeLists.add(index+presetCount);
-  syncListButtons();
-  applyKeys([collectionKey(list)]);
+  activeCollections.add(collectionKey(list));
+  updateCollectionSelection();
 };

@@ -55,7 +55,7 @@ function mobileVideoHeader(prepared,lifeCats,metric,log){
   const {size,theme,sel,layout,cats,notes}=prepared;
   const range=labels=>labels[0].split('\n')[0]+' – '+labels.at(-1).split('\n')[0];
   const ranges=[range(lifeCats),range(cats)],brands=[...new Set(sel.map(set=>set.brand))];
-  const prefix=brands.length===1?brands[0]+' · ':'';
+  const prefix=brands.length===1&&brands[0]?brands[0]+' · ':'';
   const suffix=' · '+metric+(log?' · 对数纵轴':'');
   const width=text=>layout.textW(text,12,400);
   const maxRange=Math.ceil(Math.max(...ranges.map(width))),maxWidth=size.W-36;

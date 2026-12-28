@@ -101,8 +101,12 @@ function legendValue(s){
 function legendText(s){return nameOf(s.key)+'  '+legendValue(s)}
 const bodyFont=ImageFonts.sans;
 const numberFont=ImageFonts.mono;
-function fitText(context,text,width){
+function fitText(context,text,width,shortName){
   if(context.measureText(text).width<=width)return text;
+  if(shortName){
+    if(context.measureText(shortName).width<=width)return shortName;
+    text=shortName;
+  }
   const chars=Array.from(text);
   while(chars.length&&context.measureText(chars.join('')+'…').width>width)chars.pop();
   return chars.length?chars.join('')+'…':'';
@@ -180,7 +184,7 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
     const end=s.points.findLastIndex(visible);
     if(end>=0){
       const rank=ranked.indexOf(s),text=mobile?(rank<0?'':String(rank+1)):seriesName(s);
-      if(text)labels.push({text,color:s.color,key:s.key,x:x(end),y:y(s.points[end].value)});
+      if(text)labels.push({text,shortName:snapshot?s.shortName:collections.get(s.key)?.shortName,color:s.color,key:s.key,x:x(end),y:y(s.points[end].value)});
     }
     s.points.forEach((point,i)=>{
       if(!visible(point))return;
@@ -230,7 +234,7 @@ function plot(svg,{sets,ticks,rangeLabel},width,height,{mobile=false,interactive
   const labelHeight=fontSize+4,offset=mobile?6:8;
   labels.sort((a,b)=>Number(interactive&&b.key===focused)-Number(interactive&&a.key===focused)||b.x-a.x||a.y-b.y);
   for(const label of labels){
-    const text=mobile?label.text:fitText(measure,label.text,width-right-offset-8);
+    const text=mobile?label.text:fitText(measure,label.text,width-right-offset-8,label.shortName);
     const labelWidth=Math.ceil(measure.measureText(text).width)+8;
     const rightX=label.x+offset,leftX=label.x-offset-labelWidth;
     let best;

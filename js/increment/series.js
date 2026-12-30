@@ -67,7 +67,7 @@ function fillWeeklyGaps(rows,fitMode){
 }
 function seriesRows(key,grouped){
   if(collections.has(key))return collectionRows(collections.get(key),grouped);
-  const mode=[byId('gap').dataset.value,byId('window').value,byId('errorBand').value,byId('errorRate').value].join('|');
+  const mode=[byId('axis').dataset.value,byId('gap').dataset.value,byId('window').value,byId('errorBand').value,byId('errorRate').value].join('|');
   const cached=computedSeries.get(key);
   if(grouped&&grouped===indexedRecords&&cached?.mode===mode)return cached.rows;
   const rows=computeSeriesRows(key,grouped);
@@ -77,13 +77,15 @@ function seriesRows(key,grouped){
 function computeSeriesRows(key,grouped){
   const date=metadata[key][3].split(/[/.\-]/).map(Number);
   const first=IsoSalesWeek.firstFullWeekMonday(date);
+  const partial=byId('axis').dataset.value==='launch'?IsoSalesWeek.partialWeek(date):null;
   const items=grouped?grouped.get(key)||[]:records.filter(r=>r[0]===key);
   const raw=new Map(items.map(r=>[r[1]+r[2],{value:r[3],op:r[4]}]));
   const rows=periods.map((period,i)=>{
     const cumulative=raw.get(period+'cumulative'),previous=raw.get(periods[i-1]+'cumulative'),direct=raw.get(period+'weekly');
     const diff=cumulative?.op==='='&&previous?.op==='='?{value:cumulative.value-previous.value,op:'='}:null;
     const t=monday(period);
-    return {period,cumulative,direct,weekly:diff||direct,life:IsoSalesWeek.lifecycleWeekIndex(t,first)};
+    const life=partial&&t===partial.isoMonday?0:IsoSalesWeek.lifecycleWeekIndex(t,first);
+    return {period,cumulative,direct,weekly:diff||direct,life};
   });
   const gapMode=byId('gap').dataset.value;
   if(gapMode==='raw')return rows;

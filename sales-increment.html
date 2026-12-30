@@ -23,6 +23,10 @@
 .filter-options.brands button{border-radius:6px}
 .filter-options.seg{border:1px solid var(--grid);border-radius:6px;overflow:hidden}
 .filter-options.seg button{border:0;border-radius:0}
+@media(max-width:520px){
+  .filter-row:has(#axis){flex-wrap:wrap;gap:5px}
+  #axis button{font-size:13px;padding-inline:6px}
+}
 .filter-options button[aria-pressed="true"]{color:white;background:#1761ae;border-color:#1761ae}
 .filter-options button:focus-visible{outline:2px solid currentColor;outline-offset:-3px}
 :root {
@@ -265,6 +269,7 @@ main .comparison-details{margin:0}
 <div class="filter-row"><span id="axis-label">横轴</span><div class="filter-options seg" id="axis" role="group" aria-labelledby="axis-label" data-value="iso">
 <button type="button" data-value="iso" aria-pressed="true">自然周</button>
 <button type="button" data-value="life" aria-pressed="false">完整销售第 N 周</button>
+<button type="button" data-value="launch" aria-pressed="false" title="包含开售当周，周一开售直接计为第 1 周">销售第 N 周</button>
 </div></div>
 <div class="filter-row"><span id="gap-label">缺失周</span><div class="filter-options seg" id="gap" role="group" aria-labelledby="gap-label" data-value="raw">
 <button type="button" data-value="raw" aria-pressed="true">仅原始观测</button>
@@ -298,11 +303,11 @@ main .comparison-details{margin:0}
   </span>
 </p>
 <p class="export-actions">
-  <button id="mobileWebP" type="button" title="完整销售周 → 自然周，2 秒原尺寸单次播放">手机 WebP</button>
+  <button id="mobileWebP" type="button" title="销售周 → 自然周，2 秒原尺寸单次播放">手机 WebP</button>
   <button id="mobileLivePhoto" type="button" title="2 秒 Live Photo，末帧封面，下载后解压得到 .pvt 文件包">手机 Live Photo</button>
   <button id="mobileMotionPhoto" type="button" title="Google Motion Photo，末帧封面，JPG 内含 2 秒视频，需兼容应用播放">手机 Motion Photo</button>
-  <button id="mobileMP4" type="button" title="完整销售周 → 自然周，2 秒原尺寸视频">手机 MP4</button>
-  <button id="mobileGIF" type="button" title="完整销售周 → 自然周，2 秒原尺寸单次播放">手机 GIF</button>
+  <button id="mobileMP4" type="button" title="销售周 → 自然周，2 秒原尺寸视频">手机 MP4</button>
+  <button id="mobileGIF" type="button" title="销售周 → 自然周，2 秒原尺寸单次播放">手机 GIF</button>
   <button id="stopMobileAnimation" type="button" hidden>停止动画导出</button>
   <small id="exportStatus" role="status"></small>
 </p>

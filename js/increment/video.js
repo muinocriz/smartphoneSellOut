@@ -8,7 +8,7 @@ function videoSmoother(t){t=videoClamp(t);return t*t*t*(t*(t*6-15)+10)}
 
 function captureMobileVideo(){
   const snapshot=captureChartExport(true);
-  const metric=byId('metric').dataset.value,lifeMode=byId('axis').dataset.value==='life';
+  const metric=byId('metric').dataset.value,lifeMode=byId('axis').dataset.value!=='iso';
   const visible=snapshot.chart.sets.filter(set=>set.points.some(p=>p&&(!snapshot.log||p.value>0)));
   const ticks=new Set(snapshot.chart.ticks);
   const axisKey=row=>lifeMode?row.life:row.period;
@@ -22,7 +22,7 @@ function captureMobileVideo(){
     valid(row[metric])&&(full||ticks.has(axisKey(row)))));
   const naturalWeeks=new Set(selectedRows.flatMap(rows=>rows.map(row=>row.period)));
   const salesWeeks=selectedRows.flatMap(rows=>rows.map(row=>row.life)).filter(Number.isInteger);
-  if(!salesWeeks.length)throw Error('当前机型和周期没有完整销售周数据，无法制作横轴过渡动画');
+  if(!salesWeeks.length)throw Error('当前机型和周期没有可用的销售周数据，无法制作横轴过渡动画');
   const first=periods.findIndex(period=>naturalWeeks.has(period));
   const last=periods.findLastIndex(period=>naturalWeeks.has(period));
   const naturalTicks=lifeMode?periods.slice(first,last+1):snapshot.chart.ticks.slice();
@@ -44,7 +44,7 @@ function captureMobileVideo(){
   });
   return Object.freeze({...snapshot,
     chart:Object.freeze({sets:Object.freeze(sets),ticks:Object.freeze(naturalTicks),rangeLabel:isoWeekLabel}),
-    life:Object.freeze({sets:Object.freeze(lifeSets),ticks:Object.freeze(lifeTicks),rangeLabel:week=>'第'+week+'周'}),
+    life:Object.freeze({sets:Object.freeze(lifeSets),ticks:Object.freeze(lifeTicks),rangeLabel:salesWeekLabel}),
     bandNote:errorBandNote(sets.flatMap(set=>set.points)),
     filename:snapshot.filename.replace(/-(销售周|自然周)-手机-(\d+)\.png$/,'-销售周至自然周-手机-$2.mp4')
   });
@@ -582,7 +582,7 @@ async function runMobileAnimationExport(format='mp4'){
   const controller=new AbortController(),signal=controller.signal;
   const job={id:++exportTaskId,phase:'preparing',controller};
   chartExportJob=job;disableChartExports(true);stop.hidden=false;stop.disabled=false;
-  status.textContent=`正在准备 ${name} · 完整销售周 → 自然周…`;
+  status.textContent=`正在准备 ${name} · 销售周 → 自然周…`;
   const pagehide=()=>controller.abort();
   window.addEventListener('pagehide',pagehide,{once:true});
   let scene,shareReady=false;

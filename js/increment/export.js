@@ -198,7 +198,7 @@ function captureChartExport(mobile){
   const weekly=byId('metric').dataset.value==='weekly';
   const filename=SalesChartLayout.exportFilename({
     weekly,subject:listNames.join('+')||byId('brand').dataset.value||'全部',
-    salesWeek:byId('axis').dataset.value==='life',mobile
+    salesWeek:byId('axis').dataset.value!=='iso',mobile
   });
   return Object.freeze({
     chart,mobile,log,filename,colors:Object.freeze(chartColors()),

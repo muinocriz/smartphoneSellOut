@@ -17,7 +17,8 @@
 2. **周历（`periods`）**：从所有记录的最早 ISO 周到最晚 ISO 周按 7 天连续补齐，并与 `sourcePeriods` 取并集排序。
 3. **横轴映射**：
    - 自然周（`iso`）：按 `period` 对齐。
-   - 完整销售第 N 周（`life`）：由 `IsoSalesWeek.firstFullWeekMonday` 与 `lifecycleWeekIndex` 计算，首周不足整周单独标记。
+   - 完整销售第 N 周（`life`）：由 `IsoSalesWeek.firstFullWeekMonday` 与 `lifecycleWeekIndex` 计算，仅显示完整周。
+   - 销售第 N 周（`launch`）在完整周前增加「开售当周」（内部索引 0），只映射 `partialWeek` 命中的自然周。周一开售直接从第 1 周开始。图表、对比表与导出均不标天数。
 
 ---
 

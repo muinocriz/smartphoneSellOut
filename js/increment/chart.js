@@ -8,10 +8,13 @@ function svgNode(parent,tag,attrs={},content){
 }
 let current;
 let labelPreferenceChanged=false;
+function salesWeekLabel(week){
+  return week===0?'开售当周':'第'+week+'周';
+}
 function draw({resetRange=false}={}){
   if(!periods.length)return;
   byId('editStatus').textContent=hasDraft()?'含临时数据。导出更新涵盖所有机型的新增和修改，不含删除。':'';
-  const life=byId('axis').dataset.value==='life';
+  const life=byId('axis').dataset.value!=='iso';
   const dark=document.documentElement.dataset.theme==='dark';
   const grouped=groupRecordsByKey();
   const sets=[...selected].map(key=>({key,color:styles.get(key)[dark?'cd':'cl'],rows:seriesRows(key,grouped)}));
@@ -22,7 +25,7 @@ function draw({resetRange=false}={}){
     const start=Math.min(...lifeWeeks),end=Math.max(...lifeWeeks);
     axis=lifeWeeks.length?Array.from({length:end-start+1},(_,i)=>start+i):[];
   }
-  const rangeLabel=(v,separator=' ')=>life?'第'+v+'周':isoWeekLabel(v,separator);
+  const rangeLabel=(v,separator=' ')=>life?salesWeekLabel(v):isoWeekLabel(v,separator);
   for(const id of ['from','to']){
     const input=byId(id),old=input.value,atEnd=id==='to'&&input.selectedIndex===input.length-1;
     input.replaceChildren(...axis.map(v=>new Option(rangeLabel(v),v)));

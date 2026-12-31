@@ -2,7 +2,7 @@
 核对基线 `8e2065f`。完整历史见 [CHANGELOG](../../CHANGELOG.md)。
 | 范围 | 状态 / 已知问题 | 提交 / 核对点 |
 | --- | --- | --- |
-| 销量增量追踪模块 · 同期机型与横轴 | 新增含开售当周的销售周，周一开售与混合对比待验收（随本次改动，`salesWeekLabel`）。 按已选开售周范围向两侧各扩 3 周，追加勾选并恢复完整列表，待验收。 | 随本次改动，`launchPeers` |
+| 销量增量追踪模块 · 同期机型与横轴 | 开售周缺直接周记录时采用当周累计，延迟首报待验收（随本次改动，`computeSeriesRows`）。新增含开售当周的销售周，周一开售与混合对比待验收（随本次改动，`salesWeekLabel`）。 按已选开售周范围向两侧各扩 3 周，追加勾选并恢复完整列表，待验收。 | 随本次改动，`launchPeers` |
 | 销量增量追踪模块 · 图片与动画导出、跨模块出图性能 | PNG 预生成、字体与图片状态及重试待真机验收；手机动画共用 2 秒平滑过渡，PVT 已由用户实测可导入 iPhone 相册，WebP 原型在小红书网页端保留动画；Google Motion Photo 单文件 JPG 待验证平台识别与上传后播放，Actions 末帧封面、GIF 平台播放与停止重试待验收。 | `a12e843`、`d4b1e39`、`86f85af`、`150844c`、`68ba878`、`bff4eca`、`149662c`、随本次改动，`encodeMobileMotionPhoto` |
 | 主站部署保护与独立 AI MCP | 主站禁用手动部署并加 CI 保护；独立 MCP 已新增但尚未部署与接入客户端，待验收。 | `dd6ea4e`、`30b1835`，`scripts/guard-worker-deploy.mjs`、`services/data-mcp/` |
 | 销量增量追踪模块 · 短缺口插补与周增量递推 | 线性/拟合模式支持 1–3 周内部缺口夹逼插补（双锚点归一化）、`≈` 累计递推、断点反算与可选误差带；周增量递推可触发跨期里程碑，待验收。 | `9d3c33b`、`f5bf8a8`，`fillWeeklyGaps` / `seriesRows` / `errorBandSpans` / `milestoneLists` |

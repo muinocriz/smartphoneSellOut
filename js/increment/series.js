@@ -76,6 +76,7 @@ function seriesRows(key,grouped){
 }
 function computeSeriesRows(key,grouped){
   const date=metadata[key][3].split(/[/.\-]/).map(Number);
+  const launch=IsoSalesWeek.isoMonday(date);
   const first=IsoSalesWeek.firstFullWeekMonday(date);
   const partial=byId('axis').dataset.value==='launch'?IsoSalesWeek.partialWeek(date):null;
   const items=grouped?grouped.get(key)||[]:records.filter(r=>r[0]===key);
@@ -85,7 +86,9 @@ function computeSeriesRows(key,grouped){
     const diff=cumulative?.op==='='&&previous?.op==='='?{value:cumulative.value-previous.value,op:'='}:null;
     const t=monday(period);
     const life=partial&&t===partial.isoMonday?0:IsoSalesWeek.lifecycleWeekIndex(t,first);
-    return {period,cumulative,direct,weekly:diff||direct,life};
+    // Only the actual launch week has a known zero opening balance.
+    const weekly=launch!=null&&t===launch ? direct||cumulative : diff||direct;
+    return {period,cumulative,direct,weekly,life};
   });
   const gapMode=byId('gap').dataset.value;
   if(gapMode==='raw')return rows;
@@ -100,7 +103,8 @@ function computeSeriesRows(key,grouped){
     const lower=anchor.op==='>='||right.op==='>=';
     const approx=anchor.op==='≈'||right.op==='≈';
     if(i-start===1&&!lower&&!approx)continue;
-    // A direct weekly record constrains the interval; leave the other weeks unestimated.
+    // Do not interpolate across launch or overwrite a direct weekly record.
+    if(launch!=null&&monday(rows[start].period)<launch&&monday(rows[i].period)>=launch)continue;
     if(rows.slice(start+1,i+1).some(r=>r.direct))continue;
     const slope=gapMode==='fit'?trendSlope(rows,start):0;
     const count=i-start,total=right.value-anchor.value;

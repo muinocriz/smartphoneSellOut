@@ -2,7 +2,7 @@
 // === 3. Milestones, Filters & Model Lists ===
 function nameOf(key){return collections.get(key)?.name??metadata[key].slice(0,2).join(' ')}
 let milestoneStep=50;
-function milestoneLists(){
+function weeklyMilestoneKeys(){
   const latest=new Map(),hits=[];
   for(const [key,week] of records){
     const brand=metadata[key][0];
@@ -31,11 +31,10 @@ function milestoneLists(){
     if(!prev||!now||prev.op==='<'||now.op==='<')continue;
     if(tier(now)>tier(prev))hits.push(key);
   }
-  return [hits];
+  return hits;
 }
 function presets(){
-  const [weekly]=milestoneLists();
-  return [{name:'本周里程碑',keys:weekly},...savedLists];
+  return [{name:'本周里程碑',keys:weeklyMilestoneKeys()},...savedLists];
 }
 const incrementBrandKey=v=>['OSTA','星芒','OSTA星芒','星芒OSTA'].includes(String(v??'').normalize('NFKC').toUpperCase().replace(/\s+/g,''))?'OSTA':v;
 const brandDisplayName=brand=>brand==='OSTA'?'OSTA 星芒':brand;

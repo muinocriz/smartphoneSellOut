@@ -186,7 +186,9 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
           if(current>=0)activeLists.add(presetCount+current);
         }else if(index<maxLists)activeLists.add(index);
       }
-      for(const id of restored)selected.add(id);
+      // Rebuild legacy preset selections without restoring obsolete members.
+      const legacyPreset=view.presetCount==null&&restoredLists.some(i=>i===0||i===1);
+      for(const id of legacyPreset?activeListKeys():restored)selected.add(id);
       for(const key of activeCollections)if(collections.has(key))selected.add(key);
     }
     for(const id of viewFilters){

@@ -142,7 +142,7 @@ function prepareMobileChart({chart,log,footer:footerText,colors,metric,showBand,
   const style=layout.spec(o);
   const points=sel.flatMap(set=>set.points);
   const notes=[
-    points.some(point=>point?.lowerBound)?'≈含里程碑估算':points.some(point=>point?.estimated)?'虚线/≈为估算':'',
+    points.some(point=>point?.lowerBound)?'≈含累计下限估算':points.some(point=>point?.estimated)?'虚线/≈为估算':'',
     points.some(point=>point?.op==='≈'&&!point.estimated)?'≈含录入约数':'',
     bandNote,
     points.some(point=>point?.op==='>=')?'↑为下限':'',

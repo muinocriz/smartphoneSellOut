@@ -345,7 +345,7 @@ function createSandbox() {
 ;globalThis.__testApi = {
   records, metadata, periods, selected, activeLists,
   loadSource, seriesRows, fillWeeklyGaps, trendSlope, errorBandSpans,
-  milestoneLists, presets, longCSV, groupRecordsByKey, display, byId, selectFilter
+  weeklyMilestoneKeys, presets, longCSV, groupRecordsByKey, display, byId, selectFilter
 };`;
   vm.runInContext(incrementSrc + exportTail, context, { filename: 'js/sales-increment.js' });
   return context.__testApi;
@@ -766,27 +766,27 @@ test('T3.4 误差带传播与收口：linear / sqrt / off、= 不增误差、锚
 });
 
 // ---------------------------------------------------------------------------
-// T4: 里程碑列表与模式/时间轴解耦（milestoneLists / presets）
+// T4: 里程碑列表与模式/时间轴解耦（weeklyMilestoneKeys / presets）
 // ---------------------------------------------------------------------------
-test('T4.1 切换缺失周模式不改变 milestoneLists 与 presets 成员（且无近12周新机）', () => {
+test('T4.1 切换缺失周模式不改变 weeklyMilestoneKeys 与 presets 成员', () => {
   const api = createSandbox();
   const csv = makeCsv([
     ['苹果', 'WeeklyHit', '2026-W46', 'cumulative', 490, '='],
     ['苹果', 'WeeklyHit', '2026-W47', 'cumulative', 510, '='],
-    ['苹果', 'CrossDerived', '2026-W45', 'cumulative', 480, '>='],
-    ['苹果', 'CrossDerived', '2026-W46', 'weekly', 10, '='],
-    ['苹果', 'CrossDerived', '2026-W47', 'weekly', 15, '=']
+    ['苹果', 'LowerBoundStart', '2026-W45', 'cumulative', 480, '>='],
+    ['苹果', 'LowerBoundStart', '2026-W46', 'weekly', 10, '='],
+    ['苹果', 'LowerBoundStart', '2026-W47', 'weekly', 15, '=']
   ]);
 
   loadFixture(api, csv, { gap: 'raw' });
-  const rawLists = api.milestoneLists();
+  const rawLists = api.weeklyMilestoneKeys();
   const rawPresets = api.presets().map(p => p.name);
 
   api.selectFilter('gap', 'linear');
-  const linearLists = api.milestoneLists();
+  const linearLists = api.weeklyMilestoneKeys();
 
   api.selectFilter('gap', 'fit');
-  const fitLists = api.milestoneLists();
+  const fitLists = api.weeklyMilestoneKeys();
 
   assert.deepEqual(plain(linearLists), plain(rawLists));
   assert.deepEqual(plain(fitLists), plain(rawLists));
@@ -811,8 +811,25 @@ test('T4.2 只比较相邻两周累计档位，估算与精确值同等处理', 
     ['苹果', 'Upper', '2026-W47', 'cumulative', 150, '<']
   ]);
   loadFixture(api, csv, { gap: 'raw' });
-  const [weekly] = api.milestoneLists();
+  const weekly = api.weeklyMilestoneKeys();
   assert.deepEqual(plain(weekly).sort(), ['Again', 'Bound'].map(name => JSON.stringify(['苹果', name])));
+});
+
+test('旧会话只按保留的列表重建选择，手动选择独立恢复', () => {
+  const api = createSandbox();
+  const csv = makeCsv([
+    ['苹果', 'Hit', '2026-W46', 'cumulative', 145, '='],
+    ['苹果', 'Hit', '2026-W47', 'cumulative', 155, '='],
+    ['苹果', 'Other', '2026-W47', 'cumulative', 155, '=']
+  ]);
+  const other = JSON.stringify(['苹果', 'Other']);
+  for (const [activeLists, expected] of [
+    [[1], []], [[0, 1], [JSON.stringify(['苹果', 'Hit'])]], [[], [other]]
+  ]) {
+    const liveView = { sourceKey: 'increments.draft.test', selected: [other], activeLists, collectionKeys: [] };
+    api.loadSource(csv, 'test', [], { fresh: true, liveView });
+    assert.deepEqual([...api.selected], expected);
+  }
 });
 
 test('T4.3 生命周期周（life）与自然周（iso）对同一原始周期的计算结果一致', () => {
@@ -853,7 +870,7 @@ test('T5.1 longCSV() 仅输出原始记录，不包含任何估算或递推周',
   assert.equal(lines.some(line => line.includes('2026-W48')), false);
 });
 
-test('T5.2 真实 sales-long.csv 快照不变量与跨期口径诊断', t => {
+test('T5.2 真实 sales-long.csv 快照不变量与本周里程碑统计', t => {
   const csvText = fs.readFileSync(path.join(ROOT, 'sales-long.csv'), 'utf8');
   const api = createSandbox();
   loadFixture(api, csvText, { gap: 'raw' });
@@ -876,7 +893,7 @@ test('T5.2 真实 sales-long.csv 快照不变量与跨期口径诊断', t => {
 
   for (const gap of ['raw', 'linear', 'fit']) {
     api.selectFilter('gap', gap);
-    milestonesByGap[gap] = api.milestoneLists();
+    milestonesByGap[gap] = api.weeklyMilestoneKeys();
     const grouped = api.groupRecordsByKey();
 
     for (const band of ['off', 'linear', 'sqrt']) {
@@ -912,7 +929,7 @@ test('T5.2 真实 sales-long.csv 快照不变量与跨期口径诊断', t => {
   assert.deepEqual(plain(milestonesByGap.fit), plain(milestonesByGap.raw));
   assert.equal(JSON.stringify(api.records), rawSnapshot);
 
-  const [weeklyKeys] = milestonesByGap.fit;
+  const weeklyKeys = milestonesByGap.fit;
 
   t.diagnostic(
     `Snapshot summary: models=${stats.models}, records=${stats.records}, ` +

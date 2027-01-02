@@ -97,7 +97,7 @@ const localSourceKey='phoneSales.incrementLocalSource';
 const viewFilters=['metric','axis','brand','gap'];
 window.addEventListener('pagehide',()=>{
   if(!sourceText)return;
-  SalesSite.sessionWrite(incrementViewKey,{sourceKey,selected:[...selected],activeLists:[...activeLists],collectionKeys:[...activeCollections],filters:Object.fromEntries(
+  SalesSite.sessionWrite(incrementViewKey,{sourceKey,selected:[...selected],presetCount,activeLists:[...activeLists],collectionKeys:[...activeCollections],filters:Object.fromEntries(
     viewFilters.filter(id=>byId(id)).map(id=>[id,byId(id).dataset.value])
   )});
 });
@@ -173,8 +173,13 @@ function loadSource(text,key,sourcePeriods=[],{fresh=false,liveView=null}={}){
       selected.clear();
       const restoredLists=Array.isArray(view.activeLists)?view.activeLists:[];
       const maxLists=presetCount+savedLists.length;
-      for(const index of restoredLists){
+      for(let index of restoredLists){
         if(!Number.isInteger(index)||index<0)continue;
+        // Older sessions had a second built-in list before the saved lists.
+        if(view.presetCount==null&&index>0){
+          if(index===1)continue;
+          index--;
+        }
         if(!splitView&&index>=presetCount){
           const entry=previousListOrder[index-presetCount];
           const current=entry?.keys?savedLists.findIndex(l=>l.name===entry.name):-1;
@@ -243,7 +248,7 @@ async function start(kind,file){
         byId('loadState').hidden=true;
         return;
       }
-      const liveView=sourceText?{sourceKey:databaseDraftKey,selected:[...selected],activeLists:[...activeLists],collectionKeys:[...activeCollections],filters:Object.fromEntries(viewFilters.map(id=>[id,byId(id).dataset.value]))}:null;
+      const liveView=sourceText?{sourceKey:databaseDraftKey,selected:[...selected],presetCount,activeLists:[...activeLists],collectionKeys:[...activeCollections],filters:Object.fromEntries(viewFilters.map(id=>[id,byId(id).dataset.value]))}:null;
       applySource(source,{fresh:true,liveView});
       // Only remove the old database draft after the new data has loaded successfully.
       try{sessionStorage.removeItem(databaseDraftKey)}catch{}

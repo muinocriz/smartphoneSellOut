@@ -790,31 +790,29 @@ test('T4.1 切换缺失周模式不改变 milestoneLists 与 presets 成员（�
 
   assert.deepEqual(plain(linearLists), plain(rawLists));
   assert.deepEqual(plain(fitLists), plain(rawLists));
-  assert.deepEqual(plain(rawPresets), ['本周里程碑', '跨期里程碑']);
+  assert.deepEqual(plain(rawPresets), ['本周里程碑']);
 });
 
-test('T4.2 周增量递推进入跨期里程碑，且历史峰值防止跨周重复提醒', () => {
+test('T4.2 只比较相邻两周累计档位，估算与精确值同等处理', () => {
   const api = createSandbox();
   const csv = makeCsv([
-    // 由周增量递推跨过 500 -> 跨期里程碑
-    ['苹果', 'CrossNew', '2026-W45', 'cumulative', 480, '='],
-    ['苹果', 'CrossNew', '2026-W46', 'weekly', 15, '='],
-    ['苹果', 'CrossNew', '2026-W47', 'weekly', 10, '='],
-
-    // 已在 W46 递推达到 505，W47 再增 5 -> 510 未跨新 50 档位，不应重复入选
-    ['苹果', 'CrossPeak', '2026-W45', 'cumulative', 480, '='],
-    ['苹果', 'CrossPeak', '2026-W46', 'weekly', 25, '='],
-    ['苹果', 'CrossPeak', '2026-W47', 'weekly', 5, '='],
-
-    // 双原始精确累计相邻跨过 500 -> 本周里程碑
-    ['苹果', 'ExactWeekly', '2026-W46', 'cumulative', 495, '='],
-    ['苹果', 'ExactWeekly', '2026-W47', 'cumulative', 505, '=']
+    ['苹果', 'Bound', '2026-W45', 'cumulative', 100, '='],
+    ['苹果', 'Bound', '2026-W46', 'weekly', 30, '≈'],
+    ['苹果', 'Bound', '2026-W46', 'cumulative', 120, '>='],
+    ['苹果', 'Bound', '2026-W47', 'weekly', 25, '≈'],
+    ['苹果', 'Again', '2026-W45', 'cumulative', 160, '='],
+    ['苹果', 'Again', '2026-W46', 'cumulative', 145, '='],
+    ['苹果', 'Again', '2026-W47', 'cumulative', 150, '='],
+    ['苹果', 'Same', '2026-W46', 'cumulative', 150, '='],
+    ['苹果', 'Same', '2026-W47', 'cumulative', 180, '='],
+    ['苹果', 'Gap', '2026-W45', 'cumulative', 140, '='],
+    ['苹果', 'Gap', '2026-W47', 'cumulative', 160, '='],
+    ['苹果', 'Upper', '2026-W46', 'cumulative', 140, '='],
+    ['苹果', 'Upper', '2026-W47', 'cumulative', 150, '<']
   ]);
-  loadFixture(api, csv, { gap: 'raw', milestoneStep: 50 });
-  const [weekly, cross] = api.milestoneLists();
-
-  assert.deepEqual(plain(weekly), [JSON.stringify(['苹果', 'ExactWeekly'])]);
-  assert.deepEqual(plain(cross), [JSON.stringify(['苹果', 'CrossNew'])]);
+  loadFixture(api, csv, { gap: 'raw' });
+  const [weekly] = api.milestoneLists();
+  assert.deepEqual(plain(weekly).sort(), ['Again', 'Bound'].map(name => JSON.stringify(['苹果', name])));
 });
 
 test('T4.3 生命周期周（life）与自然周（iso）对同一原始周期的计算结果一致', () => {
@@ -873,8 +871,7 @@ test('T5.2 真实 sales-long.csv 快照不变量与跨期口径诊断', t => {
     gapFillWeeksFit: 0,
     derivedCumWeeksFit: 0,
     backCalcWeeksFit: 0,
-    errorWeeksLinear: 0,
-    lowerAnchorCrossModels: []
+    errorWeeksLinear: 0
   };
 
   for (const gap of ['raw', 'linear', 'fit']) {
@@ -915,26 +912,13 @@ test('T5.2 真实 sales-long.csv 快照不变量与跨期口径诊断', t => {
   assert.deepEqual(plain(milestonesByGap.fit), plain(milestonesByGap.raw));
   assert.equal(JSON.stringify(api.records), rawSnapshot);
 
-  // 检查跨期里程碑成员在 fit 模式下是否存在 >= 递推与 seriesRows 停止递推的口径差异
-  api.selectFilter('gap', 'fit');
-  const grouped = api.groupRecordsByKey();
-  const [weeklyKeys, crossKeys] = milestonesByGap.fit;
-  for (const key of crossKeys) {
-    const rows = api.seriesRows(key, grouped);
-    const hasLowerThenWeeklyGap = rows.some((r, idx) =>
-      idx > 0 && rows[idx - 1].cumulative?.op === '>=' && r.weekly && !r.cumulative
-    );
-    if (hasLowerThenWeeklyGap) {
-      stats.lowerAnchorCrossModels.push(JSON.parse(key).join(' '));
-    }
-  }
+  const [weeklyKeys] = milestonesByGap.fit;
 
   t.diagnostic(
     `Snapshot summary: models=${stats.models}, records=${stats.records}, ` +
-    `weeklyMilestones=${weeklyKeys.length}, crossMilestones=${crossKeys.length}, ` +
+    `weeklyMilestones=${weeklyKeys.length}, ` +
     `gapFillWeeks(fit)=${stats.gapFillWeeksFit}, derivedCumWeeks(fit)=${stats.derivedCumWeeksFit}, ` +
-    `backCalcWeeks(fit)=${stats.backCalcWeeksFit}, errorWeeks(linear)=${stats.errorWeeksLinear}, ` +
-    `lowerAnchorStopModels=${stats.lowerAnchorCrossModels.length ? stats.lowerAnchorCrossModels.join('; ') : 'none'}`
+    `backCalcWeeks(fit)=${stats.backCalcWeeksFit}, errorWeeks(linear)=${stats.errorWeeksLinear}`
   );
 });
 

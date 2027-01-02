@@ -3,45 +3,39 @@
 function nameOf(key){return collections.get(key)?.name??metadata[key].slice(0,2).join(' ')}
 let milestoneStep=50;
 function milestoneLists(){
-  const latest=new Map(),byModel=new Map();
-  for(const [key,week,kind,value,op] of records){
+  const latest=new Map(),hits=[];
+  for(const [key,week] of records){
     const brand=metadata[key][0];
     if(!latest.has(brand)||latest.get(brand)<week)latest.set(brand,week);
-    let weeks=byModel.get(key);
-    if(!weeks){weeks=new Map();byModel.set(key,weeks)}
-    let slot=weeks.get(week);
-    if(!slot){slot={};weeks.set(week,slot)}
-    slot[kind]={value,op};
   }
-  const weekly=[],cross=[];
-  for(const [key,weeks] of byModel){
-    const ordered=[...weeks.entries()].sort((a,b)=>a[0].localeCompare(b[0]));
-    let base=null;
-    const items=[];
-    for(const [week,slot] of ordered){
-      const c=slot.cumulative,w=slot.weekly;
-      if(c&&['=','>=','≈'].includes(c.op)){
-        base=c.op==='>='&&base!=null?Math.max(base,c.value):c.value;
-        items.push({week,value:base,op:c.op,derived:false});
-      }else if(base!=null&&w&&['=','>=','≈'].includes(w.op)&&w.value>=0){
-        base+=w.value;
-        items.push({week,value:base,op:'≈',derived:true});
-      }
+  const tier=point=>Math.floor((point.value+1e-9)/milestoneStep);
+  for(const [key,items] of groupRecordsByKey()){
+    const current=latest.get(metadata[key][0]);
+    const weeks=new Map();
+    for(const [,period,kind,value,op] of items){
+      if(!weeks.has(period))weeks.set(period,{period});
+      weeks.get(period)[kind==='weekly'?'direct':'cumulative']={value,op};
     }
-    const end=items.at(-1),prev=items.at(-2);
-    if(!end||end.week!==latest.get(metadata[key][0]))continue;
-    if(!end.derived&&!['=','>='].includes(end.op))continue;
-    if(!prev&&!end.derived&&end.op==='=')continue;
-    const peak=items.slice(0,-1).reduce((p,r)=>Math.max(p,r.value),0);
-    if(Math.floor((end.value+1e-9)/milestoneStep)<=Math.floor((peak+1e-9)/milestoneStep))continue;
-    const adjacent=!end.derived&&end.op==='='&&!prev?.derived&&prev?.op==='='&&monday(end.week)-monday(prev.week)===weekMs;
-    (adjacent?weekly:cross).push(key);
+    if(!weeks.has(current))continue;
+    // Only the continuous run ending this week can contribute to the comparison.
+    const rows=[weeks.get(current)];
+    for(let i=periods.indexOf(current)-1;i>=0;i--){
+      const row=weeks.get(periods[i]);
+      if(!row||monday(rows.at(-1).period)-monday(row.period)!==weekMs)break;
+      rows.push(row);
+    }
+    if(rows.length<2)continue;
+    rows.reverse();
+    deriveCumulative(rows,'off',0);
+    const prev=rows.at(-2).cumulative,now=rows.at(-1).cumulative;
+    if(!prev||!now||prev.op==='<'||now.op==='<')continue;
+    if(tier(now)>tier(prev))hits.push(key);
   }
-  return [weekly,cross];
+  return [hits];
 }
 function presets(){
-  const [weekly,cross]=milestoneLists();
-  return [{name:'本周里程碑',keys:weekly},{name:'跨期里程碑',keys:cross},...savedLists];
+  const [weekly]=milestoneLists();
+  return [{name:'本周里程碑',keys:weekly},...savedLists];
 }
 const incrementBrandKey=v=>['OSTA','星芒','OSTA星芒','星芒OSTA'].includes(String(v??'').normalize('NFKC').toUpperCase().replace(/\s+/g,''))?'OSTA':v;
 const brandDisplayName=brand=>brand==='OSTA'?'OSTA 星芒':brand;
@@ -250,7 +244,7 @@ function applyKeys(keys,{resetRange=true}={}){
   drawEditor();
   choices();draw({resetRange});
 }
-const presetCount=2;
+const presetCount=1;
 const activeLists=new Set();
 function syncListButtons(entries=presets()){
   for(const index of [...activeLists]){

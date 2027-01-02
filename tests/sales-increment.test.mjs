@@ -680,6 +680,62 @@ test('T3.3 特殊运算符边界：< 停止递推、直接周增量不被阶段 
   assert.equal(fx.rowAt('华为', 'LowerAnchor', '2026-W47').cumulative, undefined);
 });
 
+test('累计下限不截断连续周增量，原始观测仍保留下限', () => {
+  const csv = makeCsv([
+    ['苹果', 'Bound', '2026-W46', 'cumulative', 4584.8634, '≈'],
+    ['苹果', 'Bound', '2026-W50', 'cumulative', 4660, '>='],
+    ...[23.4133, 20.7098, 20.3183, 20.7039, 20.3414].map((value, i) =>
+      ['苹果', 'Bound', '2026-W' + (47 + i), 'weekly', value, '≈'])
+  ]);
+  for (const gap of ['linear', 'fit', 'raw']) {
+    const fx = loadFixture(createSandbox(), csv, { gap });
+    const w50 = fx.rowAt('苹果', 'Bound', '2026-W50');
+    const w51 = fx.rowAt('苹果', 'Bound', '2026-W51');
+    assert.equal(w51.weekly.value, 20.3414);
+    if (gap === 'raw') {
+      assert.equal(w50.cumulative.op, '>=');
+      assert.equal(w51.cumulative, undefined);
+    } else {
+      assert.equal(w50.observedCumulative.op, '>=');
+      approxEqual(w50.cumulative.value, 4670.0087);
+      approxEqual(w51.cumulative.value, 4690.3501);
+    }
+  }
+});
+
+test('累计校准仅按比例调整估算贡献，保留直接周记录和精确增量', () => {
+  for (const [op, value, expected] of [
+    ['=', 140, 140], ['≈', 140, 150], ['>=', 170, 170], ['<', 160, 159.9999], ['<', 180, 160]
+  ]) {
+    const fx = loadFixture(createSandbox(), makeCsv([
+      ['苹果', 'Adjust', '2026-W46', 'cumulative', 100, '='],
+      ['苹果', 'Adjust', '2026-W47', 'weekly', 20, '≈'],
+      ['苹果', 'Adjust', '2026-W48', 'weekly', 20, '='],
+      ['苹果', 'Adjust', '2026-W49', 'weekly', 20, '≈'],
+      ['苹果', 'Adjust', '2026-W49', 'cumulative', value, op],
+      ['苹果', 'Adjust', '2026-W50', 'weekly', 10, '=']
+    ]));
+    const at = week => fx.rowAt('苹果', 'Adjust', '2026-W' + week);
+    approxEqual(at(47).cumulative.value, 100 + (expected - 120) / 2);
+    approxEqual(at(48).cumulative.value - at(47).cumulative.value, 20);
+    approxEqual(at(49).cumulative.value, expected);
+    approxEqual(at(50).cumulative.value, expected + 10);
+    assert.equal(at(49).weekly.value, 20);
+  }
+});
+
+test('精确累计与精确周记录冲突时保留两条观测并标记', () => {
+  const fx = loadFixture(createSandbox(), makeCsv([
+    ['苹果', 'Conflict', '2026-W46', 'cumulative', 100, '='],
+    ['苹果', 'Conflict', '2026-W47', 'weekly', 20, '='],
+    ['苹果', 'Conflict', '2026-W47', 'cumulative', 110, '=']
+  ]));
+  const row = fx.rowAt('苹果', 'Conflict', '2026-W47');
+  assert.equal(row.calibrationConflict, true);
+  assert.equal(row.weekly.value, 20);
+  assert.equal(row.cumulative.value, 110);
+});
+
 test('T3.4 误差带传播与收口：linear / sqrt / off、= 不增误差、锚点重置与 errorBandSpans 吸附', () => {
   const api = createSandbox();
   const csv = makeCsv([

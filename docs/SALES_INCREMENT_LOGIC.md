@@ -33,7 +33,7 @@
 - `direct`：直接取当周原始 `weekly` 记录。
 - `diff`：仅当本周 `cumulative.op === '='` **且**前一周 `previous.op === '='` 时，计算 `{ value: cumulative.value - previous.value, op: '=' }`；否则为 `null`。
 - 开售日期所在 ISO 周（含周一开售）使用 `direct || cumulative`。开售前累计视为零，保留原值及运算符，不写入虚拟记录。三个横轴共用此规则。
-- 其他周或开售日期无效时使用 `diff || direct`。首次披露晚于开售周时，不能把首条累计作为单周销量。
+- 其他周或开售日期无效时原始模式使用 `diff || direct`，插补模式使用 `direct || diff`。首次披露晚于开售周时，不能把首条累计作为单周销量。
 
 > 若「缺失周」控件为 **仅原始观测（`raw`）**，`seriesRows` 在此直接返回，不执行阶段 2 和阶段 3。
 
@@ -67,19 +67,14 @@
 
 ### 阶段 3：周增量向后递推累计、交替断点反算与误差带（`linear` / `fit` 执行）
 
-从 `i = 1` 到末尾顺序扫描 `rows`，维护当前连续递推的误差累积量 `linearErr` 与 `sqErr`：
-
-1. **本周已有 `row.cumulative`**：
-   - **交替断点周反算**：若 `!row.weekly`、本周 `cumulative` 为原始录入（`!row.cumulative.estimated`）且 `op` 为 `=` 或 `≈`、前一周 `prev` 为递推累计（`prev?.derivedFromWeekly === true`），且 `row.cumulative.value >= prev.value`，则补出：
-     `row.weekly = { value: row.cumulative.value - prev.value, op: '≈', estimated: true }`。
-   - **锚点重置**：无论是否触发反算，均将 `linearErr = 0; sqErr = 0`，不覆写原始 `cumulative`。
-2. **本周无 `row.cumulative`**：
-   - **向后递推条件**：前一周 `prev` 存在且为原始 `=`/`≈` 累计或上一步递推累计（排除阶段 2 缺失周插值结果，即不允许 `prev.estimated && !prev.derivedFromWeekly`），且本周存在直接周记录 `direct` 或阶段 2.5 夹逼插补增量（`weekly.gapFill`）满足 `['=', '≈'].includes(step.op)` 与 `step.value >= 0`。
-   - 任一条件不满足（如遇 `>=`、`<` 或超过 3 周缺口/尾部缺失）：停止递推并归零 `linearErr`、`sqErr`。
-   - 满足时生成参考累计：
-     `row.cumulative = { value: prev.value + step.value, op: '≈', estimated: true, derivedFromWeekly: true }`。
+1. **连续区间**。以原始点值（`=`、`≈`）或递推结果为起点，收集非负的直接周记录或夹逼插补增量（仅 `=`、`≈`），到下一个累计观测为止。缺步、周上下限和阶段 2 的累计插值均不可跨越。没有起点时不把单独的上下限当作点值。递推后紧接无周记录的原始点值且差额非负时，仍按差额反算该周估算增量。
+2. **区间校准**。起点加精确增量合计为最低可行值，再加近似增量合计为预测值。
+   - 累计 `=` 直接确定终值。`≈` 在有正的近似增量合计时取预测和观测的均值，最低取可行值，否则保留预测。
+   - 累计 `>=`、`<` 满足时保留预测，越界时取下限或严格上限减一台（0.0001 万台）。
+   - 将终值减最低可行值的余额按近似增量占比分配，逐周重算累计。周图和原始记录不变。若余额为负或没有可调整的增量且硬约束冲突，提示并保留原观测，精确累计重新起算，无法满足的上下限停止递推。
+   - 非精确终点保留 `observedCumulative`，展示 `≈` 估算并继续递推。精确累计、冲突或中断重置误差带。
 3. **可选误差带累积**：
-   - 仅当 `step.op === '≈'`（含原始 `≈` 周增量及阶段 2.5 夹逼插补周）时累积单周误差 `stepErr = errorRate * step.value`（`step.op === '='` 不增加误差）：
+   - 仅当 `step.op === '≈'`（含原始 `≈` 周增量及阶段 2.5 夹逼插补周）时累积单周误差 `stepErr = errorRate * 校准后增量`（`step.op === '='` 不增加误差）：
      - `linear`（线性累加）：`linearErr += stepErr`，`err = linearErr`；
      - `sqrt`（随机独立）：`sqErr += stepErr²`，`err = √sqErr`；
      - `off`（关闭，默认）：`err = 0`。

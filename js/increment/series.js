@@ -92,6 +92,7 @@ function computeSeriesRows(key,grouped){
   });
   const gapMode=byId('gap').dataset.value;
   if(gapMode==='raw')return rows;
+  for(const row of rows)if(row.direct)row.weekly=row.direct;
   let left=-1;
   for(let i=0;i<rows.length;i++){
     const right=rows[i].cumulative;
@@ -122,29 +123,83 @@ function computeSeriesRows(key,grouped){
   fillWeeklyGaps(rows,gapMode==='fit');
   const errorBand=byId('errorBand').value;
   const errorRate=Number(byId('errorRate').value)/100;
-  let linearErr=0,sqErr=0;
-  for(let i=1;i<rows.length;i++){
-    const row=rows[i],prev=rows[i-1].cumulative,step=row.direct||(row.weekly?.gapFill?row.weekly:null);
-    if(row.cumulative){
-      if(!row.weekly&&!row.cumulative.estimated&&['=','≈'].includes(row.cumulative.op)&&prev?.derivedFromWeekly&&row.cumulative.value>=prev.value){
-        row.weekly={value:row.cumulative.value-prev.value,op:'≈',estimated:true};
-      }
-      linearErr=0;sqErr=0;continue;
-    }
-    if(!prev||!step){linearErr=0;sqErr=0;continue}
-    if((prev.estimated&&!prev.derivedFromWeekly)||!['=','≈'].includes(prev.op)){linearErr=0;sqErr=0;continue}
-    if(!['=','≈'].includes(step.op)||step.value<0){linearErr=0;sqErr=0;continue}
-    if(step.op==='≈'){
-      const stepErr=errorRate*step.value;
-      linearErr+=stepErr;
-      sqErr+=stepErr*stepErr;
-    }
-    const err=errorBand==='linear'?linearErr:errorBand==='sqrt'?Math.sqrt(sqErr):0;
-    const next={value:prev.value+step.value,op:'≈',estimated:true,derivedFromWeekly:true};
-    if(err>0)next.error=err;
-    row.cumulative=next;
-  }
+  deriveCumulative(rows,errorBand,errorRate);
   return rows;
+}
+
+function cumulativeStep(row){
+  const step=row.direct||(row.weekly?.gapFill?row.weekly:null);
+  return step&&['=','≈'].includes(step.op)&&step.value>=0?step:null;
+}
+
+// Calibrate only the cumulative view. Each observation closes one continuous interval.
+function cumulativePlan(base,fixed,flexible,observation){
+  const minimum=base+fixed,predicted=minimum+flexible;
+  const {op,value}=observation;
+  let target=predicted;
+  if(op==='=')target=value;
+  if(op==='≈')target=flexible?Math.max(minimum,(predicted+value)/2):predicted;
+  if(op==='>=')target=Math.max(predicted,value);
+  // Use a one-device margin for the strict upper bound (0.0001 万台).
+  if(op==='<'&&predicted>=value-1e-9)target=Number((value-0.0001).toFixed(10));
+  const conflict=target<minimum-1e-9||(!flexible&&Math.abs(target-predicted)>1e-9);
+  const scale=conflict||!flexible||target===predicted?1:Math.max(0,target-minimum)/flexible;
+  return {target,scale,conflict};
+}
+
+function deriveCumulative(rows,errorBand,errorRate){
+  let linearErr=0,sqErr=0;
+  for(let start=0;start<rows.length;){
+    const base=rows[start].cumulative;
+    if(!base||!['=','≈'].includes(base.op)||(base.estimated&&!base.derivedFromWeekly)){
+      start++;
+      linearErr=sqErr=0;
+      continue;
+    }
+    let end=start,fixed=0,flexible=0;
+    while(end+1<rows.length){
+      const row=rows[end+1],step=cumulativeStep(row);
+      if(!step||row.cumulative?.estimated)break;
+      end++;
+      if(step.op==='=')fixed+=step.value;
+      else flexible+=step.value;
+      if(row.cumulative)break;
+    }
+    if(end===start){
+      const next=rows[++start],point=next?.cumulative;
+      if(base.derivedFromWeekly&&point&&!point.estimated&&!next.weekly&&
+         ['=','≈'].includes(point.op)&&point.value>=base.value){
+        next.weekly={value:point.value-base.value,op:'≈',estimated:true};
+      }
+      linearErr=sqErr=0;
+      continue;
+    }
+    const last=rows[end],observation=last.cumulative;
+    const plan=observation?cumulativePlan(base.value,fixed,flexible,observation):null;
+    if(plan?.conflict)last.calibrationConflict=true;
+    let value=base.value;
+    for(let i=start+1;i<=end;i++){
+      const row=rows[i],step=cumulativeStep(row);
+      if(row.cumulative&&(observation.op==='='||plan.conflict))break;
+      const delta=step.op==='≈'?step.value*(plan?.scale??1):step.value;
+      value+=delta;
+      if(step.op==='≈'){
+        const stepErr=errorRate*delta;
+        linearErr+=stepErr;
+        sqErr+=stepErr*stepErr;
+      }
+      const err=errorBand==='linear'?linearErr:errorBand==='sqrt'?Math.sqrt(sqErr):0;
+      const next={value,op:'≈',estimated:true,derivedFromWeekly:true};
+      if(row.cumulative){
+        row.observedCumulative=observation;
+        next.value=plan.target;
+      }
+      if(err>0)next.error=err;
+      row.cumulative=next;
+    }
+    if(observation?.op==='='||plan?.conflict)linearErr=sqErr=0;
+    start=end;
+  }
 }
 function errorBandActive(){
   return byId('metric').dataset.value==='cumulative'&&byId('gap').dataset.value!=='raw'&&byId('errorBand').value!=='off';

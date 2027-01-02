@@ -35,6 +35,8 @@ function draw({resetRange=false}={}){
   const metric=byId('metric').dataset.value,log=byId('log').checked;
   const notices=[];
   for(const set of sets){
+    const conflicts=set.rows.filter(row=>row.calibrationConflict).map(row=>row.period);
+    if(conflicts.length)notices.push(nameOf(set.key)+' 累计与周增量冲突，保留原始观测：'+conflicts.join('、'));
     if(!collections.has(set.key))continue;
     const negatives=set.rows.filter(row=>row[metric+'Negative']).map(row=>row.period);
     if(negatives.length)notices.push(nameOf(set.key)+' 负值已留空：'+negatives.join('、'));
